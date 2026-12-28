@@ -457,7 +457,11 @@ func TestAusDerZip(t *testing.T) {
 		if _, err := Ort(); err != ErrZip {
 			t.Fatal(err)
 		}
-	} else if !imTemp(filepath.Join(os.TempDir(), "Rar$EX", "LinkeSpur.exe")) || imTemp(`C:\Spiele\Temp\LinkeSpur.exe`) || imTemp(os.TempDir()+`x\LinkeSpur.exe`) {
+		return
+	}
+	drin := filepath.Join(t.TempDir(), "LinkeSpur.exe") // liegt im Temp-Ordner
+	os.WriteFile(drin, nil, 0o644)
+	if !imTemp(drin) || imTemp(`C:\Spiele\Temp\LinkeSpur.exe`) || imTemp(os.TempDir()+`x\LinkeSpur.exe`) {
 		t.Fatal("erkennt den Temp-Ordner nicht")
 	}
 }

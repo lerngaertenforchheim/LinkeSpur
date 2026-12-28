@@ -171,6 +171,7 @@ func (p *Proc) Start(dir string) error {
 	p.done = make(chan struct{})
 	done := p.done
 	p.mu.Unlock()
+	hoeren()
 	if err := cmd.Start(); err != nil {
 		p.mu.Lock()
 		p.status, p.why, p.err = Failed, Software, startError(err, dir)

@@ -15,6 +15,7 @@ func hide(cmd *exec.Cmd)      {}
 func tie(cmd *exec.Cmd)       {}
 func interrupt(cmd *exec.Cmd) { cmd.Process.Signal(os.Interrupt) }
 func settled()                {}
+func hoeren()                 {}
 
 func cpuTime(pid int) time.Duration {
 	raw, _ := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))

@@ -83,8 +83,12 @@ func interrupt(cmd *exec.Cmd) {
 // nächste Server und lässt sich nicht mehr sauber beenden.
 func settled() {
 	time.Sleep(200 * time.Millisecond)
-	ignoreCtrl.Call(0, 0)
+	hoeren()
 }
+
+// hoeren sorgt dafür, dass der nächste Server Strg+C hört. Ob er es überhört,
+// erbt er vom Launcher, und der vielleicht von dem, der ihn gestartet hat.
+func hoeren() { ignoreCtrl.Call(0, 0) }
 
 func cpuTime(pid int) time.Duration {
 	h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(pid))
