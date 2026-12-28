@@ -1,0 +1,76 @@
+# Prüft jede Änderung auf main. Steht in internal/app/version.go eine Version,
+# die es noch nicht gibt, geht sie danach raus.
+name: Raus
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raus
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  linux:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - &holen
+        name: Quelltext holen
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Go-Tests
+        run: |
+          sudo apt-get install -qy luajit > /dev/null
+          go vet . ./internal/...
+          go test ./...
+
+  windows:
+    name: Update auf echtem Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - *holen
+      - name: Go-Tests
+        run: go test ./internal/neu ./internal/mods ./internal/netz ./internal/ports ./internal/tunnel ./internal/spiel ./internal/game ./internal/server ./internal/grafik
+      - name: Update durchspielen
+        run: |
+          python -m pip install -q pillow
+          python test/umstieg.py probe
+      - name: Bilder vom Fenster aufheben
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: fenster
+          path: probe/*.png
+
+  raus:
+    name: Veröffentlichen
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - *holen
+      - name: Bauen und hochladen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          go install github.com/tc-hib/go-winres@v0.3.3
+          ./veroeffentlichen.sh
+      - name: Nachsehen, ob der Launcher sie findet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: LINKESPUR_GITHUB=1 go test -count=1 -run EchtesGitHub -v ./internal/neu

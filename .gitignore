@@ -1,0 +1,5 @@
+/dist/
+/probe/
+rsrc_windows_*.syso
+__pycache__/
+*.exe

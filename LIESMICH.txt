@@ -1,0 +1,191 @@
+LINKE SPUR 2.2
+Eigener Assetto-Corsa-Server mit Bots oder nur mit Freunden, per Klick.
+
+Oben links gibt es zwei Bereiche: "Fahren" ist für dich als Fahrer, "Hosten" für
+deinen Server. Darunter steht nur, was zum gewählten Bereich gehört.
+
+Losfahren
+1. LinkeSpur.exe starten. Installieren muss man nichts.
+2. "Einstellungen", "Check" ansehen. Rote Punkte zuerst beheben.
+3. Unter "Fahren" links in der Garage ein Auto anklicken, unten "Mit Bots" oder
+   "Nur Spieler" wählen, "Fahren". Beim ersten Mal wird die Server-Software
+   geladen. Danach startet Assetto Corsa von selbst mit diesem Auto.
+
+Freunde einladen (einer macht den Server auf)
+1. "Hosten", Map und Autos aussuchen, "Server starten".
+2. "Einladung kopieren" und verschicken. Der Code bleibt immer derselbe.
+
+Lobby
+Wer deinen Code hat, sieht dich, sobald dein Launcher offen ist, auch ohne
+Server. Klickt jemand auf "Bereit", steht das bei dir, und der Launcher blinkt.
+Startest du den Server, laden alle Bereiten von selbst, was fehlt, und fahren
+los. Mit "Alle rufen" holst du den Rest. Abschalten geht unter "Einstellungen",
+"Allgemein".
+
+Bei Freunden mitfahren
+"Fahren", "Freunde", Einladung einfügen, Auto aussuchen, "Laden und reinfahren".
+Fehlende Mods kommen vom Gastgeber, dann startet das Spiel. Alle nehmen dieselbe
+Version des Launchers und lassen ihn beim Fahren offen. Hat jemand noch eine alte,
+steht das in der Lobby dabei. Wer den Launcher nicht hat, nimmt den Link in der
+Einladung.
+
+Updates
+Gibt es eine neue Version, steht links unten ein gelber Knopf. Ein Klick lädt sie,
+prüft sie und startet den Launcher neu. Einstellungen, Freunde und Mods bleiben.
+Beim Fahren und bei laufendem Server geht das nicht. Startet die neue Version bei
+dir nicht, holt der Launcher die alte von selbst zurück. Unter "Einstellungen",
+"Allgemein" siehst du selbst nach, gehst auf die vorige Version zurück oder
+schaltest das Nachsehen ab. Der Launcher fragt dafür nur bei GitHub, welche
+Version die neueste ist.
+Von 2.1 und älter geht es ein letztes Mal von Hand: Launcher zumachen und die alte
+LinkeSpur.exe durch die neue ersetzen.
+
+Map wechseln
+Unter "Mein Server" bei laufendem Server eine andere Map anklicken. Alle, die über
+den Launcher fahren, kommen von selbst mit, fehlende Maps lädt er vorher. Wer
+nicht will, klickt unten auf "Nicht mitkommen". Unter "Fahrt" stellst du ein, ob
+die Fahrer im Spiel abstimmen dürfen und ob der Server von selbst weiterzieht.
+Abstimmen: "Map 3" in den Chat schreiben oder im Menü "Linke Spur" wählen. Die
+Nummern stehen unter "Mein Server".
+
+Zusammen fahren
+Alles steckt im Spiel im Menü "Linke Spur": Chat öffnen, Glühbirne anklicken.
+- Duell: hinter jemandem dreimal Lichthupe, Warnblinker nimmt an.
+- Fangen: im Menü starten. Berühren reicht. Wer nach 5 Minuten am kürzesten dran
+  war, gewinnt.
+- Punkte gibt es fürs Überholen: je enger und schneller, desto mehr. Gegenverkehr,
+  Lücken, Regen, Cockpit und Freunde in der Nähe zählen extra. Drei Crashs, dann
+  ist die Fahrt vorbei.
+- Spielarten: Sprint (3 Minuten), Lang (10 Minuten), Endlos oder nur fahren. Im
+  Stand anklicken oder im Menü wählen.
+- Sieben Ränge vom Fahrschüler bis zur Linken Spur. Rekorde stehen unter
+  "Fahren", "Bestenliste", für immer und für diese Woche.
+- Lichthupe hinter einem Bot: Er macht die Spur frei.
+- Taste Ende: zurück auf die Straße, mit Tempo. Im Menü geht das auch von selbst
+  nach jedem Crash.
+- Passivmodus im Menü: Andere Spieler fahren durch dich durch.
+- Punkte gibt es auch fürs Driften.
+- Strg + Umschalt + S speichert die letzten 30 Sekunden als Wiederholung.
+
+Server einstellen
+"Hosten" hat eigene Seiten für Fahrt, Physik, Himmel, Regeln, Netz und Profile.
+Die Suche rechts oben findet jede Einstellung.
+- Physik: "Locker", "Straße" oder "Echt", darunter alles einzeln.
+- Läuft der Server, änderst du dort Uhrzeit, Wetter, Verkehr und Grip. Bei jedem
+  Fahrer gehen Ballast, Drossel, Licht, Box, Rauswerfen und Sperren.
+- Profile merken sich alles unter einem Namen. Zum Verschicken wird daraus ein
+  Text, der mit LSP- anfängt.
+
+Wenn der Server spinnt
+Meist nichts tun: Stürzt er ab oder hängt er, startet der Launcher ihn neu, und
+alle kommen wieder rein. Ist ein Port belegt, weicht er aus. Ist die Linie für
+die Bots kaputt, läuft der Server ohne Bots weiter. "Mein Server" zeigt unter
+"Klappt alles?", was los ist, und hat für das meiste gleich den Knopf dazu.
+
+Das Spiel stürzt ab
+Der Launcher liest das Protokoll des Spiels und sagt danach, woran es lag, zum
+Beispiel welcher Mod kaputt ist.
+
+Ein Auto gibt kein Gas
+Der Launcher sagt beim Fahren unten, woran es liegt, im Spiel steht es im Menü
+"Linke Spur". Dort kommst du auch zu deinen Freunden oder zurück auf die Straße.
+Klemmt die Automatik eines Mods: Strg+G und von Hand schalten. "Check" zeigt alle
+Autos mit einer Eigenheit. Manche Mods hat ihr Ersteller für fremde Server
+gesperrt, da hilft nur ein anderes Auto.
+
+Ports
+9600 (TCP und UDP) und 8081 (TCP), einstellbar unter "Hosten", "Netz". Ist einer
+belegt, zeigt der Launcher das Programm und beendet es auf Wunsch, oder er nimmt
+einen anderen Port. Unter "Check" lässt sich jeder beliebige Port prüfen.
+
+Mods
+"1 Klick": Der Launcher lädt und installiert das Auto oder die Map selbst.
+"Zur Seite": Die Datei liegt beim Ersteller. Dort einmal auf Download klicken,
+den Rest macht der Launcher. Manche Seiten wollen ein kostenloses Konto.
+Anmelden mit Google geht nur im normalen Browser, der Schalter dafür steht
+unter "Einstellungen".
+"Importieren": Dateien, Ordner, ein zweites Assetto Corsa oder den
+Downloads-Ordner öffnen und ankreuzen, was du haben willst. Dort übernimmst du
+auch Server aus dem Content Manager.
+
+Detailgrad
+Original:   alles wie vom Ersteller.
+Ausgewogen: Texturen bis 2048 Pixel, höchstens 10 Lacke pro Auto.
+Sparsam:    Texturen bis 1024 Pixel, höchstens 3 Lacke pro Auto.
+Gilt für neue Mods. Der Download bleibt gleich groß, danach braucht der Mod
+weniger Platz und Grafikspeicher. Gleiche Dateien teilen sich den Platz: Wer
+Texturen selbst bearbeitet, nimmt besser Original.
+Ersetzte Mods und Filter liegen als Sicherung in
+<Assetto Corsa>\.linkespur\sicherung.
+
+Grafik
+- "Brutale Grafik einschalten" macht alles auf einmal: der Look "Brutal", eigener
+  Himmel, beide Kameras und die Stufe, die zu deinem PC passt.
+- "Brutal" ist eine eigene Filmkamera im Spiel: Das Auto bleibt scharf, die
+  Umgebung verwischt, Lampen glühen, die nasse Straße spiegelt und Tropfen laufen
+  über die Linse. Belichtung, Verwischen und Nässe stellst du auch beim Fahren um.
+  Braucht den Himmel "Linke Spur" und einen Bildschirm. Fällt die Kamera aus,
+  macht das Spiel sein Bild wieder selbst.
+- Blick: eine Kamera dicht hinter dem Auto (im Spiel mit F1) und ein Kopf, der im
+  Cockpit in die Kurve schaut. Beides kannst du einzeln ausschalten.
+- Stufe: "Sparsam", "Schnell", "Schön" oder "Foto". Der Launcher sagt, welche zu
+  deinem PC passt, misst beim Fahren die FPS mit und rät danach, was hilft.
+- Look: wie das Bild im Spiel aussieht, mit Vorher und Nachher. Wirkt sofort,
+  auch mitten in der Fahrt.
+- Himmel: "Linke Spur" ist gratis und zeichnet Volumen-Wolken. Fällt er aus,
+  kommen von selbst die normalen Wolken. Pure und CEVITEE kosten Geld und kommen
+  von ihren Erstellern. Liegen sie im Spielordner, stellt ein Klick sie ein.
+  Nicht in den Content Manager ziehen, das kostet viele FPS.
+- Stimmung: acht Bilder von Mittag bis Nacht. Ein Klick stellt Uhrzeit, Wetter
+  und Look, bei laufendem Server sofort und für alle. Steht auch unter "Hosten".
+- Custom Shaders Patch: Ein Klick lädt ihn direkt vom Ersteller und baut ihn ein.
+  Die alte Fassung bleibt gesichert, "Zurück auf" holt sie wieder. Pfützen und
+  echten Regen auf der Scheibe hat nur die bezahlte Vorschau des Patches, "Brutal"
+  malt Nässe und Tropfen ins Bild. Rutschiger wird es davon nicht.
+- Filter der Community holst du beim Ersteller, der Launcher packt sie an die
+  richtige Stelle.
+- "Zurück wie vorher" stellt alles wieder so, wie es vor dem Launcher war.
+- Mit F8 machst du im Spiel ein Bild, dann siehst du den Look an deinem eigenen.
+
+Schwacher PC
+- Der Sparmodus ist an: weniger und leichtere Bots, ruhiger Launcher.
+- Den Server startet der mit dem stärksten PC, die anderen fahren mit.
+- Unter "Grafik" erst "Sparsam" nehmen, dann bei Bedarf hochgehen.
+
+Bots
+Eine Map braucht dafür eine Linie (fast_lane.ai oder .aip). "Ohne Bots" auf der
+Karte heißt, dass sie fehlt. Für 29 bekannte Maps holt "Fahren" sie von selbst,
+für viele gibt es Sprungpunkte dazu. Andere Linien gibt es im Discord von
+AssettoServer.
+
+Windows meldet sich
+- Mods oder Einstellungen kommen nicht an: "Check" zeigt, in welchen Ordner der
+  Launcher nicht schreiben darf und was dagegen hilft.
+- "Der Computer wurde durch Windows geschützt": Das Programm ist nicht signiert.
+  Weitere Informationen, Trotzdem ausführen.
+- Firewall fragt nach AssettoServer: beide Häkchen setzen, Zugriff zulassen. Zu
+  spät? Unter "Mein Server" bei "Windows-Firewall" auf "Freigeben" klicken.
+
+Ohne Portfreigabe
+Der Code, der mit LS- anfängt, geht ohne Router-Einstellungen. Die Verbindung
+wird über ntfy.sh und zwei Ersatzdienste vermittelt (verschlüsselt), die
+Spieldaten laufen direkt zwischen euch. Klappt es wegen eines strengen Routers
+nicht: Alle nehmen Radmin VPN oder Tailscale, und du verschickst den Code für
+dieses Netz.
+
+Daten des Launchers: %LocalAppData%\LinkeSpur
+Der Server darunter ist AssettoServer von compujuckel (AGPL 3),
+https://github.com/compujuckel/AssettoServer. Der Zusatz für den Verkehr steht
+unter derselben Lizenz, sein Quelltext liegt im Quellcode des Launchers unter
+internal/server/verkehr. Alle Lizenzen stehen im Launcher unter "Einstellungen",
+"Allgemein". Schrift: Barlow (OFL).
+Traffic-Linien: AssettoServer Community Releases (CC BY-SA 4.0),
+https://github.com/C1XTZ/AssettoServer-CommunityReleases.
+Bilder im Launcher: selbst gerechnet, nicht aus dem Spiel. BMW M6 von tyrant
+monkey (CC0), Sportwagen von Yasutoshi Mori (CC BY 2.0, Farben und Materialien
+geändert), beide aus https://github.com/mmp/pbrt-v4-scenes. Landschaft: Poly
+Haven (CC0), https://polyhaven.com.
+CC BY 2.0: https://creativecommons.org/licenses/by/2.0/
+Katalog: assettocorsa.club und Arcmite Collective. Grafikstufen nach der Anleitung
+der ARC-Community, https://github.com/arcmite/arc-website. Die Mods gehören ihren
+Erstellern.

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Linke Spur</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="home">
+<aside id="side">
+  <button class="name" data-go="home">Linke Spur</button>
+  <div id="areas">
+    <button data-go="home" data-area="drive">Fahren</button>
+    <button data-go="host" data-to="live" data-area="host">Hosten</button>
+  </div>
+  <nav id="nav" aria-label="Bereiche"></nav>
+  <section class="garage" aria-label="Garage">
+    <header><h3>Garage</h3><span id="garage-n"></span><button class="btn small ghost" data-act="dice">Zufall</button></header>
+    <input type="search" class="find" data-find="garQ" placeholder="Auto suchen" aria-label="Garage durchsuchen">
+    <div id="garage"></div>
+  </section>
+  <div id="more">
+    <button data-go="mods" data-area="mods"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Mods<i id="nav-mods" hidden></i></button>
+    <button data-go="grafik" data-area="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6"/></svg>Einstellungen<i id="nav-check" class="bad" hidden></i></button>
+  </div>
+  <button id="fresh" data-act="fresh" hidden></button>
+  <button id="lane" data-go="host" data-to="live"></button>
+</aside>
+
+<main>
+  <section id="page-home"><div class="home"><div id="near"></div><div id="hero"></div><div id="shelves"></div></div></section>
+  <section id="page-board" hidden></section>
+  <section id="page-host" hidden>
+    <div class="page">
+      <div class="widget" id="widget" hidden><canvas id="scene" aria-hidden="true"></canvas><div id="sky"></div></div>
+      <div class="right" id="host-right"></div>
+    </div>
+  </section>
+  <section id="page-join" hidden></section>
+  <section id="page-mods" hidden></section>
+  <section id="page-grafik" hidden></section>
+  <section id="page-set" hidden></section>
+  <section id="page-check" hidden></section>
+</main>
+
+<footer id="bar">
+  <div id="note"></div>
+  <button class="slot" id="b-one"></button>
+  <button class="slot" id="b-two"></button>
+  <div id="b-mode"></div>
+  <div id="b-act"></div>
+</footer>
+
+<dialog id="big" aria-label="Alle Angaben"></dialog>
+<dialog id="news" aria-label="Neue Version"></dialog>
+
+<div id="toasts" popover="manual" aria-live="polite"></div>
+<div id="drop" hidden><p>Loslassen zum Installieren</p></div>
+
+<script src="scene.js"></script>
+<script src="sets.js"></script>
+<script src="grafik.js"></script>
+<script src="neu.js"></script>
+<script src="drive.js"></script>
+<script src="host.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
