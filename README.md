@@ -1,53 +1,54 @@
-# Linke Spur
+<a href="https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest"><img src="bilder/banner.jpg" width="100%" alt="Linke Spur. Dein Server. Deine Map. Vollgas."></a>
 
-![Autobahn, selbst gerechnet](internal/app/beispiel.jpg)
+<p align="center"><a href="https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe"><img src="bilder/laden.png" width="380" alt="LinkeSpur.exe laden"></a></p>
+<p align="center"><img src="https://img.shields.io/github/v/release/lerngaertenforchheim/LinkeSpur?style=flat-square&label=Version&color=ffd21f&labelColor=0b0c0e" alt="Version"> <img src="https://img.shields.io/github/downloads/lerngaertenforchheim/LinkeSpur/total?style=flat-square&label=Downloads&color=ffd21f&labelColor=0b0c0e" alt="Downloads"></p>
 
-Launcher für eigene Assetto-Corsa-Server unter Windows: Map und Auto wählen, auf Fahren drücken, Freunde kommen mit einem Code dazu, ohne Portfreigabe. Mit KI-Verkehr, Punkten, Lobby und eigener Grafik.
+Auto wählen, Map wählen, **Fahren**. Der Launcher macht deinen eigenen Assetto-Corsa-Server auf, startet das Spiel und holt deine Freunde mit einem Code dazu. Ohne Portfreigabe, ohne Konfigdateien, in einer einzigen Datei.
 
-**[LinkeSpur.exe laden](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)** und starten. Auf dem PC muss Assetto Corsa sein. Windows warnt beim ersten Mal, weil das Programm nicht signiert ist: Weitere Informationen, Trotzdem ausführen. Neue Versionen kommen danach per Klick. Die Anleitung steht in [LIESMICH.txt](LIESMICH.txt).
+<img src="bilder/garage.webp" width="100%" alt="Garage mit Autoliste, großem Bild und dem Knopf Fahren">
 
-Privates Projekt, nicht verbunden mit Kunos Simulazioni oder No Hesi.
+## Los geht's
 
-## Aufbau
+1. **[LinkeSpur.exe](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)** laden und starten. Installieren muss man nichts.
+2. Auto anklicken, Map anklicken, **Fahren**.
+3. Unter „Hosten“ auf **Einladung kopieren** und den Code verschicken. Fehlende Mods bekommen deine Freunde von dir.
 
-Go-Programm mit eingebetteter Weboberfläche, der Server darunter ist [AssettoServer](https://github.com/compujuckel/AssettoServer).
+Du brauchst Windows und Assetto Corsa. Beim ersten Start warnt Windows, weil das Programm nicht signiert ist: *Weitere Informationen*, *Trotzdem ausführen*. Neue Versionen kommen danach per Klick.
 
-| Ordner | Inhalt |
-|---|---|
-| `internal/game` | Spiel finden, Autos und Maps einlesen |
-| `internal/server` | Einstellungen, Profile, Konfiguration, Prozess, RCON, Skripte im Spiel (`punkte.lua`, `helfer.lua`) |
-| `internal/spiel` | Liest den Stand des laufenden Spiels und sagt, warum ein Auto kein Gas annimmt |
-| `internal/ports` | Findet das Programm auf einem Port und beendet es |
-| `internal/mods` | Archive erkennen und installieren, Downloads-Ordner beobachten, Mods für Freunde packen |
-| `internal/netz` | Router-Freigabe, Einladungscodes |
-| `internal/tunnel` | Direkte Verbindung ohne Portfreigabe |
-| `internal/neu` | Updates: nachsehen, laden, prüfen, Programm tauschen und zurück, wenn es klemmt |
-| `internal/grafik` | Grafik im Spiel: Einstellungen, eigener Himmel, Filmkamera, Filter |
-| `internal/app` | HTTP-Schnittstelle, Katalog (`katalog.go`, `arcmite.go`), Bilder (`bilder.go`), Spielstart (`fahren.go`), Import (`import.go`) und Oberfläche (`web/`, alle Einstellungen in `sets.js`) |
-| `third_party/rardecode` | rardecode 2.4.6 mit einem Fix für RAR4-Filter, siehe `AENDERUNG.md` |
+## Fahren
 
-Bauen: `./build.sh`, Ergebnis in `dist/`. Testen: `go test ./...`.
+<img src="bilder/verkehr.jpg" width="100%" alt="Verkehr auf jeder Spur. Bots von leer bis Stau. Oder nur ihr.">
 
-## Neue Version
+- **Bots** auf jeder Spur. Gib Lichthupe, dann machen sie Platz.
+- **Punkte** fürs Überholen: je enger und schneller, desto mehr. Drei Crashs, dann ist die Fahrt vorbei.
+- **Duell, Fangen und Driften** mit Bestenliste und sieben Rängen.
+- **Lobby**: sehen, wer bereit ist, und zusammen losfahren.
 
-1. Zahl in `internal/app/version.go` erhöhen, dazu in `winres/winres.json`, `internal/grafik/filter/manifest.ini` und oben in `LIESMICH.txt`.
-2. In `internal/app/neues.txt` schreiben, was neu ist: eine Zeile je Punkt, höchstens 170 Zeichen.
-3. Auf `main` schieben.
+## Hosten
 
-Den Rest macht GitHub (`.github/workflows/raus.yml`): Tests, Umstieg auf echtem Windows durchspielen, bauen, veröffentlichen. Danach zeigt jeder Launcher den gelben Knopf. Von Hand geht es mit `./veroeffentlichen.sh`.
+<table>
+<tr><td width="50%"><img src="bilder/map.webp" alt="Map aussuchen"></td><td width="50%"><img src="bilder/himmel.webp" alt="Uhrzeit, Wetter und Stimmung einstellen"></td></tr>
+<tr><td valign="top"><b>Map wechseln, alle kommen mit.</b> Auch bei laufendem Server, auf Wunsch per Abstimmung im Spiel.</td><td valign="top"><b>Himmel auf Knopfdruck.</b> Acht Stimmungen, jede Uhrzeit, zehn Wetter, sofort für alle.</td></tr>
+</table>
 
-Der Launcher lädt nur aus dem Repo, dessen feste Nummer in `internal/neu/neu.go` steht. Vor dem Tausch prüft er Größe, SHA-256 und mit `-probe VERSION`, ob das neue Programm startet und die versprochene Version ist. Dieser Schalter muss in jeder Version bleiben. Meldet sich die Oberfläche der neuen Version nicht, kommt die alte zurück.
+Dazu Physik von „Locker“ bis „Echt“, Regeln, Profile und eine Suche für jede Einstellung. Stürzt der Server ab, startet der Launcher ihn neu und alle kommen wieder rein.
 
-## Entwickeln
+## Grafik
 
-Zum Entwickeln ohne Windows: `python3 test/fakeac.py /tmp/ac` baut ein nachgemachtes Spielverzeichnis, dann `go run . -headless -ac /tmp/ac -data /tmp/daten` und die ausgegebene Adresse im Browser öffnen.
+<table>
+<tr><td width="50%"><img src="bilder/licht.jpg" alt="Licht wie im Film. Eigener Himmel, eigene Kamera."></td><td width="50%"><img src="bilder/regen.jpg" alt="Regen, der spiegelt. Nasse Straße ohne Kaufmod."></td></tr>
+</table>
 
-`internal/app/direkt.json` listet die Mods von assettocorsa.club, deren Datei direkt dort liegt (Knopf „Laden“). Alle anderen öffnen mit `-seite URL` ein Fenster mit der Seite des Erstellers.
+<img src="bilder/grafik.webp" width="100%" alt="Grafikseite mit Looks und Stufen">
 
-Eine neue Version von AssettoServer trägt man in `internal/server/files.go` ein (Version und Prüfsummen).
+Ein Klick auf **Brutale Grafik** schaltet alles an: Volumen-Wolken, Filmkamera mit Bewegungsunschärfe, nasse Straße, Tropfen auf der Linse. Der Launcher sagt, welche Stufe dein PC schafft, und misst beim Fahren die FPS mit. **Zurück wie vorher** stellt alles wieder zurück.
 
-`python3 test/umstieg.py ORDNER` spielt Updates mit nachgemachtem GitHub durch.
+## Mods
 
-## Lizenzen
+Autos und Maps von bekannten Community-Seiten, viele mit einem Klick. Du wählst den Detailgrad, der Launcher spart Platz und Grafikspeicher.
 
-Der Verkehrszusatz unter `internal/server/verkehr` steht wie AssettoServer unter der AGPL 3. `third_party/rardecode`, die Schrift und alle Pakete haben ihre eigenen Lizenzen, gesammelt in [lizenzen.txt](internal/app/web/lizenzen.txt). Neue Pakete: `LINKESPUR_SCHREIBEN=1 go test ./internal/app -run Lizenzen`.
+---
+
+Alles Weitere steht in der [Anleitung](LIESMICH.txt), fürs Selberbauen in [ENTWICKELN.md](ENTWICKELN.md). Klemmt etwas, schreib es unter [Issues](https://github.com/lerngaertenforchheim/LinkeSpur/issues).
+
+<sub>Die großen Bilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps auf den Screenshots sind Beispiele und nicht dabei. BMW M6 von tyrant monkey (CC0), Sportwagen von Yasutoshi Mori ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), Farben und Materialien geändert), beide aus [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes). Landschaft: [Poly Haven](https://polyhaven.com) (CC0). Der Server darunter ist [AssettoServer](https://github.com/compujuckel/AssettoServer) (AGPL 3). Privates Projekt, nicht verbunden mit Kunos Simulazioni, BMW oder No Hesi. Marken gehören ihren Besitzern.</sub>

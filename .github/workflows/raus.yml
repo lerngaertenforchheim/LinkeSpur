@@ -5,6 +5,7 @@ name: Raus
 on:
   push:
     branches: [main]
+    paths-ignore: ['README.md', 'ENTWICKELN.md', 'bilder/**'] # ändert am Programm nichts
   workflow_dispatch:
 
 permissions:
