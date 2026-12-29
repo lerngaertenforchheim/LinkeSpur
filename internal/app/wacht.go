@@ -288,8 +288,10 @@ func (a *App) watch(s *session) error {
 	}
 }
 
-// restore stellt nach einem Neustart wieder her, was live verstellt war.
+// restore stellt nach jedem Start wieder her, was live verstellt war, beim
+// ersten auch die eigene Regenstärke.
 func (a *App) restore(s *session) {
+	a.rainLater(s, time.Second)
 	a.mu.Lock()
 	by := a.live.Density
 	a.mu.Unlock()

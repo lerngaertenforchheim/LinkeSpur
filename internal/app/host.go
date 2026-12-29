@@ -56,7 +56,6 @@ type session struct {
 	stiff   bool                 // Verkehr ohne unseren Zusatz, weil der Server mit ihm nicht startet
 	busy    time.Time            // bis dahin läuft ein Wetterwechsel
 	rains   int                  // zählt jede Regenvorgabe, die ältere verfällt
-	rainRun string               // für diesen Serverlauf ist der Regen schon gestellt
 }
 
 // Soon ist ein angesagter Wechsel der Map.
@@ -341,10 +340,6 @@ func (a *App) poll(s *session) bool {
 	defer a.mu.Unlock()
 	if a.sess == s {
 		a.live.OK = true
-		if s.rainRun != s.run { // nach jedem Start einmal den gewünschten Regen stellen
-			s.rainRun = s.run
-			go a.rainLater(s, time.Second)
-		}
 		a.greet(a.live.Players, players)
 		a.live.Players = players
 		a.live.Seats = seats(d, a.lib, nil)
@@ -566,13 +561,14 @@ func rainAt(weather string, want int) int {
 	return want
 }
 
-// rainLater stellt die eigene Vorgabe, sobald der Server sie behält.
+// rainLater stellt die Regenstärke, die gelten soll, sobald der Server sie
+// behält. Gibt er sie zum Wetter ohnehin, bleibt es dabei.
 func (a *App) rainLater(s *session, wait time.Duration) {
 	a.mu.Lock()
 	s.rains++
-	gen, want, rainy := s.rains, s.settings.RainPct, server.RainOf(a.live.Weather) > 0
+	gen, want, base := s.rains, a.live.Rain, server.RainOf(a.live.Weather)
 	a.mu.Unlock()
-	if want == 0 || !rainy {
+	if base == 0 || want == base {
 		return
 	}
 	time.AfterFunc(wait, func() {
