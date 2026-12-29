@@ -224,6 +224,9 @@ func vomManager(root string) (list []string) {
 func tauschPatch(root, from, von string, weg []string) (err error) {
 	vorher, _ := os.ReadDir(patchLager(root))
 	bak := filepath.Join(patchLager(root), time.Now().Format("20060102-150405.000"))
+	for _, err := os.Stat(bak); err == nil; _, err = os.Stat(bak) { // zweimal in derselben Millisekunde
+		bak += "+" // sortiert hinter den Vorgänger
+	}
 	ding := filepath.Join(bak, zettelDing)
 	kommt, neu := map[string]bool{}, []string{}
 	err = filepath.WalkDir(from, func(p string, d os.DirEntry, err error) error {
