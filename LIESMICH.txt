@@ -1,4 +1,4 @@
-LINKE SPUR 2.2
+LINKE SPUR 2.3
 Eigener Assetto-Corsa-Server mit Bots oder nur mit Freunden, per Klick.
 
 Oben links gibt es zwei Bereiche: "Fahren" ist für dich als Fahrer, "Hosten" für
@@ -71,8 +71,9 @@ Server einstellen
 "Hosten" hat eigene Seiten für Fahrt, Physik, Himmel, Regeln, Netz und Profile.
 Die Suche rechts oben findet jede Einstellung.
 - Physik: "Locker", "Straße" oder "Echt", darunter alles einzeln.
-- Läuft der Server, änderst du dort Uhrzeit, Wetter, Verkehr und Grip. Bei jedem
-  Fahrer gehen Ballast, Drossel, Licht, Box, Rauswerfen und Sperren.
+- Läuft der Server, änderst du dort Uhrzeit, Wetter, Regenstärke, Verkehr und
+  Grip. Bei jedem Fahrer gehen Ballast, Drossel, Licht, Box, Rauswerfen und
+  Sperren.
 - Profile merken sich alles unter einem Namen. Zum Verschicken wird daraus ein
   Text, der mit LSP- anfängt.
 
