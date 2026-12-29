@@ -82,7 +82,8 @@ func TestDiscordSaysWhatHappens(t *testing.T) {
 
 	set := server.Defaults()
 	set.Name, set.Track, set.Password = "Nachts @everyone", "meine-map", "streng-geheim"
-	s := &session{ladung: ladung{lib: a.lib, settings: set}}
+	// ctx und cancel wie bei einem echten Lauf: der Treff schaut nebenher nach dem Server.
+	s := &session{ladung: ladung{lib: a.lib, settings: set}, ctx: context.Background(), cancel: func() {}}
 	a.mu.Lock()
 	a.sess, a.dir.host = s, nil
 	a.mu.Unlock()

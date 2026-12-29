@@ -222,7 +222,7 @@ function shelf(w, no) { // Filter aus dem Spielordner, dazu die Tipps der Commun
     return `<h3>Filter der Community</h3>
       <div class="form"><div class="field"><span>Filter<small>Färbt das Bild im Spiel selbst. Bremst einer, nimm „default“</small></span><select class="btn wide" data-shelf="filter" aria-label="Filter" ${r.filter.length ? '' : 'disabled'}><option value="">${w.filter ? 'Wie vorher' : r.filterAn ? 'Bleibt: ' + esc(name(r.filter, r.filterAn)) : 'Wie im Spiel'}</option>${r.filter.map(p => `<option value="${esc(p.id)}" ${p.id === w.filter ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>${say.map(t => `<p class="note">${t}</p>`).join('')}
       <div class="tipps">${tipps.filter(t => !B.saetze.some(x => x.id === t.id)).map(t => `<div><b>${esc(t.name)}</b><small>${t.kind === 'himmel' ? 'Himmel' : 'Filter'}</small><p>${esc(t.text)}</p>${t.da ? '<span class="soft">Hast du</span>' : `<button class="btn small" data-open="tipp:${t.id}">Zur Seite</button>`}</div>`).join('')}</div>
-      <p class="soft">Beim Ersteller herunterladen, installiert wird von selbst. Danach hier auswählen.</p>`
+      <p class="soft">Beim Ersteller herunterladen, installiert wird von selbst. Danach hier auswählen. Die meisten bekannten Filter sind für Pure gemacht, und Pure kostet.</p>`
   })
 }
 async function setPatch(version) { if (await run('/api/csp', { version }, 'Der Patch wird geladen und eingebaut') !== undefined && page !== 'grafik') go('grafik') }

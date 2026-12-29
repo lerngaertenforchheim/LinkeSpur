@@ -1,2 +1,3 @@
 Neu: Radar im Spiel. Unten rechts siehst du, wer neben dir ist oder schnell von hinten kommt.
 Neu: Discord. Unter „Einstellungen“, „Allgemein“ die Webhook-Adresse deines Kanals eintragen, dann erfährt er, wann der Server läuft, wer kommt und wer Rekorde fährt.
+Grafik: drei kostenlose Filter mehr in der Liste, „Modern“ läuft auch ohne Pure.
