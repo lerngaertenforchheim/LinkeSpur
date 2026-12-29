@@ -1,54 +1,99 @@
-<a href="https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest"><img src="bilder/banner.jpg" width="100%" alt="Linke Spur. Dein Server. Deine Map. Vollgas."></a>
+![Linke Spur. Dein Server. Deine Map. Vollgas.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/banner.jpg)
 
-<p align="center"><a href="https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe"><img src="bilder/laden.png" width="380" alt="LinkeSpur.exe laden"></a></p>
-<p align="center"><img src="https://img.shields.io/github/v/release/lerngaertenforchheim/LinkeSpur?style=flat-square&label=Version&color=ffd21f&labelColor=0b0c0e" alt="Version"> <img src="https://img.shields.io/github/downloads/lerngaertenforchheim/LinkeSpur/total?style=flat-square&label=Downloads&color=ffd21f&labelColor=0b0c0e" alt="Downloads"></p>
+<div align="center">
 
-Auto wählen, Map wählen, **Fahren**. Der Launcher macht deinen eigenen Assetto-Corsa-Server auf, startet das Spiel und holt deine Freunde mit einem Code dazu. Ohne Portfreigabe, ohne Konfigdateien, in einer einzigen Datei.
+**Auto wählen. Map wählen. Fahren.**
 
-<img src="bilder/garage.webp" width="100%" alt="Garage mit Autoliste, großem Bild und dem Knopf Fahren">
+[![LinkeSpur.exe laden](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
+
+Kostenlos, eine einzige Datei, keine Portfreigabe
+
+[Los geht's](#los-gehts) | [Fahren](#fahren) | [Hosten](#hosten) | [Grafik](#grafik) | [Mods](#mods) | [Fragen](#fragen)
+
+</div>
+
+Der Launcher macht deinen eigenen Assetto-Corsa-Server auf, startet das Spiel und holt deine Freunde mit einem Code dazu.
+
+![Die Garage: links alle Autos, unten rechts der Knopf Fahren](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/garage.jpg)
 
 ## Los geht's
 
-1. **[LinkeSpur.exe](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)** laden und starten. Installieren muss man nichts.
+1. **[LinkeSpur.exe laden](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)** und starten. Installieren muss man nichts.
 2. Auto anklicken, Map anklicken, **Fahren**.
-3. Unter „Hosten“ auf **Einladung kopieren** und den Code verschicken. Fehlende Mods bekommen deine Freunde von dir.
+3. Unter „Hosten“ auf **Einladung kopieren** und den Code verschicken. Was deinen Freunden fehlt, laden sie von dir.
 
-Du brauchst Windows und Assetto Corsa. Beim ersten Start warnt Windows, weil das Programm nicht signiert ist: *Weitere Informationen*, *Trotzdem ausführen*. Neue Versionen kommen danach per Klick.
+Du brauchst Windows und Assetto Corsa. Neue Versionen kommen per Klick.
 
 ## Fahren
 
-<img src="bilder/verkehr.jpg" width="100%" alt="Verkehr auf jeder Spur. Bots von leer bis Stau. Oder nur ihr.">
+![Verkehr auf jeder Spur. Bots von leer bis Stau. Oder nur ihr.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/verkehr.jpg)
 
-- **Bots** auf jeder Spur. Gib Lichthupe, dann machen sie Platz.
-- **Punkte** fürs Überholen: je enger und schneller, desto mehr. Drei Crashs, dann ist die Fahrt vorbei.
-- **Duell, Fangen und Driften** mit Bestenliste und sieben Rängen.
-- **Lobby**: sehen, wer bereit ist, und zusammen losfahren.
+| Modus | So läuft es |
+|---|---|
+| **Punkte** | Je enger und schneller du überholst, desto mehr. Drei Crashs, dann ist Schluss. |
+| **Sprint, Lang, Endlos** | 3 Minuten, 10 Minuten oder bis zum letzten Leben |
+| **Duell** | Hinter jemandem dreimal Lichthupe. Warnblinker nimmt an. |
+| **Fangen** | Berühren reicht. Wer nach 5 Minuten am kürzesten dran war, gewinnt. |
+| **Drift** | Punkte fürs Querfahren |
+| **Nur fahren** | Ohne Punkte, mit oder ohne Bots |
+
+Rekorde landen in der Bestenliste, für diese Woche und für immer. Gibst du einem Bot Lichthupe, macht er Platz.
 
 ## Hosten
 
-<table>
-<tr><td width="50%"><img src="bilder/map.webp" alt="Map aussuchen"></td><td width="50%"><img src="bilder/himmel.webp" alt="Uhrzeit, Wetter und Stimmung einstellen"></td></tr>
-<tr><td valign="top"><b>Map wechseln, alle kommen mit.</b> Auch bei laufendem Server, auf Wunsch per Abstimmung im Spiel.</td><td valign="top"><b>Himmel auf Knopfdruck.</b> Acht Stimmungen, jede Uhrzeit, zehn Wetter, sofort für alle.</td></tr>
-</table>
+![Dein Server, deine Regeln. Map, Autos, Wetter, Verkehr. Ein Klick.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/server.jpg)
 
-Dazu Physik von „Locker“ bis „Echt“, Regeln, Profile und eine Suche für jede Einstellung. Stürzt der Server ab, startet der Launcher ihn neu und alle kommen wieder rein.
+**Map aussuchen.** Auch wenn der Server schon läuft: Alle kommen mit.
+
+![Map aussuchen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/map.jpg)
+
+**Himmel einstellen.** Acht Stimmungen, jede Uhrzeit, zehn Wetter, sofort für alle.
+
+![Stimmung, Uhrzeit und Wetter einstellen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/himmel.jpg)
+
+Dazu Physik von „Locker“ bis „Echt“, Regeln, Profile und eine Suche für jede Einstellung. Stürzt der Server ab, startet der Launcher ihn neu.
 
 ## Grafik
 
-<table>
-<tr><td width="50%"><img src="bilder/licht.jpg" alt="Licht wie im Film. Eigener Himmel, eigene Kamera."></td><td width="50%"><img src="bilder/regen.jpg" alt="Regen, der spiegelt. Nasse Straße ohne Kaufmod."></td></tr>
-</table>
+![Licht wie im Film. Eigener Himmel, eigene Kamera.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/licht.jpg)
 
-<img src="bilder/grafik.webp" width="100%" alt="Grafikseite mit Looks und Stufen">
+Ein Klick auf **Brutale Grafik** schaltet alles an: Volumen-Wolken, Filmkamera, Bewegungsunschärfe, nasse Straße. Ein Klick auf **Zurück wie vorher** nimmt alles wieder weg.
 
-Ein Klick auf **Brutale Grafik** schaltet alles an: Volumen-Wolken, Filmkamera mit Bewegungsunschärfe, nasse Straße, Tropfen auf der Linse. Der Launcher sagt, welche Stufe dein PC schafft, und misst beim Fahren die FPS mit. **Zurück wie vorher** stellt alles wieder zurück.
+![Looks und Stufen auf der Grafikseite](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/grafik.jpg)
+
+| Stufe | Für wen |
+|---|---|
+| **Sparsam** | Alte oder schwache PCs |
+| **Schnell** | Hohe FPS mit viel Verkehr |
+| **Schön** | Gute Grafikkarte, mit Spiegelungen und Licht im Nebel |
+| **Foto** | Alles an, für Bilder und Videos |
+
+![Regen, der spiegelt. Nasse Straße ohne Kaufmod.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/regen.jpg)
 
 ## Mods
 
-Autos und Maps von bekannten Community-Seiten, viele mit einem Klick. Du wählst den Detailgrad, der Launcher spart Platz und Grafikspeicher.
+![Mods mit einem Klick. Autos und Maps aus der Community.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/mods.jpg)
 
----
+Viele Autos und Maps lädt und installiert der Launcher selbst. Bei den anderen öffnet er die Seite des Erstellers, du klickst dort auf Download, den Rest macht er. Den Detailgrad wählst du vorher, das spart Platz und Grafikspeicher.
 
-Alles Weitere steht in der [Anleitung](LIESMICH.txt), fürs Selberbauen in [ENTWICKELN.md](ENTWICKELN.md). Klemmt etwas, schreib es unter [Issues](https://github.com/lerngaertenforchheim/LinkeSpur/issues).
+## Fragen
 
-<sub>Die großen Bilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps auf den Screenshots sind Beispiele und nicht dabei. BMW M6 von tyrant monkey (CC0), Sportwagen von Yasutoshi Mori ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), Farben und Materialien geändert), beide aus [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes). Landschaft: [Poly Haven](https://polyhaven.com) (CC0). Der Server darunter ist [AssettoServer](https://github.com/compujuckel/AssettoServer) (AGPL 3). Privates Projekt, nicht verbunden mit Kunos Simulazioni, BMW oder No Hesi. Marken gehören ihren Besitzern.</sub>
+| Frage | Antwort |
+|---|---|
+| **Windows warnt beim Start?** | Das Programm ist nicht signiert. *Weitere Informationen*, dann *Trotzdem ausführen*. |
+| **Schwacher PC?** | Der Sparmodus ist an. Den Server macht am besten der mit dem stärksten PC auf. |
+| **Freunde kommen nicht rein?** | Strenger Router. Nehmt Radmin VPN oder Tailscale, der Launcher macht den Code dafür. |
+| **Ein Auto gibt kein Gas?** | Der Launcher sagt beim Fahren, woran es liegt. |
+| **Autos dabei?** | Nein. Mods kommen direkt von ihren Erstellern. |
+
+Alles Weitere: [Anleitung](LIESMICH.txt) | [Selber bauen](ENTWICKELN.md) | [Fehler melden](https://github.com/lerngaertenforchheim/LinkeSpur/issues)
+
+## Lizenzen
+
+Die großen Bilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps auf den Screenshots sind Beispiele und nicht dabei.
+
+- Server: [AssettoServer](https://github.com/compujuckel/AssettoServer) (AGPL 3)
+- BMW M6 von tyrant monkey (CC0) und Sportwagen von Yasutoshi Mori ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), Farben und Materialien geändert), beide aus [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes)
+- Landschaft: [Poly Haven](https://polyhaven.com) (CC0)
+
+Privates Projekt, nicht verbunden mit Kunos Simulazioni, BMW oder No Hesi. Marken gehören ihren Besitzern.
