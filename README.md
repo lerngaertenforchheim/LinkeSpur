@@ -40,9 +40,9 @@ Bots fahren mit, wechseln die Spur und machen bei Lichthupe Platz. Dafür brauch
 
 ## Wetter und Tageszeit
 
-![Dein Wetter: Uhrzeit, zehn Wetterlagen, Wechsel, Temperatur und Wind](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/wetter.jpg)
+![Dein Wetter: Uhrzeit, zehn Wetterlagen, Regenstärke, Wechsel, Temperatur und Wind](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/4e0fa2c6fdb665caffe74a14f583f3679b623d9d/bilder/wetter.jpg)
 
-Uhrzeit per Regler, zehn Wetterlagen, Temperatur und Wind. Auf Wunsch zieht das Wetter von selbst weiter. Uhrzeit und Wetter änderst du auch mitten in der Fahrt.
+Uhrzeit per Regler, zehn Wetterlagen, Temperatur und Wind. Bei Regen stellst du ein, wie stark es schüttet. Auf Wunsch zieht das Wetter von selbst weiter. Uhrzeit, Wetter und Regen änderst du auch mitten in der Fahrt.
 
 ![Licht wie im Film: Abend, blaue Stunde, Nacht, Regen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/licht.jpg)
 
