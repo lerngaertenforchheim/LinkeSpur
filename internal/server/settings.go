@@ -54,6 +54,7 @@ type Settings struct {
 	TempAuto     bool   `json:"tempAuto"`
 	Temp         int    `json:"temp"`
 	Wind         int    `json:"wind"`
+	RainPct      int    `json:"rainPct"` // Regenstärke in Prozent, 0 = wie im Wetter
 
 	// Fahrphysik
 	ExtPhysics  bool   `json:"extPhysics"` // erweiterte Physik des Custom Shaders Patch erlauben
@@ -147,6 +148,13 @@ var Weathers = map[string]int{
 	"Fog": 20, "Mist": 21, "LightRain": 6, "Rain": 7, "HeavyRain": 8, "Thunderstorm": 1, "Snow": 10,
 }
 
+// rainByWeather ist die Regenstärke in Prozent, die der Server je Wetter von
+// sich aus nimmt. Was hier fehlt, ist trocken.
+var rainByWeather = map[string]int{"LightRain": 30, "Rain": 60, "HeavyRain": 100, "Thunderstorm": 20}
+
+// RainOf nennt die Regenstärke zum Wetter, 0 heißt: es regnet nicht.
+func RainOf(weather string) int { return rainByWeather[weather] }
+
 // Normalize biegt alles in erlaubte Bereiche, egal was die Oberfläche schickt.
 func (s *Settings) Normalize() {
 	d := Defaults()
@@ -175,7 +183,7 @@ func (s *Settings) Normalize() {
 	}{
 		{&s.People, 1, 32}, {&s.Density, 1, 4}, {&s.TrafficCount, 0, 200}, {&s.PerPlayer, 0, 60}, {&s.Speed, 30, 200},
 		{&s.LaneGap, 0, 60}, {&s.SpeedSpread, 0, 50}, {&s.CornerSpeed, 30, 150}, {&s.Gap, 40, 300}, {&s.CrashStop, 0, 30}, {&s.LaneChange, 0, 2},
-		{&s.TimeSpeed, 0, 60}, {&s.WeatherEvery, 0, 120}, {&s.Temp, 0, 45}, {&s.Wind, 0, 40},
+		{&s.TimeSpeed, 0, 60}, {&s.WeatherEvery, 0, 120}, {&s.Temp, 0, 45}, {&s.Wind, 0, 40}, {&s.RainPct, 0, 100},
 		{&s.ABS, 0, 2}, {&s.TC, 0, 2}, {&s.Grip, 80, 100}, {&s.TyreWear, -1, 500}, {&s.Fuel, -1, 500}, {&s.Damage, 0, 100}, {&s.Slipstream, 0, 300},
 		{&s.AFK, 0, 60}, {&s.MapEvery, 0, 240}, {&s.Warmup, 0, 60}, {&s.Quali, 0, 120}, {&s.Laps, 1, 200}, {&s.RaceMinutes, 5, 240}, {&s.WaitTime, 10, 300},
 		{&s.OverTime, 30, 600}, {&s.Reversed, 0, 32}, {&s.JumpStart, 0, 2},

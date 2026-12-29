@@ -17,6 +17,7 @@ const P = { // Icons, 24er Raster
 }
 const icon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`
 const WX = [['Clear', 'Klar', 'sun'], ['FewClouds', 'Paar Wolken', 'few'], ['ScatteredClouds', 'Wolkig', 'cloud'], ['OvercastClouds', 'Bedeckt', 'grau'], ['Fog', 'Nebel', 'fog'], ['LightRain', 'Niesel', 'rain1'], ['Rain', 'Regen', 'rain2'], ['HeavyRain', 'Starkregen', 'rain3'], ['Thunderstorm', 'Gewitter', 'bolt'], ['Snow', 'Schnee', 'snow']]
+const RAINY = ['LightRain', 'Rain', 'HeavyRain', 'Thunderstorm']
 const wxOf = id => id === 'BrokenClouds' ? 'ScatteredClouds' : id // so heißt es in der Auswahl
 const wx = id => (WX.find(w => w[0] === id) || ['', { BrokenClouds: 'Viele Wolken', Mist: 'Dunst' }[id] || id])[1]
 const DENS = ['', 'Leer', 'Normal', 'Dicht', 'Feierabend']
@@ -462,7 +463,7 @@ document.addEventListener('input', ev => {
   if (d.find) { ui[d.find] = i.value; render() }
   else if (d.range) put({ [d.range]: +i.value })
   else if (d.tune) change({ tune: { ...cfg.tune, [d.tune]: { ballast: 0, restrictor: 0, ...cfg.tune[d.tune], [d.k]: +i.value } } })
-  else if (d.live) { const v = +i.value; i.nextElementSibling.textContent = { time: clock, speed: F.kmh, grip: F.pct }[d.live](v); S.live[d.live === 'time' ? 'minutes' : d.live] = v; if (d.live === 'time') Scene.set({ minutes: sunny(v) }) }
+  else if (d.live) { const v = +i.value; i.nextElementSibling.textContent = { time: clock, speed: F.kmh, grip: F.pct, rain: F.pct }[d.live](v); S.live[d.live === 'time' ? 'minutes' : d.live] = v; if (d.live === 'time') Scene.set({ minutes: sunny(v) }) }
   else if (d.text && i.type !== 'number') { Object.assign(cfg, { [d.text]: i.value }); change({}) }
 })
 document.addEventListener('change', ev => {

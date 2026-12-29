@@ -61,6 +61,7 @@ const SETS = [
 
   { t: 'sky', k: 'minutes', a: 'day', n: 'Uhrzeit', w: s => !s.realTime },
   { t: 'sky', k: 'weather', a: 'wx', n: 'Wetter' },
+  { t: 'sky', g: 'Regen', k: 'rainPct', a: 'range', n: 'Regenstärke', d: 'Ganz links: so stark, wie das Wetter es vorgibt', w: s => RAINY.includes(s.weather), v: [0, 100, 5, v => v ? v + ' %' : 'wie Wetter'] },
   { t: 'sky', k: 'timeSpeed', a: 'opts', n: 'Uhr im Spiel', w: s => !s.realTime, v: [[0, 'Bleibt stehen', 'Immer dieselbe Uhrzeit'], [1, 'Echtzeit', 'Läuft wie deine Uhr'], [10, '10-mal schneller', 'Ein Tag in gut 2 Stunden'], [40, '40-mal schneller', 'Ein Tag in gut 30 Minuten']] },
   { t: 'sky', g: 'Wechsel', k: 'realTime', a: 'sw', n: 'Mit deiner Uhr starten', d: 'Im Spiel ist es dann so spät wie bei dir' },
   { t: 'sky', g: 'Wechsel', k: 'weatherEvery', a: 'range', n: 'Wetter wechselt', d: 'Der Server zieht von selbst zum nächsten Wetter weiter', v: [0, 120, 5, v => v ? 'alle ' + v + ' min' : 'nie'] },

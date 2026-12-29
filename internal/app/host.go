@@ -54,6 +54,9 @@ type session struct {
 	turn    time.Time            // zuletzt von allein gewechselt
 	votes   map[int]int          // Platz → Nummer der Map
 	stiff   bool                 // Verkehr ohne unseren Zusatz, weil der Server mit ihm nicht startet
+	busy    time.Time            // bis dahin läuft ein Wetterwechsel
+	rains   int                  // zählt jede Regenvorgabe, die ältere verfällt
+	rainRun string               // für diesen Serverlauf ist der Regen schon gestellt
 }
 
 // Soon ist ein angesagter Wechsel der Map.
@@ -83,6 +86,7 @@ type Live struct {
 	Seats   []Seat   `json:"seats"`
 	Minutes int      `json:"minutes"`
 	Weather string   `json:"weather"`
+	Rain    int      `json:"rain"` // Regenstärke in Prozent
 	Density float64  `json:"density"`
 	Speed   int      `json:"speed"` // Tempo des Verkehrs
 	Grip    int      `json:"grip"`
@@ -163,7 +167,7 @@ func draft(wish server.Settings, root string, lib *game.Library) (*ladung, error
 func (a *App) begin(s *session) {
 	set := s.settings
 	s.clock, s.clockAt, s.rush = set.Minutes, time.Now(), set.Rush(set.Minutes)
-	a.live = Live{Players: []Player{}, Seats: []Seat{}, Weather: set.Weather, Minutes: set.Minutes, Density: 1, Speed: set.Speed, Grip: set.Grip, Lanes: set.LaneChange}
+	a.live = Live{Players: []Player{}, Seats: []Seat{}, Weather: set.Weather, Rain: rainAt(set.Weather, set.RainPct), Minutes: set.Minutes, Density: 1, Speed: set.Speed, Grip: set.Grip, Lanes: set.LaneChange}
 }
 
 func (a *App) setStep(text string) func(done, total int64) {
@@ -337,6 +341,10 @@ func (a *App) poll(s *session) bool {
 	defer a.mu.Unlock()
 	if a.sess == s {
 		a.live.OK = true
+		if s.rainRun != s.run { // nach jedem Start einmal den gewünschten Regen stellen
+			s.rainRun = s.run
+			go a.rainLater(s, time.Second)
+		}
 		a.greet(a.live.Players, players)
 		a.live.Players = players
 		a.live.Seats = seats(d, a.lib, nil)
@@ -390,7 +398,24 @@ func (a *App) Command(kind, value string) error {
 			return errors.New("Unbekanntes Wetter.")
 		}
 		cmd = fmt.Sprintf("setcspweather %d 20", w)
-		after = func() { a.live.Weather = value }
+		after = func() {
+			a.live.Weather, a.live.Rain = value, rainAt(value, s.settings.RainPct)
+			s.busy = time.Now().Add(20 * time.Second)
+		}
+	case "rain": // Prozent, gilt bis zum nächsten Wetterwechsel
+		n = max(0, min(100, n))
+		a.mu.Lock()
+		now, busy := a.live.Weather, time.Now().Before(s.busy)
+		s.rains++
+		a.mu.Unlock()
+		if busy { // sonst schreibt der laufende Übergang den Wert gleich wieder um
+			if a.rcon(s, fmt.Sprintf("setcspweather %d 1", server.Weathers[now])) != nil {
+				return errors.New("Der Server hat nicht reagiert.")
+			}
+			time.Sleep(rainSettle)
+		}
+		cmd = rainCmd(n)
+		after = func() { a.live.Rain, s.busy = n, time.Time{} }
 	case "density":
 		f, err := strconv.ParseFloat(value, 64)
 		if err != nil || f < 0 || f > 1 {
@@ -459,6 +484,9 @@ func (a *App) Command(kind, value string) error {
 		after()
 		a.mu.Unlock()
 	}
+	if kind == "weather" {
+		a.rainLater(s, 21*time.Second)
+	}
 	return nil
 }
 
@@ -511,9 +539,50 @@ func (a *App) nextWeather(s *session) {
 	}
 	a.mu.Lock()
 	if a.sess == s {
-		a.live.Weather = w
+		a.live.Weather, a.live.Rain = w, rainAt(w, s.settings.RainPct)
+		s.busy = time.Now().Add(120 * time.Second)
 	}
 	a.mu.Unlock()
+	a.rainLater(s, 121*time.Second)
+}
+
+// rainSettle reicht dem Server, um einen auf eine Sekunde gekürzten Übergang
+// abzuschließen: er rechnet einmal je Sekunde.
+var rainSettle = 2200 * time.Millisecond
+
+// rainCmd stellt die Regenstärke. Nässe und Pfützen rechnet der Server danach
+// selbst weiter, die Pfützen bekommen nur einen Startwert.
+func rainCmd(pct int) string {
+	x := float64(pct) / 100
+	return fmt.Sprintf("setrain %.2f %.2f %.2f", x, x, x*0.4)
+}
+
+// rainAt ist die Stärke, die zu diesem Wetter gehört: die eigene Vorgabe, wenn
+// es überhaupt regnet, sonst die des Wetters.
+func rainAt(weather string, want int) int {
+	if base := server.RainOf(weather); base == 0 || want == 0 {
+		return base
+	}
+	return want
+}
+
+// rainLater stellt die eigene Vorgabe, sobald der Server sie behält.
+func (a *App) rainLater(s *session, wait time.Duration) {
+	a.mu.Lock()
+	s.rains++
+	gen, want, rainy := s.rains, s.settings.RainPct, server.RainOf(a.live.Weather) > 0
+	a.mu.Unlock()
+	if want == 0 || !rainy {
+		return
+	}
+	time.AfterFunc(wait, func() {
+		a.mu.Lock()
+		ok := a.sess == s && s.rains == gen
+		a.mu.Unlock()
+		if ok {
+			a.rcon(s, rainCmd(want))
+		}
+	})
 }
 
 func sentence(s string) string {
