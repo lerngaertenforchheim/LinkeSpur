@@ -1,2 +1,2 @@
-Neu: Regenstärke. Unter „Hosten“, „Himmel“ stellst du ein, wie stark es regnet.
-Bei laufendem Server geht das auch mitten in der Fahrt, unter „Mein Server“.
+Neu: Radar im Spiel. Unten rechts siehst du, wer neben dir ist oder schnell von hinten kommt.
+Neu: Discord. Unter „Einstellungen“, „Allgemein“ die Webhook-Adresse deines Kanals eintragen, dann erfährt er, wann der Server läuft, wer kommt und wer Rekorde fährt.

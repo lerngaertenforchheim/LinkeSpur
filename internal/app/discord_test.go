@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"linkespur/internal/server"
+	"linkespur/internal/tunnel"
 )
 
 const hook = "https://discord.com/api/webhooks/123/geheim-Teil_1"
@@ -127,6 +128,21 @@ func TestDiscordSaysWhatHappens(t *testing.T) {
 	a.record(Sprint, "Max", 13000, nil) // gleich noch einmal: der Kanal bleibt ruhig
 	if got := all(); got != "" {
 		t.Fatal(got)
+	}
+
+	// Den Code gibt es nur, wenn er wirklich zum Server führt.
+	for _, open := range []bool{true, false} {
+		s.said = ""
+		a.mu.Lock()
+		s.settings.Direct, a.dir.host, a.dir.code = open, new(tunnel.Host), "TEST-CODE"
+		a.mu.Unlock()
+		a.announceUp(s)
+		a.mu.Lock()
+		a.dir.host, a.dir.code = nil, ""
+		a.mu.Unlock()
+		if got := all(); strings.Contains(got, "TEST-CODE") != open || !strings.Contains(got, "läuft") {
+			t.Fatal(open, got)
+		}
 	}
 
 	a.announceDown(s)

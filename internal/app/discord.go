@@ -138,7 +138,7 @@ func (a *App) announceUp(s *session) {
 	before := s.said
 	s.said, s.saidName = key, set.Name
 	code := ""
-	if a.dir.host != nil {
+	if set.Direct && a.dir.host != nil { // nur dann führt der Code auch zum Server
 		code = a.dir.code
 	}
 	a.mu.Unlock()
