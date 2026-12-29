@@ -1,25 +1,49 @@
-![Linke Spur. Dein Server. Deine Map. Vollgas. Eine Datei, Freunde per Code, gratis.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/hero.jpg)
+![Linke Spur. Dein Server. Vollgas.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/hero.jpg)
 
-[![Jetzt laden: LinkeSpur.exe für Windows, 21 MB](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
+[![Jetzt laden: LinkeSpur.exe für Windows](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
 
-[![Exe blockiert? ZIP laden, 10 MB](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/zip.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.zip)
+<p align="center">Für Windows mit Assetto Corsa · Exe blockiert? <a href="https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.zip">ZIP laden</a></p>
 
-![In 3 Schritten: 1. LinkeSpur.exe laden und öffnen, du brauchst nur Assetto Corsa. 2. Auto und Map klicken, dann Fahren. 3. Unter Hosten die Einladung kopieren und verschicken.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/start.jpg)
+![Verkehr auf jeder Spur](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/verkehr.jpg)
 
-![Fahren: Verkehr auf jeder Spur. Punkte, Sprint, Duell, Fangen, Drift oder nur fahren.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/fahren.jpg)
+![Dein Server, deine Regeln](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/server.jpg)
 
-![Die Garage: links dein Auto, unten rechts der Knopf Fahren.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/garage.jpg)
+![Freunde per Code](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/freunde.jpg)
 
-![Hosten: Map wechseln und alle kommen mit. Himmel steuern mit 8 Stimmungen, jeder Uhrzeit und 10 Wettern. Physik, Profile, Neustart nach Absturz.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/hosten.jpg)
+![Die Garage im Launcher](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/garage.jpg)
 
-![Grafik: Wolken, Filmkamera, nasse Straße. Stufen Sparsam, Schnell, Schön und Foto.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/grafik.jpg)
+![Licht wie im Film: Abend, blaue Stunde, Nacht, Regen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/licht.jpg)
 
-![Mods: Autos und Maps aus der Community mit einem Klick.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/mods.jpg)
+![Mods mit einem Klick](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/mods.jpg)
 
-![Fragen. Windows warnt: Weitere Informationen, dann Trotzdem ausführen. Freunde kommen nicht rein: Radmin VPN oder Tailscale. Schwacher PC: Sparmodus ist an. Kein Gas: Der Launcher sagt warum. Autos sind nicht dabei.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/fragen.jpg)
+![1 Laden, 2 Fahren, 3 Einladen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/los.jpg)
 
-[![Jetzt laden](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
+[![Jetzt laden: LinkeSpur.exe für Windows](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/main/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
+
+<details>
+<summary><b>Fragen?</b></summary>
+
+**Wie lade ich Freunde ein?** Unter „Hosten“ auf „Einladung kopieren“ und den Code verschicken.
+
+**Windows warnt beim Start?** „Weitere Informationen“, dann „Trotzdem ausführen“.
+
+**Freunde kommen nicht rein?** Alle nehmen Radmin VPN oder Tailscale.
+
+**PC zu schwach?** Der Sparmodus ist an. Der stärkste PC hostet.
+
+**Sind Autos dabei?** Nein. Mods kommen direkt von ihren Erstellern.
 
 [Anleitung](LIESMICH.txt) · [Selber bauen](ENTWICKELN.md) · [Fehler melden](https://github.com/lerngaertenforchheim/LinkeSpur/issues)
 
-<sub>Die Rennbilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps auf den Screenshots sind Beispiele und nicht dabei. Server: [AssettoServer](https://github.com/compujuckel/AssettoServer) (AGPL 3). BMW M6 von tyrant monkey (CC0) und Sportwagen von Yasutoshi Mori ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), Farben und Materialien geändert), beide aus [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes). Landschaft: [Poly Haven](https://polyhaven.com) (CC0). Privates Projekt, nicht verbunden mit Kunos Simulazioni, BMW oder No Hesi.</sub>
+</details>
+
+<details>
+<summary>Bildnachweis und Lizenzen</summary>
+
+Die Rennbilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps im Screenshot sind Beispiele und nicht dabei.
+
+Server: [AssettoServer](https://github.com/compujuckel/AssettoServer) (AGPL 3). BMW M6 von tyrant monkey (CC0) und Sportwagen von Yasutoshi Mori ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), Farben und Materialien geändert), beide aus [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes). Landschaft: [Poly Haven](https://polyhaven.com) (CC0).
+
+Privates Projekt, nicht verbunden mit Kunos Simulazioni, BMW oder No Hesi.
+
+</details>
