@@ -41,7 +41,7 @@ b=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); b.bind(("0.0.0.0",int(sys.arg
 		t.Fatal(err)
 	}
 	go cmd.Wait()
-	for range 50 {
+	for end := time.Now().Add(30 * time.Second); time.Now().Before(end); { // Python braucht unter Windows manchmal lange
 		if s = Check(port); len(s.Owners) == 1 && s.Owners[0].Proto == "TCP und UDP" {
 			break
 		}
