@@ -1,24 +1,62 @@
-![Linke Spur. Dein Server. Vollgas.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/hero.jpg)
+![Linke Spur. Dein Server. Vollgas.](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/hero.jpg)
 
-[![Jetzt laden: LinkeSpur.exe für Windows](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
+[![Jetzt laden: LinkeSpur.exe für Windows](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
 
 <p align="center">Für Windows mit Assetto Corsa · Exe blockiert? <a href="https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.zip">ZIP laden</a></p>
 
-![Verkehr auf jeder Spur](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/verkehr.jpg)
+**Linke Spur macht deinen PC zum Assetto-Corsa-Server.** Strecke und Autos anklicken, Server starten, Freunde per Code dazuholen. Mit Verkehr wie auf der Autobahn oder nur ihr.
 
-![Dein Server, deine Regeln](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/server.jpg)
+## So funktioniert's
 
-![Freunde per Code](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/freunde.jpg)
+![1 Laden, 2 Fahren, 3 Einladen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/los.jpg)
 
-![Die Garage im Launcher](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/garage.jpg)
+1. **Laden.** Eine Datei, keine Installation. Dein Assetto Corsa findet sie selbst, die Server-Software holt sie beim ersten Start dazu.
+2. **Aussuchen.** Strecke, Autos, Verkehr, Wetter. Alles per Klick.
+3. **Losfahren.** Server starten, Code an Freunde schicken, Vollgas.
 
-![Licht wie im Film: Abend, blaue Stunde, Nacht, Regen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/licht.jpg)
+## Welten
 
-![Mods mit einem Klick](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/mods.jpg)
+![Deine Welt: Tokio, Transfagarasan, Pikes Peak, Haruna, Suzuka, Isle of Man](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/welten.jpg)
 
-![1 Laden, 2 Fahren, 3 Einladen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/los.jpg)
+Autobahn, Passstraße, Bergrennen, Drift, Rennstrecke. Im Launcher stehen 282 Strecken aus der Community, 119 davon lädst du mit einem Klick. Auch dabei: Akina Downhill, Irohazaka, Hockenheimring, Interlagos, Yokohama Docks, Ebisu. Die große Tokio-Autobahn vom Shutoko Revival Project ist verlinkt. Alles, was schon in deinem Spiel liegt, fährst du sowieso.
 
-[![Jetzt laden: LinkeSpur.exe für Windows](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/a5547e443488f6f677f55de823047225fed4fe4e/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
+## Autos
+
+![Dein Auto: Koenigsegg One:1, BMW M5 E34, Charger 1969, Lancer Evo VIII, Audi RS2, Civic EG](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/autos.jpg)
+
+75 Autos im Katalog, 27 mit einem Klick, dazu jedes Auto aus deinem Spiel. Außerdem Markenlisten von BMW bis Toyota, dort lädst du beim Ersteller, manches kostet Geld.
+
+![Mods mit einem Klick](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/mods.jpg)
+
+![Die Garage im Launcher](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/garage.jpg)
+
+## Auf der Straße
+
+![Verkehr auf jeder Spur](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/verkehr.jpg)
+
+Bots fahren mit, wechseln die Spur und machen bei Lichthupe Platz. Dafür braucht die Strecke eine Verkehrslinie. Für 29 bekannte Strecken holt sie der Launcher unter „Fahren“ von selbst.
+
+![Dein Server, deine Regeln](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/server.jpg)
+
+## Wetter und Tageszeit
+
+![Dein Wetter: Uhrzeit, zehn Wetterlagen, Wechsel, Temperatur und Wind](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/wetter.jpg)
+
+Uhrzeit per Regler, zehn Wetterlagen, Temperatur und Wind. Auf Wunsch zieht das Wetter von selbst weiter. Uhrzeit und Wetter änderst du auch mitten in der Fahrt.
+
+![Licht wie im Film: Abend, blaue Stunde, Nacht, Regen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/licht.jpg)
+
+## Mit Freunden, ohne Servermiete
+
+![Kein Mietserver: Dein PC ist der Server, Freunde kommen per Code](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/verbindung.jpg)
+
+Dein PC ist der Server, darum zahlst du keine Miete. Über den Code finden sich die Launcher: Sie tauschen die Adressen verschlüsselt über den freien Dienst ntfy aus, danach laufen die Spieldaten direkt von PC zu PC. Am Router musst du nichts freigeben. Fehlende Mods holen sich Freunde bei dir.
+
+Dafür muss dein PC an sein. Jeder braucht Assetto Corsa und den kostenlosen Custom Shaders Patch (ein Klick im Launcher). Bei sehr strengen Routern hilft Radmin VPN oder Tailscale.
+
+![Freunde per Code](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/freunde.jpg)
+
+[![Jetzt laden: LinkeSpur.exe für Windows](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/laden.png)](https://github.com/lerngaertenforchheim/LinkeSpur/releases/latest/download/LinkeSpur.exe)
 
 <details>
 <summary><b>Fragen?</b></summary>
@@ -31,7 +69,7 @@
 
 **PC zu schwach?** Der Sparmodus ist an. Der stärkste PC hostet.
 
-**Sind Autos dabei?** Nein. Mods kommen direkt von ihren Erstellern.
+**Sind Autos und Strecken dabei?** Nein. Du lädst sie per Klick direkt von ihren Erstellern.
 
 [Anleitung](LIESMICH.txt) · [Selber bauen](ENTWICKELN.md) · [Fehler melden](https://github.com/lerngaertenforchheim/LinkeSpur/issues)
 
@@ -40,10 +78,25 @@
 <details>
 <summary>Bildnachweis und Lizenzen</summary>
 
-Die Rennbilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps im Screenshot sind Beispiele und nicht dabei.
+Die Rennbilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps im Garagen-Screenshot sind Beispiele und nicht dabei. Die Fotos unter „Welten“ und „Autos“ zeigen die echten Orte und Autos, nicht die Mods.
+
+Fotos von Wikimedia Commons, zugeschnitten und beschriftet; die beiden Bildtafeln stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/):
+
+- Tokio: [Hovering Cat](https://commons.wikimedia.org/wiki/File:Aerial_view_of_Daikoku_Junction.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Transfagarasan: [Cristian Bortes](https://commons.wikimedia.org/wiki/File:Transfagarasan_twisty_road.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- Pikes Peak: [DrunkDriver](https://commons.wikimedia.org/wiki/File:Pikes_Peak_Highway.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Haruna: [Mass Ave 975](https://commons.wikimedia.org/wiki/File:Haruna00.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Suzuka: [Morio](https://commons.wikimedia.org/wiki/File:2012_Japanese_GP_opening_lap.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Isle of Man: [11thmilestone at en.wikipedia](https://commons.wikimedia.org/wiki/File:Keppel_Gate_IMG_0225.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Koenigsegg: [Edvvc from London, UK](https://commons.wikimedia.org/wiki/File:2015_Koenigsegg_One-1_%2819706358889%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- BMW M5: [nakhon100](https://commons.wikimedia.org/wiki/File:BMW_M5_E34_%2814050349012%29_%28cropped%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- Charger: [Sicnag](https://commons.wikimedia.org/wiki/File:1969_Dodge_Charger_RT_%2816237119975%29_%28cropped%29.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- Lancer: [Calreyn88](https://commons.wikimedia.org/wiki/File:2003_Mitsubishi_Lancer_Evolution_VIII_FQ-300_1_%28cropped%29.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Audi RS2: [MrWalkr](https://commons.wikimedia.org/wiki/File:1995_Audi_RS2_Avant_LC25.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Civic: [IFCAR](https://commons.wikimedia.org/wiki/File:Honda-Civic-DX-hatch.jpg), gemeinfrei
 
 Server: [AssettoServer](https://github.com/compujuckel/AssettoServer) (AGPL 3). BMW M6 von tyrant monkey (CC0) und Sportwagen von Yasutoshi Mori ([CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), Farben und Materialien geändert), beide aus [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes). Landschaft: [Poly Haven](https://polyhaven.com) (CC0).
 
-Privates Projekt, nicht verbunden mit Kunos Simulazioni, BMW oder No Hesi.
+Privates Projekt, nicht verbunden mit Kunos Simulazioni, No Hesi oder den Auto- und Streckenmarken.
 
 </details>
