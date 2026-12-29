@@ -74,6 +74,7 @@ const SETS = [
   { t: 'rules', g: 'Auf der Straße', k: 'pitLimit', a: 'sw', n: 'Tempolimit in der Box', o: 'free' },
   { t: 'rules', g: 'Auf der Straße', k: 'noTeleport', a: 'sw', n: 'Kein Zurück in die Box', d: 'Wer liegen bleibt, muss selbst heimfahren' },
   { t: 'rules', g: 'Auf der Straße', k: 'rescue', a: 'sw', n: 'Autos retten', d: 'Wer durch die Map fällt oder in einer Wand klemmt, wird zurückgesetzt' },
+  { t: 'rules', g: 'Auf der Straße', k: 'radar', a: 'sw', n: 'Radar im Spiel', d: 'Zeigt, wer dicht neben dir ist oder schnell von hinten kommt' },
   { t: 'rules', g: 'Auf der Straße', k: 'headlights', a: 'sw', n: 'Licht ist Pflicht' },
   { t: 'rules', g: 'Auf der Straße', k: 'paint', a: 'sw', n: 'Farbe im Spiel ändern', d: 'Jeder kann sein Auto unterwegs umfärben, zu finden im Chat', o: 'free' },
   { t: 'rules', g: 'Auf der Straße', k: 'mirror', a: 'sw', n: 'Virtueller Spiegel für alle' },
@@ -247,11 +248,14 @@ const profile = {
 const ASK = [['immer', 'Immer'], ['mehrere', 'Ab zwei Mods'], ['nie', 'Nie']]
 function setup() {
   const d = S.driver, list = MINE.filter(x => !x.w || x.w(d))
-  paint('#page-set', list.map(x => x.k), () => `<div class="page"><div class="scroll"><div class="head"><h2>Allgemein</h2></div><div data-scope="me" id="mine">${groups(list, d)}</div>
+  paint('#page-set', [list.map(x => x.k), S.discord], () => `<div class="page"><div class="scroll"><div class="head"><h2>Allgemein</h2></div><div data-scope="me" id="mine">${groups(list, d)}</div>
     <div class="sets" id="mine2"><section class="block"><h3>Mods installieren</h3><div class="form">${sw('auto', 'Downloads automatisch installieren', 'Nur neue Archive mit Autos oder Maps. Alles andere bleibt unberührt.', S.autoInstall, 'data-auto')}
       <div class="field fit"><span>Vorher auswählen lassen<small>Zeigt, was in einem Archiv steckt, und du kreuzt an, was du willst</small></span>${seg('Vorher auswählen lassen', ASK, S.ask, 'data-ask="1"')}</div>
       <div class="field fit"><span>Detailgrad<small>Kleinere Texturen sparen Platz und bringen Bilder pro Sekunde</small></span>${seg('Detailgrad', GRADE, cfg.detail, 'data-set="detail"')}</div>
       ${sw('ownBrowser', 'Mod-Seiten im normalen Browser öffnen', 'Nötig, wenn du dich dort mit Google anmeldest. Google sperrt das in Fenstern von Programmen.', cfg.ownBrowser)}</div></section>
+    <section class="block"><h3>Discord</h3><div class="form">${S.discord
+      ? '<div class="field sw"><span>Verbunden<small>Dein Kanal erfährt, wann der Server läuft, wer kommt und wer einen Rekord fährt. Wer mitliest, kann beitreten.</small></span><button class="btn small ghost" data-act="discordoff">Trennen</button></div>'
+      : '<div class="field one"><form class="inline" data-form="discord"><input type="password" name="url" placeholder="Webhook-Adresse" aria-label="Webhook-Adresse" autocomplete="off"><button class="btn">Verbinden</button></form><small>Dein Kanal erfährt, wann der Server läuft, wer kommt und wer einen Rekord fährt. Wer mitliest, kann beitreten. In Discord: Kanal bearbeiten, „Integrationen“, „Webhooks“, Adresse kopieren.</small></div>'}</div></section>
     <section class="block"><h3>Launcher</h3><div class="form">${ECO()}${sw('open2', 'Freunde sehen, wenn ich da bin', 'Alle, die deinen Code haben, sehen dich in der Lobby, auch ohne Server', S.open, 'data-open2')}<div class="field sw"><span>Ordner von Assetto Corsa<small>${esc(S.setup.root || 'nicht gefunden')}</small></span><button class="btn small" data-act="folder">${icon('folder')}Ändern</button></div></div></section><section class="block" id="upd" hidden></section></div>
     <p class="soft">Alles zu deinem Server, auch Physik, Wetter und Ports, steht unter <button class="link" data-go="host" data-to="live">Hosten</button>. Womit der Launcher gebaut ist, steht unter <button class="link" data-act="newlic">Lizenzen</button>.</p></div></div>`)
   sync('#mine', d, ME)

@@ -391,6 +391,19 @@ func TestScoreScript(t *testing.T) {
 
 func TestGamesScript(t *testing.T) { lua(t, "testdata/spiele_test.lua", "spiele.lua") }
 
+func TestRadarScript(t *testing.T) { lua(t, "testdata/radar_test.lua", "radar.lua") }
+
+// Das Radar kommt nur vom Server, wenn es eingeschaltet ist.
+func TestRadarIsASwitch(t *testing.T) {
+	s := Defaults()
+	for _, on := range []bool{true, false} {
+		s.Radar = on
+		if got := strings.Contains(cspExtra(s, nil, nil), "radar.lua"); got != on {
+			t.Fatal(on, got)
+		}
+	}
+}
+
 func TestExplainKnowsGermanWindows(t *testing.T) {
 	for msg, want := range map[string]string{
 		"There is already a server running on the same ports.":                                                                   "schon belegt",

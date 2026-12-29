@@ -37,25 +37,27 @@ type ladung struct {
 // und Map-Wechsel hinweg. Geschrieben wird nur mit a.mu.
 type session struct {
 	ladung
-	ctx     context.Context
-	cancel  context.CancelFunc
-	admin   string
-	rcon    int
-	run     string    // Kennung des laufenden Programms, neu bei jedem Start
-	up      time.Time // seit wann es läuft
-	clock   int       // Uhrzeit in Minuten, gestellt um clockAt
-	clockAt time.Time
-	rush    float64              // Anteil des Verkehrs zur Uhrzeit, wie er gerade gilt
-	routed  [2]int               // für diese Ports ist der Router schon gefragt
-	tries   map[server.Grund]int // was schon versucht wurde, um ihn zu retten
-	next    chan *ladung         // fertig vorbereitet: darauf wechselt der Server
-	before  *ladung              // lief vor dem Wechsel, falls die neue Map nicht geht
-	soon    *Soon                // angesagter Wechsel
-	turn    time.Time            // zuletzt von allein gewechselt
-	votes   map[int]int          // Platz → Nummer der Map
-	stiff   bool                 // Verkehr ohne unseren Zusatz, weil der Server mit ihm nicht startet
-	busy    time.Time            // bis dahin läuft ein Wetterwechsel
-	rains   int                  // zählt jede Regenvorgabe, die ältere verfällt
+	ctx      context.Context
+	cancel   context.CancelFunc
+	admin    string
+	rcon     int
+	run      string    // Kennung des laufenden Programms, neu bei jedem Start
+	up       time.Time // seit wann es läuft
+	clock    int       // Uhrzeit in Minuten, gestellt um clockAt
+	clockAt  time.Time
+	rush     float64              // Anteil des Verkehrs zur Uhrzeit, wie er gerade gilt
+	routed   [2]int               // für diese Ports ist der Router schon gefragt
+	tries    map[server.Grund]int // was schon versucht wurde, um ihn zu retten
+	next     chan *ladung         // fertig vorbereitet: darauf wechselt der Server
+	before   *ladung              // lief vor dem Wechsel, falls die neue Map nicht geht
+	soon     *Soon                // angesagter Wechsel
+	turn     time.Time            // zuletzt von allein gewechselt
+	votes    map[int]int          // Platz → Nummer der Map
+	stiff    bool                 // Verkehr ohne unseren Zusatz, weil der Server mit ihm nicht startet
+	busy     time.Time            // bis dahin läuft ein Wetterwechsel
+	rains    int                  // zählt jede Regenvorgabe, die ältere verfällt
+	said     string               // welche Map im Discord-Kanal angesagt ist
+	saidName string               // unter welchem Namen
 }
 
 // Soon ist ein angesagter Wechsel der Map.
@@ -131,6 +133,7 @@ func (a *App) Start() error {
 		a.proc.Stop() // wartet, bis das Programm wirklich weg ist
 		a.fwd.Close()
 		a.shutDoor()
+		a.announceDown(s)
 		if stopped {
 			a.proc.Set(server.Stopped, "")
 		} else {

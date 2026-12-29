@@ -64,6 +64,8 @@ Alles steckt im Spiel im Menü "Linke Spur": Chat öffnen, Glühbirne anklicken.
 - Taste Ende: zurück auf die Straße, mit Tempo. Im Menü geht das auch von selbst
   nach jedem Crash.
 - Passivmodus im Menü: Andere Spieler fahren durch dich durch.
+- Radar: Kommt jemand dicht neben dich oder schnell von hinten, siehst du es
+  unten rechts. Abschalten im Chat unter der Glühbirne.
 - Punkte gibt es auch fürs Driften.
 - Strg + Umschalt + S speichert die letzten 30 Sekunden als Wiederholung.
 
@@ -74,6 +76,9 @@ Die Suche rechts oben findet jede Einstellung.
 - Läuft der Server, änderst du dort Uhrzeit, Wetter, Regenstärke, Verkehr und
   Grip. Bei jedem Fahrer gehen Ballast, Drossel, Licht, Box, Rauswerfen und
   Sperren.
+- Discord: Unter "Einstellungen", "Allgemein" die Webhook-Adresse deines Kanals
+  eintragen. Dann steht dort, wann der Server läuft, wer kommt und wer einen
+  Rekord fährt. Die Einladung steht dabei: Wer mitliest, kann beitreten.
 - Profile merken sich alles unter einem Namen. Zum Verschicken wird daraus ein
   Text, der mit LSP- anfängt.
 

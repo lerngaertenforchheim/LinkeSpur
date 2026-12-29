@@ -350,6 +350,9 @@ func cspExtra(s Settings, ext map[string]int, orte []game.Ort) string {
 	if !race && (s.Games || s.Drift) {
 		script("LINKESPUR_SPIELE", "spiele.lua", gamesScript(s))
 	}
+	if s.Radar {
+		script("LINKESPUR_RADAR", "radar.lua", radar)
+	}
 	script("LINKESPUR_HELFER", "helfer.lua", helperScript(s, ext, orte)) // immer, sonst kommt ohne Launcher niemand auf die nächste Map mit
 	return b.String()
 }
@@ -579,6 +582,7 @@ func Write(a Lauf) error {
 	files["wwwroot/linkespur/punkte.lua"] = string(pointsScript())
 	files["wwwroot/linkespur/helfer.lua"] = string(helperScript(s, ext, orte))
 	files["wwwroot/linkespur/spiele.lua"] = string(gamesScript(s))
+	files["wwwroot/linkespur/radar.lua"] = string(radar)
 	if s.Welcome != "" {
 		files["cfg/welcome.txt"] = s.Welcome
 	}

@@ -237,6 +237,7 @@ func (a *App) routes() *http.ServeMux {
 	m.HandleFunc("/api/code", post(func(empty) (any, error) {
 		return map[string]string{"text": "Komm in meine Lobby. In „Linke Spur“ unter „Fahren“, „Freunde“ einfügen: " + a.Code()}, nil
 	}))
+	m.HandleFunc("/api/discord", post(func(v struct{ URL string }) (any, error) { return nil, a.SetDiscord(v.URL) }))
 	m.HandleFunc("/api/rufen", post(func(empty) (any, error) { a.Call(); return nil, nil }))
 	m.HandleFunc("/api/lobby", post(func(v struct{ On bool }) (any, error) {
 		a.store.edit(func(c *Config) { c.Lobby = v.On })
@@ -490,7 +491,7 @@ func (a *App) State(watched bool) State {
 		Plan: server.MakePlan(c.Settings, a.lib), Live: a.live, Notice: a.notice, Net: a.report, Wall: a.wall, Invites: []Invite{},
 		Friends: a.friendList(c), Mods: view, Auto: c.AutoInstall, Folder: mods.DownloadsDir(),
 		Server: server.Installed(filepath.Join(a.data, "server")), Version: Version,
-		Lobby: []Mensch{}, Open: c.Lobby, Bereit: a.bereit, Neu: a.neu,
+		Lobby: []Mensch{}, Open: c.Lobby, Discord: c.Discord != "", Bereit: a.bereit, Neu: a.neu,
 		Game: a.game, Blocked: append([]Port{}, a.blocked...), Driver: c.Driver, Profiles: []string{}, Ask: c.Ask, Fetch: a.fetch,
 	}
 	s.Neu.An = c.Updates

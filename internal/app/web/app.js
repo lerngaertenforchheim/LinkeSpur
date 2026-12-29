@@ -366,6 +366,7 @@ const acts = {
   drive: () => enter('', mine()), window: () => enter(ui.last.id || '', ui.last.car || '', { window: true, force: true }), quit() { if (sure('quit', 'Das Spiel wird beendet. Dafür noch einmal klicken.')) run('/api/game/quit', {}, 'Assetto Corsa ist zu') }, sick() { ui.allSick = !ui.allSick; render() }, needspline() { ui.shop = 'sites'; go('mods') },
   garage() { if (page !== 'home') go('home'); $('.garage .find').focus() }, async where() { if (page !== 'home') { page = 'home'; render() } $('#r-maps')?.closest('.shelf').scrollIntoView({ behavior: cfg.light ? 'auto' : 'smooth' }) },
   allmaps() { ui.allMaps = !ui.allMaps; render(); acts.where() }, ways() { ui.ways = true; render() }, dice,
+  discordoff: () => run('/api/discord', { url: '' }, 'Getrennt'),
   renew: () => run('/api/renew', {}), noswitch: () => run('/api/switch/cancel', {}), bereit: b => run('/api/bereit', { id: b.dataset.id }), rufen: () => run('/api/rufen', {}, 'Alle, die den Launcher offen haben, sehen jetzt deinen Ruf'), deaf(b) { ui.deaf = S.friends.find(f => f.id === b.dataset.id)?.called; render() }, stay: () => run('/api/stay', {}), async revert() { if (await run('/api/revert', {}, 'Wieder wie beim Start')) dirty = 0 },
   wall: () => run('/api/firewall', {}, 'Die Firewall lässt den Server jetzt durch'), async dropboard(b) { if (sure('t' + b.dataset.track, 'Die Rekorde dieser Map sind dann weg. Dafür noch einmal klicken.') && await run('/api/tafel/drop', { track: b.dataset.track, layout: b.dataset.layout })) { tafelAt = 0; render() } }, line: b => run('/api/line', { track: cfg.track, layout: cfg.layout, drop: !!b.dataset.drop }, b.dataset.drop ? 'Entfernt' : 'Die Bots haben jetzt Spuren'),
   folder: () => run('/api/root', { path: '' }), again() { for (const k in SHOP) if (typeof SHOP[k] === 'string') delete SHOP[k]; render() }, rescan: () => run('/api/rescan', {}, 'Wird neu eingelesen'), trafauto: () => change({ trafficCars: [] }),
@@ -486,6 +487,7 @@ document.addEventListener('submit', async ev => {
   if (k === 'preset') { if (await readPreset({ text: v.get('text') || ' ' })) f.reset() }
   if (k === 'port') { ui.extraPort = +v.get('n') || 0; portAt = 0; render() }
   if (k === 'url') { if (await run('/api/mods/url', { url: v.get('url') })) f.reset() }
+  if (k === 'discord') { const url = (v.get('url') || '').trim(); if (url && await run('/api/discord', { url }, 'Verbunden')) f.reset() } // leer trennt nicht, dafür gibt es den Knopf
   if (k === 'spline') { const [t, l] = v.get('t').split('@'); run('/api/mods/spline', { track: t, layout: l }, 'Zugeordnet') }
 })
 // Dateien ins Fenster ziehen

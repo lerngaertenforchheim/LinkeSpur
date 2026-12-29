@@ -39,6 +39,7 @@ type Config struct {
 	Updates     bool                      `json:"updates"`           // von selbst nach neuen Fassungen sehen
 	Weg         string                    `json:"weg,omitempty"`     // die Fassung wollte er nicht behalten
 	Gelesen     string                    `json:"gelesen,omitempty"` // das Neue an dieser Fassung kennt er
+	Discord     string                    `json:"discord,omitempty"` // Webhook für Meldungen, bleibt auf diesem PC
 }
 
 type store struct {

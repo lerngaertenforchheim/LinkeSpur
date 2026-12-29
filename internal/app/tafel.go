@@ -135,6 +135,7 @@ func (a *App) record(art, name string, wert int, fahrt *Fahrt) {
 		}
 	}
 	track, layout := s.settings.Track, s.settings.Layout
+	where := mapName(s.lib, track, layout)
 	a.mu.Unlock()
 	arts := []string{art}
 	if art != Drift && art != Duelle {
@@ -144,6 +145,9 @@ func (a *App) record(art, name string, wert int, fahrt *Fahrt) {
 		if _, new := a.store.get().Boards.with(art, ort(art, track, layout), r); new {
 			a.store.edit(func(c *Config) { c.Boards, _ = c.Boards.with(art, ort(art, track, layout), r) })
 			a.writeBoard(track, layout)
+			if l := a.store.get().Boards[art][ort(art, track, layout)]; !strings.HasPrefix(art, Woche) && len(l) > 0 && l[0].Name == name && l[0].Wert == wert {
+				a.announceRecord(art, name, where, wert)
+			}
 		}
 	}
 }

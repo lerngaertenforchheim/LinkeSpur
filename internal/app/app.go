@@ -68,6 +68,7 @@ type App struct {
 	halt      context.CancelFunc // hört auf, die neue Fassung zu laden
 	tipp      chan struct{}      // ein Freund hat eine neuere Fassung
 	oben      sync.Once          // die Oberfläche ist da
+	discord   discord            // Meldungen in einen Kanal
 	Quit      func()             // schließt den Launcher
 	Browse    func(string) error // zeigt eine Seite im Fenster des Launchers
 	OnDrive   func()             // läuft nach „Reinfahren“ im Sparmodus
@@ -271,6 +272,15 @@ func (a *App) Busy() (running bool, players int, guest bool) {
 
 func (a *App) Shutdown() {
 	a.Stop()
+	for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
+		a.mu.Lock()
+		over := a.sess == nil
+		a.mu.Unlock()
+		if over {
+			break
+		}
+	}
+	a.flushDiscord(3 * time.Second) // „Server ist aus“ soll noch ankommen
 	a.fwd.Close()
 	os.RemoveAll(filepath.Join(a.data, "downloads"))
 }
@@ -301,9 +311,10 @@ type State struct {
 	Invites  []Invite            `json:"invites"`
 	Direct   Direct              `json:"direct"`
 	Friends  []FriendState       `json:"friends"`
-	Lobby    []Mensch            `json:"lobby"`  // Freunde, deren Launcher gerade offen ist
-	Open     bool                `json:"open"`   // Freunde dürfen sehen, dass du da bist
-	Bereit   string              `json:"bereit"` // für diesen Freund
+	Lobby    []Mensch            `json:"lobby"`   // Freunde, deren Launcher gerade offen ist
+	Open     bool                `json:"open"`    // Freunde dürfen sehen, dass du da bist
+	Discord  bool                `json:"discord"` // Meldungen gehen an einen Kanal; die Adresse bleibt hier
+	Bereit   string              `json:"bereit"`  // für diesen Freund
 	Game     Spiel               `json:"game"`
 	Blocked  []Port              `json:"blocked"`
 	Driver   Driver              `json:"driver"`

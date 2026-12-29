@@ -55,6 +55,7 @@ func (a *App) greet(old, now []Player) {
 	for _, p := range now {
 		if !has(old, p.Name) {
 			a.tellLocked("gut", p.Name+" ist da.")
+			a.announceJoin(p.Name, len(now))
 		}
 	}
 	for _, p := range old {
@@ -221,6 +222,7 @@ func (a *App) watch(s *session) error {
 		go a.openRouter(s.ctx, s, set)
 	}
 	a.tell("gut", "Server läuft.")
+	a.announceUp(s)
 	gone, proven, restored := a.proc.Done(), false, false
 	wall := time.Time{}
 	sky, fails, lost := time.Now(), 0, time.Time{}

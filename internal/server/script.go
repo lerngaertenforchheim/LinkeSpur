@@ -11,6 +11,9 @@ var helfer []byte
 //go:embed spiele.lua
 var spiele []byte
 
+//go:embed radar.lua
+var radar []byte
+
 // Zusatz für den Server, Quelltext daneben in Verkehr.cs.
 //
 //go:embed verkehr/LinkeSpurVerkehr.dll
