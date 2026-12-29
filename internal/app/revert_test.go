@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"linkespur/internal/grafik"
 	"linkespur/internal/server"
@@ -95,4 +96,56 @@ func TestTipps(t *testing.T) {
 	if b := a.Bild(); b.Wahl.Filter != "" {
 		t.Error("Ein gelöschter Filter steht noch in der Auswahl.")
 	}
+}
+
+// „Holen“, laden, an: der Filter geht von selbst an. Ein Filter für Pure bleibt
+// ohne Pure aus, und ohne „Holen“ wird gar nichts umgestellt.
+func TestHolenSchaltetEin(t *testing.T) {
+	docs := t.TempDir()
+	t.Setenv("LINKESPUR_DOKUMENTE", docs)
+	write(t, filepath.Join(docs, "Assetto Corsa/cfg/video.ini"), "[POST_PROCESS]\nENABLED=1\nFILTER=alt\n")
+	a, _ := testApp(t, "")
+	filter := func(n string) string { return filepath.Join(a.root, "system/cfg/ppfilters", n+".ini") }
+	an := func(soll string) {
+		t.Helper()
+		a.angeholt()
+		w := a.store.get().Grafik
+		if w.Filter != soll || soll != "" && a.Bild().Regal.FilterAn != soll {
+			t.Fatalf("an ist %q, gewollt %q", w.Filter, soll)
+		}
+	}
+	holen := func(id string) {
+		t.Helper()
+		if err := a.openTipp(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	write(t, filter("Modern"), "x")
+	an("") // lag schon da, niemand hat „Holen“ gedrückt
+	os.Remove(filter("Modern"))
+
+	a.Paint(grafik.Wahl{Look: grafik.Brutal, Staerke: 80, FSR: -1, FPS: -1})
+	holen("modern")
+	an("") // noch nichts geladen
+	write(t, filter("Modern_bunt_und_lang"), "x")
+	write(t, filter("Modern"), "x")
+	an("Modern")
+	if l := a.store.get().Grafik.Look; l != "" {
+		t.Errorf("Look färbt noch mit: %q", l)
+	}
+
+	holen("c13")
+	write(t, filter("C13_AEGIS"), "x")
+	an("Modern") // ohne Pure falsch
+	os.Remove(filter("C13_AEGIS"))
+	write(t, filepath.Join(a.root, "extension/weather/pureLCS/weather.lua"), "x")
+	holen("c13")
+	write(t, filter("C13_AEGIS"), "x")
+	an("C13_AEGIS")
+
+	holen("garry")
+	a.wunsch["garry"] = time.Now().Add(-time.Minute) // viel zu spät
+	write(t, filter("GarryReal"), "x")
+	an("C13_AEGIS")
 }

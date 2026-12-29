@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"linkespur/internal/grafik"
 )
@@ -40,14 +41,16 @@ var Sites = []Site{
 		Cars: "https://assettocorsa.club/mods/auto", Maps: "https://assettocorsa.club/mods/tracks"},
 }
 
-// Tipp ist ein Filter oder Himmel, den die ARC-Community empfiehlt. Der
-// Launcher bringt nichts davon mit, er führt nur zum Ersteller.
+// Tipp ist ein Filter oder Himmel, den die Community empfiehlt. Der Launcher
+// bringt nichts davon mit, er führt zum Ersteller, baut ein und schaltet ein.
 type Tipp struct {
 	ID    string `json:"id"`
 	Name  string `json:"name"`
 	Kind  string `json:"kind"` // himmel | filter
 	Text  string `json:"text"`
-	Da    bool   `json:"da"` // liegt schon im Spielordner
+	Da    bool   `json:"da"`    // liegt schon im Spielordner
+	Paket string `json:"paket"` // so heißt er dort
+	ohne  bool   // sieht auch ohne Pure richtig aus
 	mark  string // daran erkennt man ihn dort
 	url   string
 	login bool // Anmeldung klappt nur im eigenen Browser
@@ -60,7 +63,7 @@ var tipps = []Tipp{
 		Text: "Filmlook für Pure LCS. Kostet Geld, gibt es nur bei den Erstellern auf Patreon."},
 	{ID: "sol", Name: "Sol", Kind: "himmel", mark: "sol", url: "https://www.overtake.gg/downloads/sol.24914/",
 		Text: "Der Vorgänger von Pure. Kostenlos, läuft aber nicht mit Patch 0.2.10 oder neuer."},
-	{ID: "modern", Name: "Modern", Kind: "filter", mark: "modern", url: "https://www.overtake.gg/downloads/modern-a-clean-and-lightweight-ppfilter.53499/",
+	{ID: "modern", Name: "Modern", Kind: "filter", mark: "modern", ohne: true, url: "https://www.overtake.gg/downloads/modern-a-clean-and-lightweight-ppfilter.53499/",
 		Text: "Kostenlos und schlicht. Läuft ohne Pure und ohne Sol."},
 	{ID: "exquisite", Name: "Exquisite", Kind: "filter", mark: "exquisite", url: "https://www.overtake.gg/downloads/exquisite-pp-filter.48337/",
 		Text: "Kostenlos und sehr beliebt, mit Einstellungen für Pure und Sol."},
@@ -86,10 +89,12 @@ func Tipps(r grafik.Regal) []Tipp {
 		if out[i].Kind == "himmel" {
 			list = r.Himmel
 		}
-		out[i].Da = slices.ContainsFunc(list, func(p grafik.Paket) bool {
+		for _, p := range list { // bei mehreren Spielarten die schlichteste
 			s := strings.NewReplacer(" ", "", "_", "", "-", "").Replace(strings.ToLower(p.ID + " " + p.Name))
-			return strings.Contains(s, out[i].mark)
-		})
+			if strings.Contains(s, out[i].mark) && (!out[i].Da || len(p.ID) < len(out[i].Paket)) {
+				out[i].Da, out[i].Paket = true, p.ID
+			}
+		}
 	}
 	return out
 }
@@ -99,10 +104,50 @@ func (a *App) openTipp(id string) error {
 	if i < 0 {
 		return errors.New("Unbekannter Link.")
 	}
+	if t := tipps[i]; t.Kind == "filter" && t.ID != "cevitee" { // CEVITEE braucht seinen Satz aus Himmel und Filter
+		a.mu.Lock()
+		if a.wunsch == nil {
+			a.wunsch = map[string]time.Time{}
+		}
+		a.wunsch[t.ID] = time.Now().Add(2 * time.Hour)
+		a.mu.Unlock()
+	}
 	if tipps[i].login {
 		return a.open(tipps[i].url)
 	}
 	return a.browse(tipps[i].url)
+}
+
+// angeholt schaltet den Filter ein, den man eben über „Holen“ geladen hat.
+// Ist er für Pure gemacht und Pure fehlt, bleibt er aus: das Bild wäre falsch.
+func (a *App) angeholt() {
+	a.mu.Lock()
+	root, offen := a.root, len(a.wunsch)
+	a.mu.Unlock()
+	if offen == 0 {
+		return
+	}
+	r := a.look.Regal(root)
+	pure := slices.ContainsFunc(r.Himmel, func(p grafik.Paket) bool { return p.Pure })
+	neu := ""
+	a.mu.Lock()
+	for _, t := range Tipps(r) {
+		bis, ok := a.wunsch[t.ID]
+		if !ok || !t.Da {
+			continue
+		}
+		delete(a.wunsch, t.ID)
+		if time.Now().Before(bis) && (t.ohne || pure) {
+			neu = t.Paket
+		}
+	}
+	a.mu.Unlock()
+	if neu == "" {
+		return
+	}
+	w := a.store.get().Grafik
+	w.Filter, w.Look = neu, "" // Filter und Look färben beide
+	a.Paint(w)                 // klappt es nicht, bleibt der Knopf „Einschalten“
 }
 
 func siteURL(id, kind string) string {

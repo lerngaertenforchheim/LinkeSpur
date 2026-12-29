@@ -221,8 +221,8 @@ function shelf(w, no) { // Filter aus dem Spielordner, dazu die Tipps der Commun
     const say = [f?.pure && !pure && `„${esc(f.name)}“ ist für den Himmel Pure gemacht. Ohne Pure stimmt die Helligkeit nicht.`, w.filter && w.look && 'Filter und Look färben beide. Wird es zu bunt, nimm oben „Original“ oder weniger Stärke.'].filter(Boolean)
     return `<h3>Filter der Community</h3>
       <div class="form"><div class="field"><span>Filter<small>Färbt das Bild im Spiel selbst. Bremst einer, nimm „default“</small></span><select class="btn wide" data-shelf="filter" aria-label="Filter" ${r.filter.length ? '' : 'disabled'}><option value="">${w.filter ? 'Wie vorher' : r.filterAn ? 'Bleibt: ' + esc(name(r.filter, r.filterAn)) : 'Wie im Spiel'}</option>${r.filter.map(p => `<option value="${esc(p.id)}" ${p.id === w.filter ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></div></div>${say.map(t => `<p class="note">${t}</p>`).join('')}
-      <div class="tipps">${tipps.filter(t => !B.saetze.some(x => x.id === t.id)).map(t => `<div><b>${esc(t.name)}</b><small>${t.kind === 'himmel' ? 'Himmel' : 'Filter'}</small><p>${esc(t.text)}</p>${t.da ? '<span class="soft">Hast du</span>' : `<button class="btn small" data-open="tipp:${t.id}">Zur Seite</button>`}</div>`).join('')}</div>
-      <p class="soft">Beim Ersteller herunterladen, installiert wird von selbst. Danach hier auswählen. Die meisten bekannten Filter sind für Pure gemacht, und Pure kostet.</p>`
+      <div class="tipps">${tipps.filter(t => !B.saetze.some(x => x.id === t.id)).map(t => `<div><b>${esc(t.name)}</b><small>${t.kind === 'himmel' ? 'Himmel' : 'Filter'}</small><p>${esc(t.text)}</p>${!t.da ? `<button class="btn small" data-open="tipp:${t.id}">${t.kind === 'filter' ? 'Holen' : 'Zur Seite'}</button>` : t.kind !== 'filter' ? '<span class="soft">Hast du</span>' : w.filter === t.paket ? '<span class="soft">Ist an</span>' : `<button class="btn small ghost" data-use="${esc(t.paket)}">Einschalten</button>`}</div>`).join('')}</div>
+      <p class="soft">„Holen“ führt zum Ersteller. Nach dem Herunterladen einmal „Auswählen“ und importieren, dann ist der Filter an und der Look oben aus. Die meisten sind für Pure gemacht, und Pure kostet: ohne Pure schaltet sich nur „Modern“ von selbst ein.</p>`
   })
 }
 async function setPatch(version) { if (await run('/api/csp', { version }, 'Der Patch wird geladen und eingebaut') !== undefined && page !== 'grafik') go('grafik') }
@@ -230,6 +230,7 @@ new ResizeObserver(() => { if (B && page === 'grafik') redraw() }).observe(docum
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'), d = b?.dataset; if (d?.csp) return setPatch(d.csp); if (!B || !d) return
   if (d.look !== undefined) look({ look: d.look })
+  else if (d.use) look({ filter: d.use, look: '' })
   else if (d.sky !== undefined) look({ himmel: d.sky, ...cevFilter() && B.wahl.filter === cevFilter() && { filter: '' } })
   else if (d.satz) { const x = B.saetze.find(x => x.id === d.satz); look({ himmel: x.himmel, filter: x.filter, ...x.id === 'cevitee' && { look: '' } }) }
   else if (d.level !== undefined) { const x = B.stufen.find(x => x.id === d.level); look({ stufe: d.level, fsr: d.fsr ? +d.fsr : x ? x.fsr : -1 }) }

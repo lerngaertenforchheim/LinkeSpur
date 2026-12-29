@@ -55,7 +55,8 @@ type App struct {
 	blocked   []Port    // belegte Ports, an denen der Start gescheitert ist
 	game      Spiel
 	look      *grafik.Grafik
-	launched  time.Time // Start an den Content Manager übergeben
+	wunsch    map[string]time.Time // über „Holen“ geöffnet, bis wann es noch zählt
+	launched  time.Time            // Start an den Content Manager übergeben
 	events    []Ereignis
 	ride      *ritt  // Fahrt, die der Launcher begleitet
 	folge     *Folge // gleich geht es woanders weiter
@@ -89,7 +90,7 @@ func New(data, root string) *App {
 	if !game.Valid(root) {
 		root = game.Find()
 	}
-	a.mods = mods.NewManager(func() string { a.mu.Lock(); defer a.mu.Unlock(); return a.root }, filepath.Join(data, "downloads"), a.splines, a.Rescan)
+	a.mods = mods.NewManager(func() string { a.mu.Lock(); defer a.mu.Unlock(); return a.root }, filepath.Join(data, "downloads"), a.splines, func() { a.angeholt(); a.Rescan() })
 	a.mods.Level = func() *mods.Level {
 		if l, ok := mods.Levels[a.store.get().Settings.Detail]; ok {
 			return &l
