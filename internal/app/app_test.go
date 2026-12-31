@@ -36,6 +36,7 @@ func testApp(t *testing.T, config string) (*App, string) {
 	for _, id := range []string{"auto", "zweites"} {
 		write(t, filepath.Join(root, "content/cars", id, "ui/ui_car.json"), `{"name":"`+strings.ToUpper(id)+`"}`)
 		write(t, filepath.Join(root, "content/cars", id, id+".kn5"), "x")
+		write(t, filepath.Join(root, "content/cars", id, "data.acd"), "x")
 		write(t, filepath.Join(root, "content/cars", id, "skins/rot/preview.jpg"), "x")
 	}
 	write(t, filepath.Join(root, "content/tracks/meine-map/ui/ui_track.json"), `{"name":"Meine Map","pitboxes":"20"}`)

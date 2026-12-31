@@ -84,6 +84,13 @@ func parseArc(page, kind string) []Ware {
 		if n := strings.TrimPrefix(w.Name, w.Year+" "); w.Year != "" && len(n) > 3 {
 			w.Name = n
 		}
+		if g, ok := geil[w.ID]; ok {
+			w.Name, w.Direct = g.name, true
+		}
+		// Ein Auto, das Geld kostet, kann man nicht fahren. Maps bleiben stehen.
+		if w.Price != "" && !strings.HasPrefix(arcPages[kind], "tracks/") {
+			continue
+		}
 		out = append(out, w)
 	}
 	// Kostenloses zuerst
@@ -110,6 +117,9 @@ func parseArcInfo(w Ware, page string) WareInfo {
 		if u, err := url.Parse(strings.ReplaceAll(m[1], "&amp;", "&")); err == nil && u.Host != "" {
 			v.link, v.Host = u.String(), strings.TrimPrefix(u.Hostname(), "www.")
 		}
+	}
+	if g, ok := geil[w.ID]; ok {
+		v.link, v.Host = g.file, "drive.google.com"
 	}
 	if v.link == "" {
 		v.link, v.Host = arcmite+"mods/"+w.ID, "arcmitecollective.com"

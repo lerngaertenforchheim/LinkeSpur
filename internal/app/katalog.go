@@ -342,5 +342,9 @@ func (a *App) Order(ctx context.Context, kind, id string) (any, error) {
 	if !v.Direct {
 		return map[string]string{"opened": v.Host}, a.browse(v.link)
 	}
-	return map[string]bool{"loading": true}, a.mods.AddNamed(v.Name, v.link, server.Download)
+	get := server.Download
+	if _, ok := geil[v.ID]; ok {
+		get = fromDrive
+	}
+	return map[string]bool{"loading": true}, a.mods.AddNamed(v.Name, v.link, get)
 }

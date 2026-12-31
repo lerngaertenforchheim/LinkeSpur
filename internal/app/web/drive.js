@@ -67,7 +67,7 @@ const shelfPic = w => `/img/shop-${w.kind}/${encodeURIComponent(w.id)}?w=520&n=$
 function home() {
   if (!S.setup.found) { paint('#near', 0, () => ''); paint('#shelves', 0, () => ''); return notFound('#hero') }
   const once = (shopList('cars') || []).filter(w => w.direct && stock(w) !== 'Hast du'), click = [...best(once, 12), ...once.filter(w => posh(w) < 0).sort((a, b) => (b.likes || 0) - (a.likes || 0))].slice(0, 5)
-  const hyper = best((shopList('arc-hypercars') || []).filter(w => stock(w) !== 'Hast du'), 30).sort((a, b) => !!a.price - !!b.price).slice(0, 14)
+  const fast = [...geil(), ...once.filter(w => SUPER.test(w.name) && !click.includes(w)).sort((a, b) => (b.likes || 0) - (a.likes || 0))].filter(w => stock(w) !== 'Hast du').slice(0, 12)
   if (!ui.hero || !heroItem()) { const c = car(cfg.car) || best(LIB.cars.filter(c => !c.traffic && c.pic), 1)[0]; ui.hero = c ? { src: 'lib', kind: 'car', id: c.id } : click[0] ? { src: 'shop', kind: click[0].kind, id: click[0].id } : null; if (c && !cfg.car && !live()) change({ car: c.id }) }
   near(); hero()
   const t = track(cfg.track), sorted = [...LIB.tracks].sort((a, b) => b.layouts.some(bots) - a.layouts.some(bots) || b.layouts.some(l => l.pic) - a.layouts.some(l => l.pic) || a.kunos - b.kunos)
@@ -76,11 +76,11 @@ function home() {
   const roads = ui.allMaps ? [] : (shopList('tracks') || []).filter(w => w.direct && stock(w) !== 'Hast du' && /expressway|transf|akina|irohazaka|pikes|isle of|haruna|norway|dragon|touge|top gear/i.test(w.name)).slice(0, 10)
   const shelf = (id, cls, title, text, items, more) => items.length ? `<section class="shelf"><header><h2>${title}</h2>${text}${more}</header><div class="${cls}" id="${id}">${items.join('')}</div></section>` : '', line = x => `<p>${x}</p>`
   const seats = live() && S.live.seats, picks = !seats && t && t.layouts.length > 1 ? t : null
-  paint('#shelves', [libN, seats, seats && cfg.skin, ui.allMaps, picks && picks.id, click.map(w => w.id), hyper.map(w => w.id), maps.map(t => t.id), roads.map(w => w.id)], () =>
+  paint('#shelves', [libN, seats, seats && cfg.skin, ui.allMaps, picks && picks.id, click.map(w => w.id), fast.map(w => w.id), maps.map(t => t.id), roads.map(w => w.id)], () =>
     (seats ? shelf('r-seats', '', 'Diese Autos stehen auf deinem Server', '<p></p>', [seatRow(seats, '', '') || '<p class="soft">Der Server meldet sich gleich.</p>'], '<button class="link" data-go="host" data-to="cars">Ändern</button>')
       : shelf('r-maps', ui.allMaps ? 'grid maps' : 'rail', 'Wohin?', picks ? `<div class="chips" id="r-lay">${picks.layouts.map(l => `<button class="chip" data-layout="${esc(l.id)}">${esc(short(picks, l))}</button>`).join('')}</div>` : line(''), [...maps.map(t => { const l = t.layouts.find(l => l.pic) || t.layouts[0]; return card('track', t.id, l.pic && libPic('track', t.id, l.id, '', 520), l.map && `/img/map/${encodeURIComponent(t.id)}?layout=${encodeURIComponent(l.id)}`, t.name, [t.country, l.length].filter(Boolean).join(', '), t.layouts.some(bots) ? '<span class="tag">Mit Bots</span>' : '') }), ...roads.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w), '<span class="tag go">1 Klick</span>'))], `<button class="link" data-act="allmaps">${ui.allMaps ? 'Weniger zeigen' : 'Alle Maps'}</button>`))
     + shelf('r-click', 'mosaic', 'Neue Autos mit einem Klick', line('Lädt und installiert sich von selbst, dann fährst du.'), click.map((w, n) => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w).replace('w=520', n ? 'w=520' : 'w=960'), '', w.name, wareLine(w))), '<button class="link" data-go="mods" data-to="1 Klick">Alle ansehen</button>')
-    + shelf('r-hyper', 'rail', 'Hypercars', line('Liegen beim Ersteller, dort einmal auf Download klicken.'), hyper.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w), priceTag(w))), '<button class="link" data-go="mods" data-to="Hypercars">Alle ansehen</button>'))
+    + shelf('r-hyper', 'rail', 'Supersportwagen', line('Ein Klick, und sie gehören dir.'), fast.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w))), '<button class="link" data-go="mods" data-to="store">Zum Store</button>'))
   press('#shelves [data-hero]', b => b.dataset.hero === `${ui.hero?.src}:${ui.hero?.kind}:${ui.hero?.id}`)
   press('#r-maps [data-track]', b => b.dataset.track === cfg.track)
   press('#r-lay [data-layout]', b => b.dataset.layout === cfg.layout)

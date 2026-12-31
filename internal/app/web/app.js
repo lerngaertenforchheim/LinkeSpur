@@ -338,6 +338,7 @@ function checks() {
     { state: s.found ? 'ok' : 'bad', t: 'Assetto Corsa', d: s.found ? `${many(LIB.cars.length, 'Auto', 'Autos')} und ${many(LIB.tracks.length, 'Map', 'Maps')} in ${s.root}` : 'Nicht gefunden. Zeig dem Launcher den Ordner.', a: `<button class="btn" data-act="folder">Ordner ändern</button>${s.found ? `<button class="btn icon" data-act="rescan" aria-label="Neu einlesen">${icon('reload')}</button>` : ''}` },
     { state: s.cm ? 'ok' : 'bad', t: 'Content Manager', d: s.cm ? 'Ist eingerichtet. Damit geht „Reinfahren“ mit einem Klick.' : 'Fehlt oder wurde noch nie gestartet. Laden, entpacken, einmal öffnen. Die kostenlose Version reicht.', a: s.cm ? '' : '<button class="btn hot" data-open="cm">Content Manager holen</button>' },
     { state: s.cspOk ? 'ok' : 'bad', t: 'Custom Shaders Patch', d: s.cspOk ? `Version ${s.csp} ist neu genug.` : s.csp ? `Version ${s.csp} ist zu alt, gebraucht wird 0.2.0 oder neuer.` : 'Fehlt. Ohne ihn kommst du auf keinen Server. Er ist gratis und kommt direkt vom Ersteller.', a: s.cspOk ? '' : '<button class="btn hot" data-csp="0.3.1">Einbauen</button>' },
+    ...LIB.broken?.length ? [{ state: 'wait', t: 'Kaputte Autos', d: `${many(LIB.broken.length, 'Auto ist', 'Autos sind')} ausgeblendet, weil Dateien fehlen: ${LIB.broken.slice(0, 6).join(', ')}${LIB.broken.length > 6 ? ' …' : ''}`, a: '' }] : [],
     ...(S.locks || []).map((l, n) => ({ state: 'bad', t: l.name + ' geht nicht', d: `${l.text} Es geht um ${l.path}`, a: `<button class="btn" data-open="lock:${n}">Ordner öffnen</button><button class="btn hot" data-act="locks">Neu prüfen</button>` }))
   ]
 }
@@ -413,7 +414,7 @@ async function clearPort(path, body, ok) { // Port frei oder gewechselt: weiter,
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || !S) return; const d = b.dataset
   const put = b.closest('[data-scope]') ? changeMe : change, now = b.closest('[data-scope]') ? S.driver : cfg, all = b.closest('[data-scope]') ? ME : SET
-  if (d.go) { if (d.to && d.go === 'host') part = d.to; else if (d.to && d.go === 'mods') { if (d.to === 'import') ui.shop = 'import'; else { ui.shop = 'cars'; ui.shopF = d.to } } go(d.go) }
+  if (d.go) { if (d.to && d.go === 'host') part = d.to; else if (d.to && d.go === 'mods') { if (['import', 'store'].includes(d.to)) ui.shop = d.to; else { ui.shop = 'cars'; ui.shopF = d.to } } go(d.go) }
   else if (d.hero) { const [src, kind, ...x] = d.hero.split(':'), id = x.join(':'); page = 'home'; if (src === 'lib') pickCar(id); else { ui.hero = { src, kind, id }; render() } $('.home').scrollTo({ top: 0, behavior: cfg.light ? 'auto' : 'smooth' }) }
   else if (d.big) { const [src, kind, ...id] = d.big.split(':'); ui.big = { src, kind, id: id.join(':'), skin: '', n: 1 }; render() }
   else if (d.skin !== undefined) {

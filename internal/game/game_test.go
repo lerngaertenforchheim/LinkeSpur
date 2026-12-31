@@ -3,6 +3,7 @@ package game
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -25,9 +26,15 @@ func TestScanTrackWithoutUI(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "content", "tracks", "leer"), 0o755)
 	os.MkdirAll(filepath.Join(root, "content", "cars", "leer"), 0o755)
-	os.MkdirAll(filepath.Join(root, "content", "cars", "alt", "data"), 0o755)
+	// „alt“ ist ein Mod ohne ui-Ordner, „ohne-modell“ und „ohne-physik“ würden
+	// das Spiel beim Laden abbrechen lassen.
+	for _, f := range []string{"alt/data/car.ini", "alt/alt.kn5", "ohne-modell/data.acd", "ohne-modell/collider.kn5", "ohne-physik/ohne-physik.kn5", "ohne-physik/ui/ui_car.json"} {
+		p := filepath.Join(root, "content", "cars", filepath.FromSlash(f))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte("{}"), 0o644)
+	}
 	lib, err := Scan(root, "")
-	if err != nil || len(lib.Tracks) != 0 || len(lib.Cars) != 1 || lib.Cars[0].ID != "alt" {
+	if err != nil || len(lib.Tracks) != 0 || len(lib.Cars) != 1 || lib.Cars[0].ID != "alt" || !slices.Equal(lib.Broken, []string{"ohne-modell", "ohne-physik"}) {
 		t.Fatalf("%+v %v", lib, err)
 	}
 }

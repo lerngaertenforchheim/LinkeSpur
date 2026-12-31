@@ -11,15 +11,29 @@ const shopPage = `<li class="cx-card" data-id="1"><a class="cx-a" href="/mods/la
 <li class="cx-card" data-id="2"><a class="cx-a" href="/mods/gmp-bmw-m5-e60-1"><div class="cx-t">GMP BMW M5 E60 Y&#39;s Factory</div><div class="cx-m">BMW&nbsp;· by GMP</div></a></li>`
 
 func TestParseArc(t *testing.T) {
-	l := parseArc(shopPage, "bmw")
-	if len(l) != 2 {
+	// Autos, die Geld kosten, fallen weg. Bei Maps bleiben sie, nach den freien.
+	if l := parseArc(shopPage, "bmw"); len(l) != 1 || l[0].Name != "BMW M5 E60 Y's Factory" || l[0].By != "GMP" || l[0].Direct {
+		t.Fatalf("%+v", l)
+	}
+	l := parseArc(shopPage, "autobahn")
+	if len(l) != 2 || l[0].Price != "" {
 		t.Fatal(l)
 	}
-	if l[0].Name != "BMW M5 E60 Y's Factory" || l[0].By != "GMP" || l[0].Price != "" {
-		t.Errorf("kostenlos zuerst: %+v", l[0])
-	}
-	if l[1].Price != "Under $10" || l[1].Year != "2015–2018" || !coverRe.MatchString(l[1].Cover) || l[1].Country != "" {
+	if l[1].Price != "Under $10" || l[1].Year != "2015–2018" || !coverRe.MatchString(l[1].Cover) {
 		t.Errorf("%+v", l[1])
+	}
+}
+
+func TestGeil(t *testing.T) {
+	const id = "chemflummi-2023-ferrari-296-gt3-7799b30c"
+	l := parseArc(`<li class="cx-card" data-id="3"><a class="cx-a" href="/mods/`+id+`"><div class="cx-t">Chemflummi Ferrari 296 GT3</div><div class="cx-m">Ferrari&nbsp;· by Chemflummi</div></a></li>`, "ferrari")
+	if len(l) != 1 || l[0].Name != "Ferrari 296 GT3" || !l[0].Direct {
+		t.Fatalf("%+v", l)
+	}
+	// Auf der Seite steht ein Link für den Browser, geladen wird die Datei selbst.
+	v := parseArcInfo(l[0], `<a class="pb-ic" href="https://chemflummi.com/mods/ferrari-296-gt3" aria-label="Open download page"></a>`)
+	if !v.Direct || v.Host != "drive.google.com" || v.link != geil[id].file {
+		t.Errorf("%+v %q", v, v.link)
 	}
 }
 

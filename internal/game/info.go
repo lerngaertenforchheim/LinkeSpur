@@ -211,7 +211,7 @@ func carSize(dir string) int64 {
 	ents, _ := os.ReadDir(dir)
 	var sizes []int64
 	for _, e := range ents {
-		if strings.EqualFold(filepath.Ext(e.Name()), ".kn5") {
+		if strings.EqualFold(filepath.Ext(e.Name()), ".kn5") && !strings.EqualFold(e.Name(), "collider.kn5") {
 			if i, err := e.Info(); err == nil {
 				sizes = append(sizes, i.Size())
 			}

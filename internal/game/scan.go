@@ -29,6 +29,7 @@ type Car struct {
 	ACD     bool     `json:"acd"`
 	Preview string   `json:"-"`
 	HasPic  bool     `json:"pic"`
+	broken  bool     // so lässt es sich nicht fahren
 }
 
 type Layout struct {
@@ -66,6 +67,9 @@ type Track struct {
 type Library struct {
 	Cars   []Car   `json:"cars"`
 	Tracks []Track `json:"tracks"`
+	// Autos, denen Dateien fehlen. Das Spiel bricht bei ihnen ab, darum stehen
+	// sie nirgends zur Wahl.
+	Broken []string `json:"broken,omitempty"`
 }
 
 func (l *Library) Car(id string) *Car {
@@ -116,10 +120,15 @@ func Scan(root, splines string) (*Library, error) {
 	parallel(len(carDirs), func(i int) { cars[i] = scanCar(root, carDirs[i]) })
 	parallel(len(trackDirs), func(i int) { tracks[i] = scanTrack(root, splines, trackDirs[i]) })
 	for _, c := range cars {
-		if c != nil {
+		switch {
+		case c == nil:
+		case c.broken:
+			lib.Broken = append(lib.Broken, c.Name)
+		default:
 			lib.Cars = append(lib.Cars, *c)
 		}
 	}
+	sort.Slice(lib.Broken, func(a, b int) bool { return less(lib.Broken[a], lib.Broken[b]) })
 	for _, t := range tracks {
 		if t != nil {
 			lib.Tracks = append(lib.Tracks, *t)
@@ -209,6 +218,8 @@ func scanCar(root, id string) *Car {
 	c.Skins = kept
 	c.NSkins = len(c.Skins)
 	c.Size = carSize(dir)
+	// Ohne 3D-Modell oder Physikdaten lädt das Spiel das Auto nicht.
+	c.broken = c.Size == 0 || !c.ACD && !isFile(filepath.Join(dir, "data", "car.ini"))
 	for _, s := range c.Skins {
 		if p := filepath.Join(dir, "skins", s, "preview.jpg"); isFile(p) {
 			c.Preview, c.HasPic = p, true

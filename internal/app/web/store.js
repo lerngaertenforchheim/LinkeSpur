@@ -2,7 +2,12 @@
 // nur, was direkt lädt und noch fehlt.
 const ROAD = /highway|autobahn|expressway|motorway|freeway/i
 const roadMap = w => !w.tags.includes('Formel 1') && (ROAD.test(w.name) || w.tags.includes('Stadt') || w.tags.includes('Vollgas'))
+const KRACHER = ['ferrari', 'porsche', 'lamborghini', 'bmw', 'nissan'] // Marken mit Autos, die direkt beim Ersteller liegen
+const geil = () => KRACHER.flatMap(b => (shopList('arc-' + b) || []).filter(w => w.direct))
+const SUPER = /ferrari|lamborghini|koenigsegg|porsche|pagani|mclaren|bugatti|r\.s\.01|xj13|boss 302|bmw m5|rs2|gt3|gt-r/i
+const art = w => w.kind === 'tracks' ? 'tracks' : 'cars'
 const AISLES = [ // Titel, Art, was hineingehört, wie viele
+  ['Supersportwagen', 'cars', w => SUPER.test(w.name), 8],
   ['Stadt und Vollgas', 'tracks', roadMap, 4],
   ['Marken aus deiner Garage', 'cars', (w, mine) => mine.some(b => b.every(x => words(w.name).includes(x))), 6],
   ['Touge und Drift', 'tracks', w => w.tags.includes('Drift') || w.tags.includes('Bergstrecke'), 4],
@@ -12,15 +17,16 @@ const AISLES = [ // Titel, Art, was hineingehört, wie viele
 
 function aisles() { // die Regale; null solange geladen wird, ein Text wenn es nicht geht
   const both = ['cars', 'tracks'].map(k => (shopList(k), SHOP[k]))
-  if (both.includes(null)) return null
-  const error = both.find(v => typeof v === 'string')
+  const more = KRACHER.map(b => (shopList('arc-' + b), SHOP['arc-' + b]))
+  if (both.includes(null) || more.includes(null)) return null
+  const error = both.find(v => typeof v === 'string') // fehlt Arcmite, geht der Rest trotzdem
   if (error) return error
   // Was gerade geladen wurde, bleibt stehen. Sonst springt das Regal unterm Finger weg.
   const jobs = new Set(S.mods.jobs.map(j => j.title))
-  let free = both.flat().filter(w => w.direct && (jobs.has(w.name) || !owned(w))).sort((a, b) => (b.likes || 0) - (a.likes || 0))
+  let free = [...geil(), ...both.flat()].filter(w => w.direct && (jobs.has(w.name) || !owned(w))).sort((a, b) => (b.kind.startsWith('arc-') - a.kind.startsWith('arc-')) || (b.likes || 0) - (a.likes || 0))
   const mine = garage(cfg).map(car).filter(Boolean).map(c => words(c.brand || '')).filter(b => b.length)
   const take = (kind, fits, n) => {
-    const got = free.filter(w => w.kind === kind && fits(w, mine)).slice(0, n)
+    const got = free.filter(w => art(w) === kind && fits(w, mine)).slice(0, n)
     free = free.filter(w => !got.includes(w))
     return got
   }
@@ -41,7 +47,7 @@ function storePage({ top, rows }) {
   return `<div class="feature"><button class="open" data-big="shop:${top.kind}:${esc(top.id)}" aria-label="${esc(top.name)} ansehen"><img alt="" src="/img/shop-${top.kind}/${encodeURIComponent(top.id)}?w=960&n=1"></button>
       <div class="in"><div><h3>${esc(top.name)}</h3><p>${esc(wareLine(top))}</p></div>${buy(top)}</div></div>`
     + rows.map(([title, kind, list]) => `<section class="aisle"><header><h3>${title}</h3><button class="link" data-aisle="${kind}">Alle mit 1 Klick</button></header><div class="grid${kind === 'tracks' ? ' maps' : ''}">${list.map(item).join('')}</div></section>`).join('')
-    + all + '<p class="soft">Lädt und installiert von selbst. Bilder und Angaben: assettocorsa.club.</p>'
+    + all + '<p class="soft">Lädt und installiert von selbst. Bilder und Angaben: assettocorsa.club und arcmitecollective.com.</p>'
 }
 
 function storeButtons() { // jeder Knopf sagt, wie weit sein Mod ist
