@@ -51,9 +51,9 @@ ac = {
   reconnectTo = merke('reconnectTo'), setClipboardText = merke('setClipboardText'), SpawnSet = { Pits = 'PIT' }
 }
 -- Die Map ist eine ebene Straße auf Höhe 0, weit darunter liegt noch Gelände.
-local STRASSE, GELAENDE = true, false
+local STRASSE, GELAENDE, TIEF = true, false, -10
 local function strahl(p, richtung, weit)
-  for _, h in ipairs({ STRASSE and 0 or false, GELAENDE and -10 or false }) do
+  for _, h in ipairs({ STRASSE and 0 or false, GELAENDE and TIEF or false }) do
     if h then
       local d = richtung.y < 0 and p.y - h or h - p.y
       if d >= 0 and d <= weit then return d end
@@ -255,6 +255,15 @@ if MODUS ~= 'race' then
   assert(faellt(-1.6, 0), 'unter der Straße auf dem Gelände')
   fahre(10) losfahren()
   assert(not faellt(-1.6, 0), 'ohne Crash kann das eine Senke unter einer Brücke sein')
+  -- Durch den Hang: Weit darunter liegt noch Gelände, die Straße ist jetzt über dem Auto.
+  fahre(10) losfahren()
+  assert(faellt(-6, -8), 'unter der Straße gefallen, auch wenn weiter unten noch Boden ist')
+  -- Vom Berg in die Tiefe, ohne Fläche dazwischen.
+  zeit = zeit + 10 losfahren()
+  STRASSE, TIEF = false, -60
+  assert(not faellt(-8, -14), 'ein weiter Sprung ist noch kein Sturz')
+  assert(faellt(-15, -14), 'Sturz in die Tiefe')
+  STRASSE, TIEF = true, -10
   GELAENDE = false
 else
   losfahren() assert(not faellt(-3, -8), 'im Rennen holt nur der Patch zurück')

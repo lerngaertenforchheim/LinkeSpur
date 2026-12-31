@@ -309,13 +309,19 @@ end
 local gefangen = -99
 local function durchDieMap(a, ziel)
   local tiefer = ziel.ort.y - a.position.y
+  if tiefer <= 1 then return false end
+  local runter = feld(feld(a, 'velocity', {}), 'y', 0)
   local drunter = abstand(a.position + vec3(0, 0.5, 0), UNTEN, 80)
   if not drunter then return false end
   -- Unter sich nichts mehr und am Fallen.
-  if drunter < 0 then return tiefer > 1 and feld(feld(a, 'velocity', {}), 'y', 0) < -4 end
-  -- Oder kurz nach einem Crash dicht über dem Dach eine Fläche: unter der Straße.
-  local decke = abstand(a.position + vec3(0, 0.7, 0), OBEN, 2)
-  return tiefer > 1.5 and zeit - einschlag < 8 and decke ~= nil and decke >= 0
+  if drunter < 0 and runter < -4 then return true end
+  -- Weit unten und im freien Fall: in den Abgrund oder ins Innere eines Bergs.
+  if tiefer > 12 and runter < -12 then return true end
+  -- Zwischen sich und der Höhe von eben liegt eine Fläche: Das Auto ist darunter.
+  -- Nur beim Fallen oder nach einem Crash, sonst ist das eine Brücke.
+  if tiefer <= 1.5 or runter > -4 and zeit - einschlag >= 8 then return false end
+  local d = abstand(vec3(a.position.x, ziel.ort.y + 3, a.position.z), UNTEN, tiefer + 2)
+  return d ~= nil and d >= 0
 end
 
 local function faengt()
