@@ -26,6 +26,7 @@ type Wahl struct {
 	Filter  string `json:"filter"`  // Filter aus der Community, leer: bleibt wie es ist
 	Himmel  string `json:"himmel"`  // Wetter-Mod oder HimmelID, leer: bleibt wie es ist
 	Kamera  Kamera `json:"kamera"`
+	DLSS    bool   `json:"dlss"` // DLSS 5, nur mit RTX 50 und NVIDIAs Datei
 }
 
 // Nichts lässt alles, wie es ist.
@@ -97,9 +98,14 @@ type Grafik struct {
 	mu   sync.Mutex
 	docs func() string // Ordner „Assetto Corsa“ in den Dokumenten
 	note string
+
+	Datei func() string // NVIDIAs Datei für DLSS 5, leer: keine
+	PC    func() PC
 }
 
-func New(docs func() string, note string) *Grafik { return &Grafik{docs: docs, note: note} }
+func New(docs func() string, note string) *Grafik {
+	return &Grafik{docs: docs, note: note, PC: Rechner}
+}
 
 var (
 	errNie   = errors.New("Starte Assetto Corsa einmal von Hand. Danach gibt es seine Grafikdatei, und der Launcher kann sie einstellen.")
@@ -269,7 +275,11 @@ func (g *Grafik) apply(c Wahl, root string) error {
 	if !ok {
 		impl, _ = werk(weather, "BASIC", "IMPLEMENTATION")
 	}
-	for _, w := range wants(c, display(v, a), impl, kann) {
+	k := karte{rtx: g.PC().RTX()}
+	if g.Datei != nil {
+		k.neural = g.Datei()
+	}
+	for _, w := range wants(c, display(v, a), impl, kann, k) {
 		if w.file != video && !hasPatch {
 			continue
 		}

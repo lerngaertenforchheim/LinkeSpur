@@ -431,6 +431,8 @@ form.inline{display:flex;gap:8px}
 .tipps b{font-weight:600}.tipps small{color:var(--soft);font-size:14px}.tipps p{color:var(--soft);line-height:1.35}
 #g-side>div+h3,#g-more h3,#g-csp h3{margin-top:4px}
 #g-side p{font-size:14px;line-height:1.4;margin:8px 0 16px}
+#g-dlss .btn+.btn{margin-top:8px}
+#g-dlss .form{margin-bottom:0}
 #g-more .seg button{flex:1;padding:9px 4px;text-align:center}
 #g-more select{appearance:auto;color-scheme:dark;border:0;border-radius:0;justify-content:start}
 .lead{font-size:18px;margin:4px 0 22px;max-width:60ch}.solo{max-width:560px}

@@ -171,6 +171,11 @@ func (a *App) routes() *http.ServeMux {
 	m.HandleFunc("GET /api/grafik", func(w http.ResponseWriter, r *http.Request) { reply(w, a.Bild(), nil) })
 	m.HandleFunc("POST /api/grafik", post(func(w grafik.Wahl) (any, error) { return a.Paint(w) }))
 	m.HandleFunc("POST /api/grafik/himmel", post(func(empty) (any, error) { return a.NewSky() }))
+	m.HandleFunc("POST /api/grafik/dlss", post(func(v struct {
+		Pick bool `json:"pick"`
+	}) (any, error) {
+		return a.FindDLSS(v.Pick)
+	}))
 	m.HandleFunc("GET /api/laune", func(w http.ResponseWriter, r *http.Request) { reply(w, a.Moods(), nil) })
 	m.HandleFunc("POST /api/locks", post(func(empty) (any, error) { return a.Locks(), nil }))
 	m.HandleFunc("POST /api/laune", post(func(v struct{ ID string }) (any, error) { return a.Mood(v.ID) }))

@@ -151,6 +151,10 @@ Grafik
 - Filter der Community: "Holen" führt zum Ersteller. Nach dem Herunterladen
   einmal importieren, dann ist der Filter an. Die meisten brauchen Pure (kostet),
   "Modern" läuft ohne. Liegt ein Filter schon da, reicht "Einschalten".
+- DLSS 5: nur mit RTX 50 und Patch 0.3.1. Es braucht NVIDIAs Datei
+  nvngx_dlssnr.dll, die bei Spielen mit DLSS 5 liegt. Der Launcher sucht sie
+  selbst, sonst "Datei wählen". Kostet viele FPS.
+- Mit RTX-Karte rechnen "Schön" und "Foto" mit DLSS hoch.
 - "Zurück wie vorher" stellt alles wieder so, wie es vor dem Launcher war.
 - Mit F8 machst du im Spiel ein Bild, dann siehst du den Look an deinem eigenen.
 
@@ -164,6 +168,9 @@ Eine Map braucht dafür eine Linie (fast_lane.ai oder .aip). "Ohne Bots" auf der
 Karte heißt, dass sie fehlt. Für 29 bekannte Maps holt "Fahren" sie von selbst,
 für viele gibt es Sprungpunkte dazu. Andere Linien gibt es im Discord von
 AssettoServer.
+Damit kein Bot im Boden steckt, misst der Launcher beim Start die Straße der Map
+und legt die Linie darauf. Bei verschlüsselten Maps geht das nicht: Dann hilft
+"Höhe der Bots" bei den Einstellungen zum Verkehr.
 
 Windows meldet sich
 - Mods oder Einstellungen kommen nicht an: "Check" zeigt, in welchen Ordner der

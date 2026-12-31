@@ -55,6 +55,15 @@ type Bild struct {
 	Tipps   []Tipp             `json:"tipps"`
 	Saetze  []Satz             `json:"saetze"`
 	CSP     CSP                `json:"csp"`
+	DLSS    DLSS               `json:"dlss"`
+}
+
+// DLSS sagt, was für DLSS 5 noch fehlt.
+type DLSS struct {
+	Karte bool `json:"karte"` // eine RTX 50
+	Patch bool `json:"patch"` // der eingebaute Patch kann es
+	Datei bool `json:"datei"` // NVIDIAs Datei ist da
+	Sucht bool `json:"sucht"`
 }
 
 func eigen(stufe string) string {
@@ -76,6 +85,7 @@ func (a *App) Bild() Bild {
 		Drives: c.Drives, Shots: []string{}, Shader: grafik.Shader(), Running: running, Regal: a.look.Regal(root),
 	}
 	b.Tipps, b.Saetze, b.CSP = Tipps(b.Regal), saetze(b.Regal, setup.CSP), csp(setup, root)
+	b.DLSS = a.dlssStand(pc, root)
 	if b.Drives == nil {
 		b.Drives = map[string]Messung{}
 	}
@@ -144,6 +154,81 @@ func (a *App) Paint(w grafik.Wahl) (Bild, error) {
 	}
 	a.store.edit(func(c *Config) { c.Grafik = w })
 	return a.Bild(), nil
+}
+
+// dlssStand schaut, was da ist, und sucht NVIDIAs Datei einmal von selbst.
+func (a *App) dlssStand(pc grafik.PC, root string) DLSS {
+	d := DLSS{Karte: pc.RTX() == 50, Patch: grafik.KannDLSS(root), Datei: a.neuralDatei() != ""}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if d.Karte && d.Patch && !d.Datei && a.suche == 0 {
+		a.suche = 1
+		go func() {
+			found := grafik.FindNeural(neuralOrte(root), time.Now().Add(20*time.Second))
+			if found != "" {
+				a.store.edit(func(c *Config) { c.NeuralDLL = found })
+			}
+			a.mu.Lock()
+			a.suche = 2
+			a.mu.Unlock()
+		}()
+	}
+	d.Sucht = a.suche == 1
+	return d
+}
+
+// neuralOrte: wo NVIDIAs Datei liegen kann, die schnellen Orte zuerst.
+func neuralOrte(root string) []string {
+	out := []string{filepath.Join(root, "extension", "binaries")}
+	if dir := os.Getenv("ProgramData"); dir != "" {
+		out = append(out, filepath.Join(dir, "NVIDIA"), filepath.Join(dir, "NVIDIA Corporation"))
+	}
+	if dir := os.Getenv("SystemRoot"); dir != "" {
+		driver, _ := filepath.Glob(filepath.Join(dir, "System32", "DriverStore", "FileRepository", "nv*"))
+		out = append(out, driver...)
+	}
+	if dir := os.Getenv("ProgramFiles"); dir != "" {
+		out = append(out, filepath.Join(dir, "NVIDIA Corporation"))
+	}
+	// andere Spiele, die DLSS 5 mitbringen: die eigene Bibliothek zuerst
+	spiele := []string{filepath.Dir(root)}
+	for _, l := range game.Libraries() {
+		if !slices.ContainsFunc(spiele, func(x string) bool { return strings.EqualFold(filepath.Clean(x), filepath.Clean(l)) }) {
+			spiele = append(spiele, l)
+		}
+	}
+	return append(out, spiele...)
+}
+
+// neuralDatei nennt NVIDIAs Datei für DLSS 5, solange sie noch da ist.
+func (a *App) neuralDatei() string {
+	if p := a.store.get().NeuralDLL; grafik.NeuralPfad(p) {
+		return p
+	}
+	return ""
+}
+
+// FindDLSS ist der Knopf: die Datei selbst wählen oder nochmal suchen.
+func (a *App) FindDLSS(pick bool) (Bild, error) {
+	if !pick {
+		a.mu.Lock()
+		if a.suche == 2 {
+			a.suche = 0
+		}
+		a.mu.Unlock()
+		return a.Bild(), nil
+	}
+	list := pickFiles("NVIDIA-Datei für DLSS 5 wählen", "nvngx_dlssnr.dll|nvngx_dlssnr.dll", false)
+	if len(list) == 0 {
+		return a.Bild(), nil
+	}
+	if !grafik.NeuralPfad(list[0]) {
+		return Bild{}, errors.New("Das ist nicht die Datei nvngx_dlssnr.dll.")
+	}
+	a.store.edit(func(c *Config) { c.NeuralDLL = list[0] })
+	w := a.store.get().Grafik
+	w.DLSS = true
+	return a.Paint(w)
 }
 
 // NewSky gibt dem eigenen Himmel nach einem Ausfall eine neue Chance.

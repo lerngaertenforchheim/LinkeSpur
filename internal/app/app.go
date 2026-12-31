@@ -56,6 +56,7 @@ type App struct {
 	game      Spiel
 	look      *grafik.Grafik
 	wunsch    map[string]time.Time // über „Holen“ geöffnet, bis wann es noch zählt
+	suche     int                  // nach NVIDIAs Datei für DLSS 5: 0 noch nie, 1 läuft, 2 war
 	launched  time.Time            // Start an den Content Manager übergeben
 	events    []Ereignis
 	ride      *ritt  // Fahrt, die der Launcher begleitet
@@ -83,6 +84,7 @@ func New(data, root string) *App {
 	}
 	a.live = Live{Players: []Player{}}
 	a.look = grafik.New(game.Docs, filepath.Join(data, "grafik.json"))
+	a.look.Datei = a.neuralDatei
 	a.proc.OnChat, a.proc.OnLap = a.chat, a.lap
 	if root == "" {
 		root = a.store.get().Root

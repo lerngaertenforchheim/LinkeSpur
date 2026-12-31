@@ -52,6 +52,12 @@ const (
 
 type wert struct{ file, sec, key, val string }
 
+// karte ist, was die Grafikkarte über das Übliche hinaus kann.
+type karte struct {
+	rtx    int    // Reihe: 20 bis 50, 0 keine RTX
+	neural string // NVIDIAs Datei für DLSS 5
+}
+
 // guete nennt je Verfahren zum Hochrechnen den Schlüssel für die Auflösung.
 var guete = []string{"QUALITY2", "QUALITY", "QUALITY_NIS", "QUALITY_DLSS", "QUALITY_LINEAR", "QUALITY_FSR2", "QUALITY_OPTISCALER", "QUALITY_FSR3", "QUALITY_SGSR1", "QUALITY_SGSR2", "QUALITY_XESS", "QUALITY_XESS2", "QUALITY_FSR34"}
 
@@ -177,7 +183,7 @@ func flat(file, sec, key string) bool {
 // wants rechnet aus, was für diese Wahl in den Dateien stehen soll. himmel ist
 // der Himmel, der sonst gilt. kann sagt, ob der installierte Patch einen
 // Schlüssel kennt.
-func wants(c Wahl, m Anzeige, himmel string, kann func(file, sec, key string) bool) (out []wert) {
+func wants(c Wahl, m Anzeige, himmel string, kann func(file, sec, key string) bool, k karte) (out []wert) {
 	vr := m.Mode == "OCULUS" || m.Mode == "OPENVR"
 	set := func(file, sec string, kv ...string) {
 		for i := 0; i+1 < len(kv); i += 2 {
@@ -203,13 +209,21 @@ func wants(c Wahl, m Anzeige, himmel string, kann func(file, sec, key string) bo
 	sparen := c.Stufe == "sparsam" || c.Stufe == "schnell"
 	if c.FSR > 0 {
 		q := strconv.FormatFloat(float64(c.FSR)/100, 'f', -1, 64)
-		if sparen && kann(adjust, "FSR", "QUALITY_SGSR1") { // seit 0.3: ein Durchgang statt zwei
+		// Mit RTX-Karte und Extra FX rechnet DLSS sichtbar sauberer hoch als FSR.
+		if !sparen && c.Stufe != "" && k.rtx > 0 && m.Mode == "DEFAULT" && kann(adjust, "FSR", "QUALITY_DLSS") {
+			set(adjust, "FSR", "ACTIVE", "1", "OLD_IMPLEMENTATION", "3", "QUALITY_DLSS", q)
+		} else if sparen && kann(adjust, "FSR", "QUALITY_SGSR1") { // seit 0.3: ein Durchgang statt zwei
 			set(adjust, "FSR", "ACTIVE", "1", "OLD_IMPLEMENTATION", "8", "QUALITY_SGSR1", q, "SHARPEN_SGSR1", "0.6")
 		} else {
 			set(adjust, "FSR", "ACTIVE", "1", "OLD_IMPLEMENTATION", "0", "QUALITY2", q, "SHARPEN2", "0.6")
 		}
 	} else if c.FSR == 0 {
 		set(adjust, "FSR", "ACTIVE", "0")
+	}
+	if c.DLSS && k.rtx == 50 && k.neural != "" && m.Mode == "DEFAULT" && kann(adjust, "NEURAL_RENDERING", "DLSS_NR_DLL") {
+		set(adjust, "NEURAL_RENDERING", "ACTIVE", "4", "DLSS_NR_DLL", k.neural)
+		set(extra, "BASIC", "ENABLED", "1") // liefert die Bewegungsdaten
+		set(video, "POST_PROCESS", "ENABLED", "1")
 	}
 	if c.FPS > 0 {
 		set(video, "VIDEO", "FPS_CAP_MS", strconv.FormatFloat(1000/float64(c.FPS), 'f', -1, 64))

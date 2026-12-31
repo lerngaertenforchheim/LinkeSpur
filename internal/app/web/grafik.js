@@ -102,7 +102,7 @@ function redraw() {
 const speed = d => d ? `<em title="Schnitt der letzten Fahrt, an vollen Stellen ${d.low}"><b>${d.avg}</b> FPS</em>` : ''
 function grafik() {
   const R = '#page-grafik', key = [S.game.running, S.setup.csp, S.setup.root, S.mods.jobs.filter(j => j.results.some(r => r.kind === 'grafik')).map(j => j.id + j.state)].join()
-  if (gfxKey !== key || Date.now() - gfxAt > 20000) { gfxKey = key; loadGfx() }
+  if (gfxKey !== key || Date.now() - gfxAt > (B?.dlss?.sucht ? 2000 : 20000)) { gfxKey = key; loadGfx() }
   if (!B || !B.ready) {
     paint(R, ['leer', !!B, B?.why], () => `<div class="page"><div class="head"><h2>Grafik</h2></div><p class="lead">${B ? esc(B.why) : 'Wird gelesen …'}</p>${B ? '<div class="panel solo"><div id="g-csp"></div></div>' : ''}</div>`)
     return B && gPatch()
@@ -119,7 +119,7 @@ function grafik() {
       <div id="g-blick"></div>
       <div id="g-laune"></div>
       <div id="g-pack"></div>
-    </div><div class="scroll"><div class="panel" id="g-side"><div id="g-fps"></div><h3>Stufe</h3><div class="grade" id="g-level"></div><div id="g-src"></div><div id="g-more"></div><div id="g-csp"></div><div id="g-undo"></div></div></div></div></div>`)
+    </div><div class="scroll"><div class="panel" id="g-side"><div id="g-fps"></div><h3>Stufe</h3><div class="grade" id="g-level"></div><div id="g-src"></div><div id="g-more"></div><div id="g-dlss"></div><div id="g-csp"></div><div id="g-undo"></div></div></div></div></div>`)
 
   // Bild und Looks
   const name = ui.shot !== undefined && (ui.shot === '' || B.shots.includes(ui.shot)) ? ui.shot : B.shots[0] || '', url = `/img/shot?w=1600&name=${encodeURIComponent(name)}`
@@ -131,7 +131,7 @@ function grafik() {
   paint('#g-looks', B.looks.map(l => l.id), () => looks().map(l => `<button class="card" data-look="${l.id}" ${no ? 'disabled' : ''}><span class="pic"><canvas></canvas></span><b>${l.name}</b></button>`).join(''))
   press('#g-looks [data-look]', b => b.dataset.look === w.look)
   paint('#g-name', w.look, () => { const l = looks().find(l => l.id === w.look); return `${l.name}<small>${esc(l.text)}</small>` })
-  gFoto(w, no); gKamera(w, no); gHimmel(w, no); gBlick(w, no); gLaune(); gPatch()
+  gFoto(w, no); gKamera(w, no); gHimmel(w, no); gBlick(w, no); gLaune(); gPatch(); gDlss(w)
   shelf(w, no)
   const s = $('[data-strong]'); if (s !== document.activeElement) s.value = w.staerke; s.disabled = !w.look || !!no; fill(s); s.nextElementSibling.textContent = w.staerke + ' %'
   if (Optik.ready) {
@@ -214,6 +214,19 @@ function gPatch() { // der Custom Shaders Patch, direkt vom Ersteller
         + (c.zurueck ? `<button class="btn ghost wide" data-act="cspback" ${S.game.running ? 'disabled' : ''}>${c.vorher ? 'Zurück auf ' + esc(c.vorher) : 'Patch wieder entfernen'}</button>` : '')}
     ${S.game.running && !on ? '<p class="note">Geht erst, wenn das Spiel zu ist.</p>' : ''}`)
 }
+function gDlss(w) { // DLSS 5 rechnet der Shaders Patch selbst, mit NVIDIAs Datei
+  const d = B.dlss, mode = B.anzeige.mode
+  paint('#g-dlss', [d, mode, B.pc.gpu], () => {
+    const why = !d.karte ? 'Geht nur mit einer RTX 50.' + (B.pc.gpu ? ` Deine Karte: ${esc(B.pc.gpu)}.` : '')
+      : mode !== 'DEFAULT' ? 'Geht nur auf einem Bildschirm.' : !d.patch ? 'Braucht den Patch 0.3.1, siehe unten.' : ''
+    return '<h3>DLSS 5</h3>' + (why ? `<p class="soft">${why}</p>`
+      : d.datei ? `<div class="form">${sw('dlss', 'NVIDIAs KI-Grafik', 'Rechnet Licht und Material nach. Kostet viele FPS', w.dlss, 'data-dlssan')}</div><p class="soft">Gilt ab dem nächsten Start des Spiels. Feineinstellen kannst du im Spiel in der App „DLSS Neural Rendering“.</p>`
+      : d.sucht ? '<p class="soft">Suche NVIDIAs Datei …</p>'
+      : '<p class="soft">Es fehlt NVIDIAs Datei nvngx_dlssnr.dll. Sie liegt bei Spielen, die DLSS 5 mitbringen.</p><button class="btn wide" data-dlss="pick">Datei wählen</button><button class="btn ghost wide" data-dlss="suche">Nochmal suchen</button>')
+  })
+  $('#g-dlss [data-dlssan]')?.setAttribute('aria-checked', !!w.dlss)
+}
+async function findDlss(pick) { const v = await run('/api/grafik/dlss', { pick }); if (v) { gfxN++; B = v; render() } }
 function shelf(w, no) { // Filter aus dem Spielordner, dazu die Tipps der Community
   const { regal: r, tipps } = B, name = (l, id) => l.find(p => p.id.toLowerCase() === id.toLowerCase())?.name || id
   paint('#g-pack', [r, tipps, w.filter, w.himmel, !!w.look, no], () => {
@@ -235,6 +248,8 @@ document.addEventListener('click', ev => {
   else if (d.satz) { const x = B.saetze.find(x => x.id === d.satz); look({ himmel: x.himmel, filter: x.filter, ...x.id === 'cevitee' && { look: '' } }) }
   else if (d.level !== undefined) { const x = B.stufen.find(x => x.id === d.level); look({ stufe: d.level, fsr: d.fsr ? +d.fsr : x ? x.fsr : -1 }) }
   else if (d.fsrset) look({ fsr: +d.v })
+  else if (d.dlssan) look({ dlss: !B.wahl.dlss })
+  else if (d.dlss) findDlss(d.dlss === 'pick')
   else if (d.nass) kam({ nass: d.nass })
   else if (d.blick) kam({ [d.blick]: !B.wahl.kamera[d.blick] })
   else if (d.shot !== undefined) { ui.shot = d.shot; render() }

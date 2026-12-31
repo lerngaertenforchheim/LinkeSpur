@@ -36,10 +36,11 @@ type Config struct {
 	Profiles    []Profile                 `json:"profiles"`
 	Scores      map[string]map[string]int `json:"scores,omitempty"` // bis 1.6: Map → Name → Punkte
 	Boards      Tafeln                    `json:"boards"`
-	Updates     bool                      `json:"updates"`           // von selbst nach neuen Fassungen sehen
-	Weg         string                    `json:"weg,omitempty"`     // die Fassung wollte er nicht behalten
-	Gelesen     string                    `json:"gelesen,omitempty"` // das Neue an dieser Fassung kennt er
-	Discord     string                    `json:"discord,omitempty"` // Webhook für Meldungen, bleibt auf diesem PC
+	Updates     bool                      `json:"updates"`             // von selbst nach neuen Fassungen sehen
+	Weg         string                    `json:"weg,omitempty"`       // die Fassung wollte er nicht behalten
+	Gelesen     string                    `json:"gelesen,omitempty"`   // das Neue an dieser Fassung kennt er
+	Discord     string                    `json:"discord,omitempty"`   // Webhook für Meldungen, bleibt auf diesem PC
+	NeuralDLL   string                    `json:"neuralDll,omitempty"` // NVIDIAs Datei für DLSS 5
 }
 
 type store struct {

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -55,9 +56,8 @@ func Inspect(root string) Setup {
 
 var vdfPath = regexp.MustCompile(`"path"\s+"([^"]+)"`)
 
-// Find sucht das Spiel in allen Steam-Bibliotheken.
-func Find() string {
-	seen := map[string]bool{}
+// Libraries nennt die Spieleordner aller Steam-Bibliotheken.
+func Libraries() (out []string) {
 	for _, steam := range steamRoots() {
 		libs := []string{steam}
 		if raw, err := os.ReadFile(filepath.Join(steam, "steamapps", "libraryfolders.vdf")); err == nil {
@@ -66,11 +66,19 @@ func Find() string {
 			}
 		}
 		for _, l := range libs {
-			root := filepath.Join(l, "steamapps", "common", "assettocorsa")
-			if !seen[root] && Valid(root) {
-				return root
+			if dir := filepath.Join(l, "steamapps", "common"); !slices.Contains(out, dir) {
+				out = append(out, dir)
 			}
-			seen[root] = true
+		}
+	}
+	return out
+}
+
+// Find sucht das Spiel in allen Steam-Bibliotheken.
+func Find() string {
+	for _, common := range Libraries() {
+		if root := filepath.Join(common, "assettocorsa"); Valid(root) {
+			return root
 		}
 	}
 	return ""
