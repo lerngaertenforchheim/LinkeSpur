@@ -1,2 +1,4 @@
-Grafik-Filter mit einem Knopf: „Holen“, beim Ersteller laden, importieren, und der Filter ist an.
-Liegt ein Filter schon in deinem Spiel, reicht jetzt „Einschalten“.
+Neu unter Mods: der Store. Autos und Maps, die mit einem Klick installiert sind.
+Gegen Verkehr im Boden: Der Launcher misst die Straße jeder Map jetzt selbst nach.
+Die Strafe fürs Falschfahren ist auch im Rennen aus. Wer sie will, schaltet „Umdrehen erlaubt“ aus.
+DLSS 5 (nur RTX 50): NVIDIAs Datei ins Fenster ziehen, sie wird geprüft und eingerichtet.
