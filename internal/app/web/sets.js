@@ -71,7 +71,7 @@ const SETS = [
   { t: 'sky', g: 'Temperatur und Wind', k: 'temp', a: 'range', n: 'Temperatur', w: s => !s.tempAuto, v: [0, 45, 1, v => v + ' °C'] },
   { t: 'sky', g: 'Temperatur und Wind', k: 'wind', a: 'range', n: 'Wind', v: [0, 40, 1, F.kmh] },
 
-  { t: 'rules', g: 'Auf der Straße', k: 'wrongWay', a: 'sw', n: 'Umdrehen erlaubt', d: 'Sonst bestraft dich das Spiel, wenn du gegen die Richtung fährst', o: 'free' },
+  { t: 'rules', g: 'Auf der Straße', k: 'wrongWay', a: 'sw', n: 'Umdrehen erlaubt', d: 'Aus: Das Spiel bestraft Falschfahren. Es irrt sich dabei manchmal' },
   { t: 'rules', g: 'Auf der Straße', k: 'pitLimit', a: 'sw', n: 'Tempolimit in der Box', o: 'free' },
   { t: 'rules', g: 'Auf der Straße', k: 'noTeleport', a: 'sw', n: 'Kein Zurück in die Box', d: 'Wer liegen bleibt, muss selbst heimfahren' },
   { t: 'rules', g: 'Auf der Straße', k: 'rescue', a: 'sw', n: 'Autos retten', d: 'Wer durch die Map fällt oder in einer Wand klemmt, wird zurückgesetzt' },

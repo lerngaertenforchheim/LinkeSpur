@@ -298,7 +298,10 @@ func cspExtra(s Settings, ext map[string]int, orte []game.Ort) string {
 	w("AWAKE_IN_PITS = 2") // das Auto bleibt in der Box wach
 	w("")
 	w("[EXTRA_RULES]")
-	if !race && s.WrongWay {
+	// Das Spiel misst Falschfahren an der Ideallinie der Map und irrt sich:
+	// auf der Gegenfahrbahn, an Kreuzungen, auf engen Pässen. Darum auch im
+	// Rennen nur, wenn der Host es so will.
+	if s.WrongWay {
 		w("ALLOW_WRONG_WAY = 1")
 	}
 	if s.NoTeleport {
