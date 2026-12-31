@@ -310,14 +310,15 @@ func (g *ground) load(file string, move [3]float32) error {
 	return k.err
 }
 
-// loadMap liest alle Modelle, aus denen dieses Layout besteht.
-func (g *ground) loadMap(root, track, layout string) {
-	dir := filepath.Join(root, "content", "tracks", track)
+// modelle nennt die Modelle, aus denen ein Layout besteht, und wohin jedes
+// verschoben wird.
+func modelle(root, track, layout string) (dir string, models map[string][3]float32) {
+	dir = filepath.Join(root, "content", "tracks", track)
 	list := "models.ini"
 	if layout != "" {
 		list = "models_" + layout + ".ini"
 	}
-	models := map[string][3]float32{}
+	models = map[string][3]float32{}
 	if raw, err := os.ReadFile(filepath.Join(dir, list)); err == nil {
 		for section, keys := range parseIni(raw) {
 			name := keys["FILE"]
@@ -335,9 +336,30 @@ func (g *ground) loadMap(root, track, layout string) {
 	if len(models) == 0 {
 		models[track+".kn5"] = [3]float32{}
 	}
+	return dir, models
+}
+
+// loadMap liest alle Modelle, aus denen dieses Layout besteht.
+func (g *ground) loadMap(root, track, layout string) {
+	dir, models := modelle(root, track, layout)
 	for name, move := range models {
 		g.load(filepath.Join(dir, name), move) // was sich nicht lesen lässt, fehlt eben
 	}
+}
+
+// MapGroesse ist, wie viele Bytes die Modelle eines Layouts haben. Daran hängt,
+// wie schwer die Map zu zeichnen ist. 0, wenn sie nicht hier liegt.
+func MapGroesse(root, track, layout string) (n int64) {
+	if root == "" || !ValidID(track) || layout != "" && !ValidID(layout) {
+		return 0
+	}
+	dir, models := modelle(root, track, layout)
+	for name := range models {
+		if i, err := os.Stat(filepath.Join(dir, name)); err == nil && i.Mode().IsRegular() {
+			n += i.Size()
+		}
+	}
+	return n
 }
 
 // spur ist eine Spur, deren Höhen geändert werden.

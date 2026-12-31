@@ -200,3 +200,21 @@ func TestAutoHoehe(t *testing.T) {
 		t.Fatal(h)
 	}
 }
+
+func TestMapSize(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "content", "tracks", "gross")
+	os.MkdirAll(dir, 0o755)
+	os.WriteFile(filepath.Join(dir, "models_lang.ini"), []byte("[MODEL_0]\nFILE=a.kn5\n[MODEL_1]\nFILE=b.kn5\n[MODEL_2]\nFILE=fehlt.kn5\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "a.kn5"), make([]byte, 100), 0o644)
+	os.WriteFile(filepath.Join(dir, "b.kn5"), make([]byte, 20), 0o644)
+	os.WriteFile(filepath.Join(dir, "gross.kn5"), make([]byte, 7), 0o644)
+	for _, x := range []struct {
+		track, layout string
+		want          int64
+	}{{"gross", "lang", 120}, {"gross", "", 7}, {"gross", "weg", 7}, {"fehlt", "", 0}, {"..", "", 0}, {"gross", "../x", 0}} {
+		if got := MapGroesse(root, x.track, x.layout); got != x.want {
+			t.Errorf("%s/%s: %d statt %d", x.track, x.layout, got, x.want)
+		}
+	}
+}

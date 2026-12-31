@@ -104,6 +104,7 @@ var (
 
 func (a *App) Join(z Ziel) error {
 	host, port, pw := "127.0.0.1", 0, ""
+	track, layout := "", "" // nur beim eigenen Server schon bekannt
 	var needs []Need
 	if z.ID == "" {
 		a.mu.Lock()
@@ -113,7 +114,7 @@ func (a *App) Join(z Ziel) error {
 		}
 		s := a.sess.settings
 		a.mu.Unlock()
-		port, pw = s.HTTPPort, s.Password
+		port, pw, track, layout = s.HTTPPort, s.Password, s.Track, s.Layout
 		if z.Car == "" {
 			z.Car = s.Car
 		}
@@ -163,7 +164,7 @@ func (a *App) Join(z Ziel) error {
 		err = a.straight(host, port, pw, z)
 	}
 	if errors.Is(err, errNoSteam) {
-		err = a.drive(netz.JoinURL(host, port, pw), false)
+		err = a.drive(netz.JoinURL(host, port, pw), false, track, layout)
 	}
 	if err != nil {
 		return err
@@ -235,7 +236,7 @@ func (a *App) straight(host string, port int, pw string, z Ziel) error {
 			link += "&assistsFile=" + escape(file)
 		}
 	}
-	return a.drive(link, true)
+	return a.drive(link, true, track, layout)
 }
 
 func escape(s string) string { return strings.ReplaceAll(url.QueryEscape(s), "+", "%20") }
@@ -258,18 +259,22 @@ func (a *App) pflege() {
 	root := a.root
 	a.mu.Unlock()
 	if !spiel.Running() {
-		a.look.Refresh(a.store.get().Grafik, root)
+		c := a.store.get().Grafik
+		a.look.Schone(c, root, 0) // falls der Launcher mitten in einer Fahrt zuging
+		a.look.Refresh(c, root)
 	}
 }
 
 // drive übergibt an den Content Manager und legt im Sparmodus das Fenster
 // schlafen, damit das Spiel die Grafikkarte für sich hat. direct heißt: Das Spiel
 // kommt von selbst. Sonst wartet erst der Content Manager auf einen Klick.
-func (a *App) drive(link string, direct bool) error {
+func (a *App) drive(link string, direct bool, track, layout string) error {
 	a.mu.Lock()
 	root := a.root
 	a.mu.Unlock()
-	a.look.Refresh(a.store.get().Grafik, root)
+	c := a.store.get().Grafik
+	a.look.Refresh(c, root)
+	a.look.Schone(c, root, game.MapGroesse(root, track, layout)) // geht es nicht, fährt man eben so
 	if err := a.open(link); err != nil {
 		return err
 	}
@@ -310,6 +315,10 @@ func (a *App) watchGame() {
 		if was && !s.Running {
 			a.drove(w.Fahrt(), track, with, fsr)
 			why := a.crashed(began)
+			a.mu.Lock()
+			root := a.root
+			a.mu.Unlock()
+			a.look.Schone(a.store.get().Grafik, root, 0) // wieder wie vor der Fahrt
 			a.mu.Lock()
 			a.at, a.crash = "", why
 			a.mu.Unlock()

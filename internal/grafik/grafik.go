@@ -27,6 +27,8 @@ type Wahl struct {
 	Himmel  string `json:"himmel"`  // Wetter-Mod oder HimmelID, leer: bleibt wie es ist
 	Kamera  Kamera `json:"kamera"`
 	DLSS    bool   `json:"dlss"` // DLSS 5, nur mit RTX 50 und NVIDIAs Datei
+	// Große Maps werden von selbst etwas gespart, außer der Spieler will das nicht.
+	OhneSchoner bool `json:"ohneSchoner"`
 }
 
 // Nichts lässt alles, wie es ist.
@@ -90,6 +92,8 @@ type eintrag struct {
 type merkzettel struct {
 	Keys []eintrag `json:"keys"`
 	Made []string  `json:"made"` // Dateien, die es vorher nicht gab
+	// Was für die Map der laufenden Fahrt gesenkt ist, siehe Schone.
+	Karte []eintrag `json:"karte,omitempty"`
 }
 
 // Grafik arbeitet am Ordner cfg des Spiels und merkt sich in note, was vorher
@@ -170,7 +174,7 @@ func (g *Grafik) Look() Stand {
 	v, _ := os.ReadFile(filepath.Join(dir, video))
 	a, _ := os.ReadFile(filepath.Join(dir, filepath.FromSlash(adjust)))
 	n := g.notes()
-	return Stand{Ready: true, Anzeige: display(lies(v), lies(a)), Undo: len(n.Keys) > 0, Changed: len(n.Keys),
+	return Stand{Ready: true, Anzeige: display(lies(v), lies(a)), Undo: len(n.Keys)+len(n.Karte) > 0, Changed: len(n.Keys) + len(n.Karte),
 		Wolken: ausfall(dir, "himmel", "Der Himmel", "zeigt das Spiel die normalen Wolken"), Linse: ausfall(dir, "kamera", "Die Kamera", "färbt nur der einfache Filter")}
 }
 
@@ -194,6 +198,32 @@ func (s *satz) sheet(file string) (*blatt, error) {
 	b := lies(raw)
 	s.open[file], s.was[file] = b, string(raw)
 	return b, nil
+}
+
+func neuerSatz(dir string) *satz {
+	return &satz{dir, map[string]*blatt{}, map[string]string{}, map[string]bool{}}
+}
+
+// zurueck nimmt zurück, was in keys steht, das Neueste zuerst. Werte, die der
+// Spieler seitdem selbst geändert hat, bleiben.
+func (s *satz) zurueck(keys []eintrag) error {
+	for i := len(keys) - 1; i >= 0; i-- {
+		e := keys[i]
+		b, err := s.sheet(e.File)
+		if err != nil {
+			return err
+		}
+		now, ok := b.get(e.Sec, e.Key)
+		if e.New == nil && ok || e.New != nil && (!ok || now != *e.New) {
+			continue
+		}
+		if e.Old == nil {
+			b.drop(e.Sec, e.Key)
+		} else {
+			b.set(e.Sec, e.Key, *e.Old)
+		}
+	}
+	return nil
 }
 
 // Apply stellt die Grafik auf c. Erst kommt zurück, was die letzte Wahl
@@ -225,22 +255,12 @@ func (g *Grafik) apply(c Wahl, root string) error {
 		}
 	}
 	old := g.notes()
-	s := &satz{dir, map[string]*blatt{}, map[string]string{}, map[string]bool{}}
-	for i := len(old.Keys) - 1; i >= 0; i-- {
-		e := old.Keys[i]
-		b, err := s.sheet(e.File)
-		if err != nil {
-			return err
-		}
-		now, ok := b.get(e.Sec, e.Key)
-		if e.New == nil && ok || e.New != nil && (!ok || now != *e.New) {
-			continue
-		}
-		if e.Old == nil {
-			b.drop(e.Sec, e.Key)
-		} else {
-			b.set(e.Sec, e.Key, *e.Old)
-		}
+	s := neuerSatz(dir)
+	if err := s.zurueck(old.Karte); err != nil {
+		return err
+	}
+	if err := s.zurueck(old.Keys); err != nil {
+		return err
 	}
 	v, err := s.sheet(video)
 	if err != nil {
@@ -407,7 +427,8 @@ func (g *Grafik) save(s *satz, old, next merkzettel) error {
 	}
 	slices.Sort(files)
 	used := func(f string) bool {
-		return slices.ContainsFunc(next.Keys, func(e eintrag) bool { return e.File == f })
+		is := func(e eintrag) bool { return e.File == f }
+		return slices.ContainsFunc(next.Keys, is) || slices.ContainsFunc(next.Karte, is)
 	}
 	for _, f := range files {
 		if s.miss[f] && used(f) && !slices.Contains(next.Made, f) {
@@ -421,7 +442,7 @@ func (g *Grafik) save(s *satz, old, next merkzettel) error {
 		os.MkdirAll(filepath.Dir(g.note), 0o755)
 		return write(g.note, raw)
 	}
-	if len(next.Keys) > 0 && remember(next) != nil {
+	if len(next.Keys)+len(next.Karte) > 0 && remember(next) != nil {
 		return errors.New("Der Launcher kann sich die alten Werte nicht merken, deshalb bleibt alles, wie es ist.")
 	}
 	for n, f := range files {
@@ -448,7 +469,7 @@ func (g *Grafik) save(s *satz, old, next merkzettel) error {
 			return gesperrt(f)
 		}
 	}
-	if len(next.Keys) == 0 {
+	if len(next.Keys)+len(next.Karte) == 0 {
 		os.Remove(g.note)
 	}
 	return nil

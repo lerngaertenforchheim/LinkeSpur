@@ -119,7 +119,7 @@ function grafik() {
       <div id="g-blick"></div>
       <div id="g-laune"></div>
       <div id="g-pack"></div>
-    </div><div class="scroll"><div class="panel" id="g-side"><div id="g-fps"></div><h3>Stufe</h3><div class="grade" id="g-level"></div><div id="g-src"></div><div id="g-more"></div><div id="g-dlss"></div><div id="g-csp"></div><div id="g-undo"></div></div></div></div></div>`)
+    </div><div class="scroll"><div class="panel" id="g-side"><div id="g-fps"></div><h3>Stufe</h3><div class="grade" id="g-level"></div><div id="g-map"></div><div id="g-src"></div><div id="g-more"></div><div id="g-dlss"></div><div id="g-csp"></div><div id="g-undo"></div></div></div></div></div>`)
 
   // Bild und Looks
   const name = ui.shot !== undefined && (ui.shot === '' || B.shots.includes(ui.shot)) ? ui.shot : B.shots[0] || '', url = `/img/shot?w=1600&name=${encodeURIComponent(name)}`
@@ -145,6 +145,7 @@ function grafik() {
   paint('#g-fps', [G.state === 'faehrt' && G.fps, d, r], () => G.state === 'faehrt' && G.fps ? `<div class="rate"><b>${G.fps}</b> FPS, gerade</div>`
     : d ? `<div class="rate"><b>${d.avg}</b> FPS auf der letzten Fahrt, an vollen Stellen <b>${d.low}</b></div><p class="soft">${esc(r.text)}</p>${r.stufe ? `<button class="btn ${r.good ? '' : 'hot'} wide" data-level="${r.stufe}" ${r.fsr >= 0 ? `data-fsr="${r.fsr}"` : ''}>${r.fsr >= 0 ? 'Hochrechnen auf ' + r.fsr + ' %' : `„${B.stufen.find(x => x.id === r.stufe).name}“ nehmen`}</button>` : ''}`
       : '<p class="soft">Der Launcher misst beim Fahren mit. Nach der ersten Fahrt steht hier, wie flüssig es lief und was hilft.</p>')
+  paint('#g-map', [w.ohneSchoner, !!(w.stufe || w.look)], () => w.stufe || w.look ? `<div class="form">${sw('map', 'Große Maps flüssig halten', 'Nimmt nur Weitsicht, Bäume und Schatten etwas zurück. Nach der Fahrt wie vorher', !w.ohneSchoner, 'data-schoner')}</div>` : '')
   paint('#g-level', [w.stufe, B.passt, B.drives], () => [{ id: '', name: 'Deine eigene', text: 'Alles bleibt, wie du es eingestellt hast.' }, ...B.stufen].map(x => `<button data-level="${x.id}" aria-pressed="${x.id === w.stufe}"><b>${x.name}</b>${speed(B.drives[x.id || 'eigen'])}<small>${x.id === B.passt ? '<strong>Passt zu deinem PC.</strong> ' : ''}${esc(x.text)}</small></button>`).join(''))
   paint('#g-src', 1, () => '<p class="soft">Die Werte folgen der <button class="link" data-open="arc">FPS-Anleitung der ARC-Community</button>.</p>')
   const fsr = w.fsr >= 0 ? w.fsr : B.anzeige.fsr, cap = w.fps >= 0 ? w.fps : B.anzeige.fps, list = CAPS.includes(cap) ? CAPS : [...CAPS, cap].sort((a, b) => a - b), pc = B.pc
@@ -250,6 +251,7 @@ document.addEventListener('click', ev => {
   else if (d.level !== undefined) { const x = B.stufen.find(x => x.id === d.level); look({ stufe: d.level, fsr: d.fsr ? +d.fsr : x ? x.fsr : -1 }) }
   else if (d.fsrset) look({ fsr: +d.v })
   else if (d.dlssan) look({ dlss: !B.wahl.dlss })
+  else if (d.schoner) look({ ohneSchoner: !B.wahl.ohneSchoner })
   else if (d.dlss) findDlss(d.dlss === 'pick')
   else if (d.nass) kam({ nass: d.nass })
   else if (d.blick) kam({ [d.blick]: !B.wahl.kamera[d.blick] })
