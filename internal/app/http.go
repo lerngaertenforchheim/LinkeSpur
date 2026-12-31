@@ -176,6 +176,10 @@ func (a *App) routes() *http.ServeMux {
 	}) (any, error) {
 		return a.FindDLSS(v.Pick)
 	}))
+	m.HandleFunc("POST /api/grafik/dlss/datei", func(w http.ResponseWriter, r *http.Request) {
+		v, err := a.DLSSDatei(r.Body)
+		reply(w, v, err)
+	})
 	m.HandleFunc("GET /api/laune", func(w http.ResponseWriter, r *http.Request) { reply(w, a.Moods(), nil) })
 	m.HandleFunc("POST /api/locks", post(func(empty) (any, error) { return a.Locks(), nil }))
 	m.HandleFunc("POST /api/laune", post(func(v struct{ ID string }) (any, error) { return a.Mood(v.ID) }))

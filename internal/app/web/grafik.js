@@ -217,12 +217,13 @@ function gPatch() { // der Custom Shaders Patch, direkt vom Ersteller
 function gDlss(w) { // DLSS 5 rechnet der Shaders Patch selbst, mit NVIDIAs Datei
   const d = B.dlss, mode = B.anzeige.mode
   paint('#g-dlss', [d, mode, B.pc.gpu], () => {
-    const why = !d.karte ? 'Geht nur mit einer RTX 50.' + (B.pc.gpu ? ` Deine Karte: ${esc(B.pc.gpu)}.` : '')
+    const why = !d.karte ? 'Wirkt nur mit einer RTX 50.' + (B.pc.gpu ? ` Deine Karte: ${esc(B.pc.gpu)}.` : '')
       : mode !== 'DEFAULT' ? 'Geht nur auf einem Bildschirm.' : !d.patch ? 'Braucht den Patch 0.3.1, siehe unten.' : ''
-    return '<h3>DLSS 5</h3>' + (why ? `<p class="soft">${why}</p>`
-      : d.datei ? `<div class="form">${sw('dlss', 'NVIDIAs KI-Grafik', 'Rechnet Licht und Material nach. Kostet viele FPS', w.dlss, 'data-dlssan')}</div><p class="soft">Gilt ab dem nächsten Start des Spiels. Feineinstellen kannst du im Spiel in der App „DLSS Neural Rendering“.</p>`
+    return '<h3>DLSS 5</h3>' + (why ? `<p class="soft">${why}</p>` : '') + (d.datei
+      ? why ? '<p class="soft">NVIDIAs Datei ist da.</p>' : `<div class="form">${sw('dlss', 'NVIDIAs KI-Grafik', 'Rechnet Licht und Material nach. Kostet viele FPS', w.dlss, 'data-dlssan')}</div><p class="soft">Gilt ab dem nächsten Start des Spiels. Feineinstellen kannst du im Spiel in der App „DLSS Neural Rendering“.</p>`
       : d.sucht ? '<p class="soft">Suche NVIDIAs Datei …</p>'
-      : '<p class="soft">Es fehlt NVIDIAs Datei nvngx_dlssnr.dll. Sie liegt bei Spielen, die DLSS 5 mitbringen.</p><button class="btn wide" data-dlss="pick">Datei wählen</button><button class="btn ghost wide" data-dlss="suche">Nochmal suchen</button>')
+      : '<div class="dropzone">nvngx_dlssnr.dll hier ins Fenster ziehen</div><button class="btn wide" data-dlss="pick">Datei wählen</button>' + (d.karte && d.patch ? '<button class="btn ghost wide" data-dlss="suche">Nochmal suchen</button>' : '')
+        + '<p class="soft">Nur NVIDIAs Original, das wird geprüft. Es liegt bei Spielen mit DLSS 5. Jeder Mitspieler legt seine eigene rein.</p>')
   })
   $('#g-dlss [data-dlssan]')?.setAttribute('aria-checked', !!w.dlss)
 }

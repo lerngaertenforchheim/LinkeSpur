@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"io"
 	"maps"
 	"net/http"
 	"os"
@@ -165,7 +166,14 @@ func (a *App) dlssStand(pc grafik.PC, root string) DLSS {
 		a.suche = 1
 		go func() {
 			found := grafik.FindNeural(neuralOrte(root), time.Now().Add(20*time.Second))
-			if found != "" {
+			switch rel, err := filepath.Rel(filepath.Join(root, "extension"), found); {
+			case found == "":
+			case err == nil && filepath.IsLocal(rel): // dorthin kopiert der Patch selbst, er braucht eine andere Quelle
+				if f, err := os.Open(found); err == nil {
+					a.nimmDLSS(f)
+					f.Close()
+				}
+			default:
 				a.store.edit(func(c *Config) { c.NeuralDLL = found })
 			}
 			a.mu.Lock()
@@ -222,13 +230,54 @@ func (a *App) FindDLSS(pick bool) (Bild, error) {
 	if len(list) == 0 {
 		return a.Bild(), nil
 	}
-	if !grafik.NeuralPfad(list[0]) {
-		return Bild{}, errors.New("Das ist nicht die Datei nvngx_dlssnr.dll.")
+	f, err := os.Open(list[0])
+	if err != nil {
+		return Bild{}, errors.New("Die Datei lässt sich nicht lesen.")
 	}
-	a.store.edit(func(c *Config) { c.NeuralDLL = list[0] })
+	defer f.Close()
+	return a.DLSSDatei(f)
+}
+
+// DLSSDatei nimmt NVIDIAs Datei an und schaltet DLSS 5 gleich ein.
+func (a *App) DLSSDatei(r io.Reader) (Bild, error) {
+	if err := a.nimmDLSS(r); err != nil {
+		return Bild{}, err
+	}
 	w := a.store.get().Grafik
 	w.DLSS = true
 	return a.Paint(w)
+}
+
+const groessteDLL = 1 << 30
+
+// nimmDLSS prüft die Datei und legt eine Kopie beim Launcher ab. So bleibt sie
+// da, auch wenn der Download wegfällt.
+func (a *App) nimmDLSS(r io.Reader) error {
+	dir := filepath.Join(a.data, "dlss")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return errors.New("Die Datei ließ sich nicht speichern.")
+	}
+	f, err := os.CreateTemp(dir, "neu-*.dll")
+	if err != nil {
+		return errors.New("Die Datei ließ sich nicht speichern.")
+	}
+	defer os.Remove(f.Name())
+	n, err := io.Copy(f, io.LimitReader(r, groessteDLL+1))
+	if cerr := f.Close(); err != nil || cerr != nil {
+		return errors.New("Die Datei ließ sich nicht speichern. Ist die Platte voll?")
+	}
+	if n > groessteDLL || !grafik.Original(f.Name()) {
+		return errors.New("Das ist nicht NVIDIAs Original. Es geht nur die unveränderte Datei nvngx_dlssnr.dll.")
+	}
+	ziel := filepath.Join(dir, grafik.NeuralName)
+	if err := os.Rename(f.Name(), ziel); err != nil {
+		return errors.New("Die alte Datei ist noch in Benutzung. Beende erst das Spiel.")
+	}
+	if !grafik.NeuralPfad(ziel) {
+		return errors.New("Das Spiel kann den Ordner des Launchers nicht lesen: " + dir)
+	}
+	a.store.edit(func(c *Config) { c.NeuralDLL = ziel })
+	return nil
 }
 
 // NewSky gibt dem eigenen Himmel nach einem Ausfall eine neue Chance.

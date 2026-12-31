@@ -497,11 +497,13 @@ for (const t of ['dragenter', 'dragover', 'dragleave', 'drop']) addEventListener
   ev.preventDefault(); if (t === 'dragenter') over++; if (t === 'dragleave') over--; if (t === 'drop') over = 0
   $('#drop').hidden = over < 1
   if (t !== 'drop') return
-  go('mods')
-  for (const f of ev.dataTransfer.files) {
-    toast(`${f.name} wird übernommen`)
-    const r = await fetch('/api/mods/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f }).catch(() => null)
+  const files = [...ev.dataTransfer.files], nvidia = f => /^nvngx_dlssnr.*\.dll$/i.test(f.name) // NVIDIAs Datei für DLSS 5
+  go(files.every(nvidia) ? 'grafik' : 'mods')
+  for (const f of files) {
+    toast(nvidia(f) ? 'NVIDIAs Datei wird geprüft' : `${f.name} wird übernommen`)
+    const r = await fetch(nvidia(f) ? '/api/grafik/dlss/datei' : '/api/mods/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f }).catch(() => null)
     if (!r?.ok) toast((await r?.json().catch(() => null))?.error || 'Die Datei ließ sich nicht übernehmen.', true)
+    else if (nvidia(f)) { gfxKey = ''; toast('NVIDIAs Datei ist drin') }
   }
   tick()
 })

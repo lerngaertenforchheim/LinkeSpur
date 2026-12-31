@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"linkespur/internal/grafik/grafiktest"
 )
 
 func TestKartenReihe(t *testing.T) {
@@ -89,11 +91,15 @@ func TestFindNeural(t *testing.T) {
 	lege := func(p string) string {
 		p = filepath.Join(top, filepath.FromSlash(p))
 		os.MkdirAll(filepath.Dir(p), 0o755)
-		os.WriteFile(p, []byte("MZ"), 0o644)
+		if err := grafiktest.DLL(p, "NVIDIA Corporation"); err != nil {
+			t.Fatal(err)
+		}
 		return p
 	}
 	lege("leer/anderes.dll")
-	lege("spiele/assettocorsa/content/nvngx_dlssnr.dll") // Inhalte werden nicht durchsucht
+	lege("spiele/assettocorsa/content/nvngx_dlssnr.dll")    // Inhalte werden nicht durchsucht
+	os.MkdirAll(filepath.Join(top, "spiele", "Alt"), 0o755) // nachgemacht: wird übergangen
+	grafiktest.DLL(filepath.Join(top, "spiele", "Alt", NeuralName), "Irgendwer", "NVIDIA Corporation")
 	want := lege("spiele/Rennen/Engine/Plugins/Runtime/Nvidia/DLSS/Binaries/NVNGX_DLSSNR.dll")
 	bald := time.Now().Add(time.Minute)
 	if got := FindNeural([]string{filepath.Join(top, "fehlt"), filepath.Join(top, "leer"), filepath.Join(top, "spiele")}, bald); got != want {
@@ -101,5 +107,32 @@ func TestFindNeural(t *testing.T) {
 	}
 	if got := FindNeural([]string{top}, time.Now().Add(-time.Second)); got != "" {
 		t.Fatal("Frist vorbei:", got)
+	}
+}
+
+// Nur NVIDIAs eigene Unterschrift zählt, nicht ein mitgelegtes Zertifikat.
+func TestUnterschrift(t *testing.T) {
+	dir := t.TempDir()
+	for _, f := range []struct {
+		name, signer string
+		bag          []string
+		original     bool
+	}{
+		{"echt", "NVIDIA Corporation", []string{"Irgendeine Stelle"}, true},
+		{"fremd", "Irgendwer", nil, false},
+		{"untergeschoben", "Irgendwer", []string{"NVIDIA Corporation"}, false},
+		{"ohne", "", nil, false},
+	} {
+		p := filepath.Join(dir, f.name+".dll")
+		if err := grafiktest.DLL(p, f.signer, f.bag...); err != nil {
+			t.Fatal(err)
+		}
+		if got := Original(p); got != f.original {
+			t.Error(f.name, "gilt als Original:", got)
+		}
+	}
+	os.WriteFile(filepath.Join(dir, "kaputt.dll"), []byte("MZ"), 0o644)
+	if Original(filepath.Join(dir, "kaputt.dll")) || Original(filepath.Join(dir, "fehlt.dll")) {
+		t.Error("kaputt oder fehlend gilt als Original")
 	}
 }

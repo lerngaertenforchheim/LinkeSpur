@@ -153,7 +153,8 @@ Grafik
   "Modern" läuft ohne. Liegt ein Filter schon da, reicht "Einschalten".
 - DLSS 5: nur mit RTX 50 und Patch 0.3.1. Es braucht NVIDIAs Datei
   nvngx_dlssnr.dll, die bei Spielen mit DLSS 5 liegt. Der Launcher sucht sie
-  selbst, sonst "Datei wählen". Kostet viele FPS.
+  selbst, sonst ins Fenster ziehen oder "Datei wählen". Nur das unveränderte
+  Original geht. Jeder Mitspieler braucht seine eigene. Kostet viele FPS.
 - Mit RTX-Karte rechnen "Schön" und "Foto" mit DLSS hoch.
 - "Zurück wie vorher" stellt alles wieder so, wie es vor dem Launcher war.
 - Mit F8 machst du im Spiel ein Bild, dann siehst du den Look an deinem eigenen.

@@ -43,8 +43,8 @@ func NeuralPfad(p string) bool {
 // Ordner mit Spielinhalten: dort liegt die Datei nie, dafür Zehntausende andere.
 var ohneDLL = map[string]bool{"content": true, "paks": true, "movies": true, "sound": true, "sounds": true, "textures": true, "localization": true}
 
-// FindNeural sucht die Datei der Reihe nach in diesen Ordnern, höchstens bis
-// zur Frist.
+// FindNeural sucht NVIDIAs Original der Reihe nach in diesen Ordnern,
+// höchstens bis zur Frist.
 func FindNeural(orte []string, frist time.Time) string {
 	for _, ort := range orte {
 		found := ""
@@ -59,7 +59,7 @@ func FindNeural(orte []string, frist time.Time) string {
 				if p != ort && (ohneDLL[strings.ToLower(d.Name())] || strings.Count(rel, string(filepath.Separator)) >= 8) {
 					return fs.SkipDir
 				}
-			case strings.EqualFold(d.Name(), NeuralName) && NeuralPfad(p):
+			case strings.EqualFold(d.Name(), NeuralName) && NeuralPfad(p) && Original(p):
 				found = p
 				return fs.SkipAll
 			}
