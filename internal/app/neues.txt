@@ -1,4 +1,3 @@
-Deutsche Autobahn auf der Startseite: Seite des Erstellers geht auf, einmal Download klicken, installiert wird von selbst.
-Strafen stehen im Spiel jetzt groß im Bild. Unter „Regeln“ stellst du sie ein oder schaltest alle aus.
-Nach einem Crash unter die Map gefallen? Du stehst sofort wieder auf der Straße.
-Neue Supersportwagen mit einem Klick. Kaputte Autos sind ausgeblendet, Bezahl-Autos raus.
+Datenblatt mit Balken wie im Rennspiel: Leistung, Drehmoment, Höchsttempo, 0 auf 100 und Leichtbau.
+Neue Regale auf der Startseite: BMW und deutsche Autos.
+Neun neue Autos mit einem Klick, darunter Koenigsegg CCX, Dodge Viper GT3-R und Audi R10.

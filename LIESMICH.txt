@@ -1,4 +1,4 @@
-LINKE SPUR 2.7
+LINKE SPUR 2.8
 Eigener Assetto-Corsa-Server mit Bots oder nur mit Freunden, per Klick.
 
 Oben links gibt es zwei Bereiche: "Fahren" ist für dich als Fahrer, "Hosten" für
