@@ -1,16 +1,18 @@
 -- Linke Spur: Punkte fürs Überholen im Verkehr.
 -- Läuft als Online-Skript im Custom Shaders Patch und kommt direkt vom Server.
--- Die Tabelle REGELN setzt der Launcher vor diesen Text: darin stehen die Ränge.
+-- Die Tabelle REGELN setzt der Launcher vor diesen Text: darin stehen die Ränge
+-- und was ein Crash kostet (ein Leben, die Kombi oder nichts).
 
 local TEMPO = 80                    -- ab hier zählen Überholer
 local LANGSAM, ERHOLUNG = 8, 20     -- so viele Sekunden darunter beenden den Lauf, nach einem Crash mehr
-local KOMBI_MAX, LEBEN = 10, 3
+local KOMBI_MAX, LEBEN = 10, REGELN.leben or 3
+local CRASH = REGELN.crash or 'leben' 
 local HALTEN = 4                    -- Sekunden, bis die Kombi sinkt
 
 local ARTEN = {
   { id = 'sprint', name = 'Sprint', zeit = 180, text = '3 Minuten' },
   { id = 'lang', name = 'Lang', zeit = 600, text = '10 Minuten' },
-  { id = 'endlos', name = 'Endlos', text = 'bis zum dritten Crash' },
+  { id = 'endlos', name = 'Endlos', text = CRASH ~= 'leben' and 'solange du Tempo hältst' or LEBEN == 1 and 'bis zum ersten Crash' or 'bis zum ' .. LEBEN .. '. Crash' },
   { id = 'frei', name = 'Nur fahren', text = 'ohne Punkte und ohne Anzeige' }
 }
 
@@ -241,8 +243,12 @@ end
 local function crash()
   pause = 2
   if not lauf then return end
-  lauf.leben, lauf.kombi, lauf.geduld, lauf.langsam = lauf.leben - 1, 1, ERHOLUNG, 0
-  if lauf.leben <= 0 then return beende('Dritter Crash', ROT) end
+  lauf.geduld, lauf.langsam = ERHOLUNG, 0 -- Zeit, wieder auf Tempo zu kommen
+  if CRASH == 'egal' then return end
+  lauf.kombi = 1
+  if CRASH == 'kombi' then return melde('Crash, Kombi weg', ROT) end
+  lauf.leben = lauf.leben - 1
+  if lauf.leben <= 0 then return beende(LEBEN == 3 and 'Dritter Crash' or 'Letzter Crash', ROT) end
   melde('Crash, noch ' .. (lauf.leben == 1 and 'ein Leben' or lauf.leben .. ' Leben'), ROT)
 end
 
@@ -368,8 +374,9 @@ local function schildLauf(l)
   -- Der Strich ist die Zeit, bis die Kombi sinkt.
   flaeche(14, 60, B - 28, 3, FLAECHE)
   flaeche(14, 60, (B - 28) * math.max(0, 1 - l.ruhe / HALTEN), 3, GELB)
-  for i = 1, LEBEN do flaeche(14 + (i - 1) * 16, 73, 11, 11, i <= l.leben and WEISS or FLAECHE) end
-  text(uhr(l.art.zeit and l.art.zeit - l.zeit or l.zeit), 17, 72, 68, l.art.zeit and l.art.zeit - l.zeit < 20 and ROT or WEISS)
+  local kasten = CRASH == 'leben' and LEBEN or 0
+  for i = 1, kasten do flaeche(14 + (i - 1) * 16, 73, 11, 11, i <= l.leben and WEISS or FLAECHE) end
+  text(uhr(l.art.zeit and l.art.zeit - l.zeit or l.zeit), 17, kasten == 0 and 14 or math.max(72, 24 + kasten * 16), 68, l.art.zeit and l.art.zeit - l.zeit < 20 and ROT or WEISS)
   local ziel = soll(l)
   if l.langsam > 0.7 then
     rechts('Gas! Noch ' .. math.ceil(l.geduld - l.langsam) .. ' s', 17, B - 14, 68, ROT)
@@ -447,7 +454,7 @@ function script.drawUI()
       flaeche(0, y, B, 21)
       text(liste[i].name, 14, 14, y + 2)
       rechts(o.punkte > 0 and zahl(o.punkte) or zahl(o.beste), 14, B - 14, y + 2, o.punkte > 0 and WEISS or LEISE)
-      for k = 1, o.punkte > 0 and o.leben or 0 do flaeche(B - 130 - k * 12, y + 7, 8, 8, LEISE) end
+      for k = 1, CRASH == 'leben' and o.punkte > 0 and o.leben or 0 do flaeche(B - 130 - k * 12, y + 7, 8, 8, LEISE) end
     end
     ui.popDWriteFont()
   end)

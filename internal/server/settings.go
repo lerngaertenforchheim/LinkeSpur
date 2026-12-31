@@ -104,6 +104,9 @@ type Settings struct {
 	ExtraLap    bool   `json:"extraLap"`
 	JumpStart   int    `json:"jumpStart"` // 0 gesperrt, 1 Box, 2 Durchfahrt
 	Cuts        string `json:"cuts"`      // egal | runde | gas
+	CrashCost   string `json:"crashCost"` // bei den Punkten: leben | kombi | egal
+	Lives       int    `json:"lives"`     // so viele Crashes beenden einen Lauf
+	NoPenalties bool   `json:"noPenalties"`
 
 	// Netz
 	Port        int    `json:"port"`
@@ -139,7 +142,7 @@ func Defaults() Settings {
 		ExtPhysics: true, ABS: 2, TC: 2, Stability: true, AutoClutch: true, Blankets: true, Grip: 100, TyreWear: -1, Fuel: -1,
 		Slipstream: 100, Contact: "normal", LagGuard: true, RainPhysics: true,
 		WrongWay: true, Rescue: true, Helper: true, Paint: true, Votes: true, MapVote: true, Games: true, Drift: true, Radar: true,
-		Warmup: 0, Quali: 10, RaceBy: "laps", Laps: 5, RaceMinutes: 20, WaitTime: 60, OverTime: 120, Cuts: "runde",
+		Warmup: 0, Quali: 10, RaceBy: "laps", Laps: 5, RaceMinutes: 20, WaitTime: 60, OverTime: 120, Cuts: "runde", CrashCost: "leben", Lives: 3,
 		Port: 9600, HTTPPort: 8081, AutoPort: true, UPnP: true, Direct: true, SendRate: 20, LoadMinutes: 10, ShareMods: true,
 		Light: true, Detail: "mid",
 	}
@@ -156,6 +159,14 @@ var rainByWeather = map[string]int{"LightRain": 30, "Rain": 60, "HeavyRain": 100
 
 // RainOf nennt die Regenstärke zum Wetter, 0 heißt: es regnet nicht.
 func RainOf(weather string) int { return rainByWeather[weather] }
+
+// strafen nennt, was an Strafen wirklich gilt: „Alle Strafen aus“ geht vor.
+func (s Settings) strafen() Settings {
+	if s.NoPenalties {
+		s.Cuts, s.JumpStart, s.WrongWay, s.CrashCost = "egal", 0, true, "egal"
+	}
+	return s
+}
 
 // Normalize biegt alles in erlaubte Bereiche, egal was die Oberfläche schickt.
 func (s *Settings) Normalize() {
@@ -174,6 +185,10 @@ func (s *Settings) Normalize() {
 	s.RaceBy = oneOf(s.RaceBy, d.RaceBy, "laps", "time")
 	s.Contact = oneOf(s.Contact, d.Contact, "normal", "weich", "aus")
 	s.Cuts = oneOf(s.Cuts, d.Cuts, "egal", "runde", "gas")
+	s.CrashCost = oneOf(s.CrashCost, d.CrashCost, "leben", "kombi", "egal")
+	if s.Lives == 0 {
+		s.Lives = d.Lives
+	}
 	s.Detail = oneOf(s.Detail, d.Detail, "full", "mid", "low")
 	if _, ok := Weathers[s.Weather]; !ok {
 		s.Weather = d.Weather
@@ -188,7 +203,7 @@ func (s *Settings) Normalize() {
 		{&s.TimeSpeed, 0, 60}, {&s.WeatherEvery, 0, 120}, {&s.Temp, 0, 45}, {&s.Wind, 0, 40}, {&s.RainPct, 0, 100},
 		{&s.ABS, 0, 2}, {&s.TC, 0, 2}, {&s.Grip, 80, 100}, {&s.TyreWear, -1, 500}, {&s.Fuel, -1, 500}, {&s.Damage, 0, 100}, {&s.Slipstream, 0, 300},
 		{&s.AFK, 0, 60}, {&s.MapEvery, 0, 240}, {&s.Warmup, 0, 60}, {&s.Quali, 0, 120}, {&s.Laps, 1, 200}, {&s.RaceMinutes, 5, 240}, {&s.WaitTime, 10, 300},
-		{&s.OverTime, 30, 600}, {&s.Reversed, 0, 32}, {&s.JumpStart, 0, 2},
+		{&s.OverTime, 30, 600}, {&s.Reversed, 0, 32}, {&s.JumpStart, 0, 2}, {&s.Lives, 1, 5},
 		{&s.SendRate, 10, 60}, {&s.LoadMinutes, 3, 30},
 	} {
 		*f.v = clamp(*f.v, f.lo, f.hi)

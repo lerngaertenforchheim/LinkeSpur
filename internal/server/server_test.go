@@ -382,11 +382,44 @@ func TestHelperScript(t *testing.T) {
 }
 
 func TestScoreScript(t *testing.T) {
-	f := filepath.Join(t.TempDir(), "punkte.lua")
-	if err := os.WriteFile(f, pointsScript(), 0o644); err != nil {
-		t.Fatal(err)
+	// Die Regeln wie ab Werk, dann: nur die Kombi, gar nichts, ein einziges Leben
+	kombi, nichts, eins := Defaults(), Defaults(), Defaults()
+	kombi.CrashCost, nichts.NoPenalties, eins.Lives = "kombi", true, 1
+	var files []string
+	for _, s := range []Settings{Defaults(), kombi, nichts, eins} {
+		files = append(files, filepath.Join(t.TempDir(), "punkte.lua"))
+		if err := os.WriteFile(files[len(files)-1], pointsScript(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
 	}
-	lua(t, "testdata/punkte_test.lua", f)
+	lua(t, append([]string{"testdata/punkte_test.lua"}, files...)...)
+}
+
+func TestPenalties(t *testing.T) {
+	s := Defaults()
+	s.Mode, s.Cuts, s.JumpStart, s.WrongWay = "race", "gas", 2, false
+	cfg := serverCfg(s, Plan{}, "geheimgeheim")
+	for _, line := range []string{"ALLOWED_TYRES_OUT=3", "RACE_GAS_PENALTY_DISABLED=0", "START_RULE=2"} {
+		if !strings.Contains(cfg, line+"\r\n") && !strings.Contains(cfg, line+"\n") {
+			t.Error("mit Strafen fehlt", line)
+		}
+	}
+	if strings.Contains(cspExtra(s, nil, nil), "ALLOW_WRONG_WAY") {
+		t.Error("Umdrehen ist im Rennen ohne „Alle Strafen aus“ nicht erlaubt")
+	}
+	s.NoPenalties = true
+	cfg = serverCfg(s, Plan{}, "geheimgeheim")
+	for _, line := range []string{"ALLOWED_TYRES_OUT=-1", "RACE_GAS_PENALTY_DISABLED=1", "START_RULE=0"} {
+		if !strings.Contains(cfg, line+"\r\n") && !strings.Contains(cfg, line+"\n") {
+			t.Error("ohne Strafen fehlt", line)
+		}
+	}
+	if !strings.Contains(cspExtra(s, nil, nil), "ALLOW_WRONG_WAY = 1") {
+		t.Error("Umdrehen bleibt bestraft")
+	}
+	if rules := strings.Join(Rules(s), ", "); !strings.Contains(rules, "keine Strafen") || strings.Contains(rules, "Abkürzen") {
+		t.Error(rules)
+	}
 }
 
 func TestGamesScript(t *testing.T) { lua(t, "testdata/spiele_test.lua", "spiele.lua") }
