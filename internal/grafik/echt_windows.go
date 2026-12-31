@@ -6,8 +6,8 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// unversehrt lässt Windows prüfen, ob die Unterschrift zur Datei passt.
-func unversehrt(p string) bool {
+// signaturPasst lässt Windows prüfen, ob die Unterschrift zur Datei passt.
+func signaturPasst(p string) bool {
 	name, err := windows.UTF16PtrFromString(p)
 	if err != nil {
 		return false
@@ -15,7 +15,7 @@ func unversehrt(p string) bool {
 	file := windows.WinTrustFileInfo{FilePath: name}
 	file.Size = uint32(unsafe.Sizeof(file))
 	data := windows.WinTrustData{
-		UIChoice: windows.WTD_UI_NONE, RevocationChecks: windows.WTD_REVOKE_NONE, ProvFlags: windows.WTD_CACHE_ONLY_URL_RETRIEVAL,
+		UIChoice: windows.WTD_UI_NONE, RevocationChecks: windows.WTD_REVOKE_NONE,
 		UnionChoice: windows.WTD_CHOICE_FILE, FileOrCatalogOrBlobOrSgnrOrCert: unsafe.Pointer(&file), StateAction: windows.WTD_STATEACTION_VERIFY,
 	}
 	data.Size = uint32(unsafe.Sizeof(data))

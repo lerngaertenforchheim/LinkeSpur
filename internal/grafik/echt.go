@@ -14,6 +14,10 @@ import (
 	"slices"
 )
 
+// Tests setzen hier ihre eigene Prüfung ein: Eine nachgemachte Unterschrift
+// nimmt Windows nie an.
+var unversehrt = signaturPasst
+
 // Original sagt, ob die Datei unverändert von NVIDIA kommt.
 func Original(p string) bool {
 	return slices.Contains(unterzeichner(p), "NVIDIA Corporation") && unversehrt(p)

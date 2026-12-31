@@ -86,7 +86,16 @@ func TestHochrechnenMitDLSS(t *testing.T) {
 	}
 }
 
+// Die nachgemachten Dateien haben keine Signatur, die Windows annimmt. Hier
+// geht es nur darum, wer unterschrieben hat.
+func ohneSiegel(t *testing.T) {
+	alt := unversehrt
+	unversehrt = func(string) bool { return true }
+	t.Cleanup(func() { unversehrt = alt })
+}
+
 func TestFindNeural(t *testing.T) {
+	ohneSiegel(t)
 	top := t.TempDir()
 	lege := func(p string) string {
 		p = filepath.Join(top, filepath.FromSlash(p))
@@ -112,6 +121,7 @@ func TestFindNeural(t *testing.T) {
 
 // Nur NVIDIAs eigene Unterschrift zählt, nicht ein mitgelegtes Zertifikat.
 func TestUnterschrift(t *testing.T) {
+	ohneSiegel(t)
 	dir := t.TempDir()
 	for _, f := range []struct {
 		name, signer string

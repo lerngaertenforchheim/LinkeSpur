@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -15,6 +16,9 @@ import (
 
 // Die Datei wird hineingezogen: NVIDIAs Original bleibt, alles andere nicht.
 func TestDLSSDateiAblegen(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows prüft die echte Signatur, die lässt sich nicht nachmachen")
+	}
 	a, data := testApp(t, "")
 	upload := func(signer string) (int, string) {
 		p := filepath.Join(t.TempDir(), "x.dll")
