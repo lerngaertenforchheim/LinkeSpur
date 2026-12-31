@@ -461,6 +461,16 @@ dl{margin:0}
 .facts .chip{background:var(--p2)}.facts .chip[aria-pressed=true]{background:#fff}
 dt{font-size:14px;line-height:1.3;color:var(--soft)}
 dd{margin:0;font:700 22px/1.1 var(--head);overflow-wrap:anywhere}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:7px 14px;align-items:center;flex:none;max-width:560px}
+.bars>span{font-size:14px;line-height:1.1;color:var(--soft)}
+.bars>i{height:12px;background:linear-gradient(90deg,var(--hot) var(--v),var(--p3) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 2px),#0000 0 5%);mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 2px),#0000 0 5%)}
+.bars>b{font:700 19px/1 var(--head);text-align:right;white-space:nowrap}
+.sheet .bars{grid-template-columns:repeat(2,max-content minmax(0,1fr) max-content);gap:6px 10px;max-width:760px}
+.sheet .bars>span:nth-child(6n+4){margin-left:18px}
+.hero .bars{margin-top:14px;max-width:520px;width:44vw;text-shadow:0 1px 8px #0e0f10}
+.hero .bars>span{color:#e3e4e5}
+.hero .bars>i{background:linear-gradient(90deg,var(--hot) var(--v),#ffffff45 0)}
+.hero .bars+small{display:block;margin-top:6px;color:#d8d9da;text-shadow:0 1px 8px #0e0f10}
 .skins{display:flex;gap:6px;overflow-x:auto;flex:none;padding:3px}
 .skins button{flex:none;width:80px;aspect-ratio:16/9;overflow:hidden;background:var(--p2)}
 .skins button:hover{box-shadow:0 0 0 2px #fff}

@@ -44,6 +44,7 @@ type Ware struct {
 	Year    string   `json:"year"`
 	Price   string   `json:"price"`
 	Cover   string   `json:"cover,omitempty"`
+	Note    string   `json:"note,omitempty"` // woher die Werte stammen
 }
 
 // WareInfo ist die Einzelseite eines Mods.
@@ -101,9 +102,12 @@ func folder(kind string) string {
 	return "tracks"
 }
 
-// List liefert eine Liste des Katalogs: „cars“, „tracks“ oder „arc-…“ für
-// eine Marke oder Map-Art bei Arcmite.
+// List liefert eine Liste des Katalogs: „cars“, „tracks“, „arc-…“ für eine
+// Marke oder Map-Art bei Arcmite oder „geil“ für das Schaufenster.
 func (k *katalog) List(ctx context.Context, kind string) ([]Ware, error) {
+	if kind == "geil" {
+		return schauListe(), nil
+	}
 	if key, ok := strings.CutPrefix(kind, "arc-"); ok {
 		if page := arcPages[key]; page != "" {
 			return k.cached(ctx, kind, arcmite+page, func(p string) []Ware { return parseArc(p, key) })
@@ -219,7 +223,15 @@ func (w *Ware) facts(p string) {
 			w.Specs = append(w.Specs, m[1]+" "+strings.Replace(m[2], "HP", "PS", 1))
 		}
 	}
+	if f, ok := vertippt[w.ID]; ok {
+		if i := slices.Index(w.Specs, f[0]); i >= 0 {
+			w.Specs[i] = f[1]
+		}
+	}
 }
+
+// vertippt berichtigt Zahlen, die auf der Seite offensichtlich falsch stehen.
+var vertippt = map[string][2]string{"bmw-m5-e34": {"2650 kg", "1650 kg"}}
 
 func (k *katalog) find(ctx context.Context, kind, id string) (Ware, error) {
 	list, err := k.List(ctx, kind)
@@ -244,6 +256,9 @@ func (k *katalog) Info(ctx context.Context, kind, id string) (WareInfo, error) {
 	k.mu.Unlock()
 	if ok {
 		return v, nil
+	}
+	if kind == "geil" {
+		return schauInfo(w)
 	}
 	arc := strings.HasPrefix(kind, "arc-")
 	link := shop + "mods/" + folder(kind) + "/" + w.ID + ".html"
@@ -307,6 +322,16 @@ func (k *katalog) Picture(ctx context.Context, kind, id string, n int) ([]byte, 
 	w, err := k.find(ctx, kind, id)
 	if err != nil {
 		return nil, err
+	}
+	if kind == "geil" {
+		cover := w.Cover
+		if coverRe.MatchString(cover) {
+			return k.get(ctx, arcmite+"covers/"+cover)
+		}
+		if n > 0 { // groß, für die Bühne
+			cover = strings.Replace(cover, "-800.webp", "-1600.webp", 1)
+		}
+		return k.get(ctx, cover)
 	}
 	if strings.HasPrefix(kind, "arc-") {
 		cover := w.Cover // klein, für Listen

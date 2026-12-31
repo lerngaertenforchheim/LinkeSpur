@@ -113,6 +113,10 @@ func parseArcInfo(w Ware, page string) WareInfo {
 	if m := arcProse.FindStringSubmatch(page); m != nil {
 		v.Text = text(m[1])
 	}
+	if werte := proseWerte(v.Text); len(werte) > 0 {
+		v.Specs = append(slices.Clone(w.Specs), werte...)
+		v.Note = "Werte aus der Beschreibung des Mods."
+	}
 	if m := arcLoad.FindStringSubmatch(page); m != nil {
 		if u, err := url.Parse(strings.ReplaceAll(m[1], "&amp;", "&")); err == nil && u.Host != "" {
 			v.link, v.Host = u.String(), strings.TrimPrefix(u.Hostname(), "www.")
@@ -176,7 +180,7 @@ func (k *katalog) cached(ctx context.Context, name, link string, parse func(stri
 	return list, nil
 }
 
-var shopHosts = map[string]bool{"assettocorsa.club": true, "arcmitecollective.com": true}
+var shopHosts = map[string]bool{"assettocorsa.club": true, "arcmitecollective.com": true, "chemflummi.com": true}
 
 func sameShop(r *http.Request, via []*http.Request) error {
 	if len(via) > 4 || !shopHosts[r.URL.Host] || r.URL.Scheme != "https" {

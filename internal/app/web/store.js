@@ -2,11 +2,12 @@
 // nur, was direkt lädt und noch fehlt.
 const ROAD = /highway|autobahn|expressway|motorway|freeway/i
 const roadMap = w => !w.tags.includes('Formel 1') && (ROAD.test(w.name) || w.tags.includes('Stadt') || w.tags.includes('Vollgas'))
-const KRACHER = ['ferrari', 'porsche', 'lamborghini', 'bmw', 'nissan'] // Marken mit Autos, die direkt beim Ersteller liegen
-const geil = () => KRACHER.flatMap(b => (shopList('arc-' + b) || []).filter(w => w.direct))
+const geil = () => shopList('geil') || [] // das Schaufenster: handverlesene Autos beim Ersteller selbst
+const DEUTSCH = /^(bmw|audi|porsche|mercedes|volkswagen|vw|opel)/i
 const SUPER = /ferrari|lamborghini|koenigsegg|porsche|pagani|mclaren|bugatti|r\.s\.01|xj13|boss 302|bmw m5|rs2|gt3|gt-r/i
 const art = w => w.kind === 'tracks' ? 'tracks' : 'cars'
 const AISLES = [ // Titel, Art, was hineingehört, wie viele
+  ['Deutsche Autos', 'cars', w => DEUTSCH.test(w.name), 8],
   ['Supersportwagen', 'cars', w => SUPER.test(w.name), 8],
   ['Stadt und Vollgas', 'tracks', roadMap, 4],
   ['Marken aus deiner Garage', 'cars', (w, mine) => mine.some(b => b.every(x => words(w.name).includes(x))), 6],
@@ -17,13 +18,12 @@ const AISLES = [ // Titel, Art, was hineingehört, wie viele
 
 function aisles() { // die Regale; null solange geladen wird, ein Text wenn es nicht geht
   const both = ['cars', 'tracks'].map(k => (shopList(k), SHOP[k]))
-  const more = KRACHER.map(b => (shopList('arc-' + b), SHOP['arc-' + b]))
-  if (both.includes(null) || more.includes(null)) return null
+  if (both.includes(null) || (shopList('geil'), !SHOP.geil)) return null
   const error = both.find(v => typeof v === 'string') // fehlt Arcmite, geht der Rest trotzdem
   if (error) return error
   // Was gerade geladen wurde, bleibt stehen. Sonst springt das Regal unterm Finger weg.
   const jobs = new Set(S.mods.jobs.map(j => j.title))
-  let free = [...geil(), ...both.flat()].filter(w => w.direct && (jobs.has(w.name) || !owned(w))).sort((a, b) => (b.kind.startsWith('arc-') - a.kind.startsWith('arc-')) || (b.likes || 0) - (a.likes || 0))
+  let free = [...geil(), ...both.flat()].filter(w => w.direct && (jobs.has(w.name) || !owned(w))).sort((a, b) => ((b.kind === 'geil') - (a.kind === 'geil')) || (b.likes || 0) - (a.likes || 0))
   const mine = garage(cfg).map(car).filter(Boolean).map(c => words(c.brand || '')).filter(b => b.length)
   const take = (kind, fits, n) => {
     const got = free.filter(w => art(w) === kind && fits(w, mine)).slice(0, n)

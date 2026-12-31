@@ -193,6 +193,20 @@ function facts(path) { // einmal holen, dann aus dem Speicher
   return FACTS[key]
 }
 const infoOf = (kind, id, lay) => `/api/info/${kind}/${encodeURIComponent(id)}?${kind === 'car' ? `x=${+cfg.extPhysics}${+cfg.autoClutch}` : 'layout=' + encodeURIComponent(lay || '')}`
+// Balken wie im Rennspiel, länger ist immer besser: [Datenblatt-Zeile, Anteil am vollen Balken, was voll bedeutet, Titel]
+const BARS = [['Leistung', v => v / 1000, '1000 PS'], ['Drehmoment', v => v / 1200, '1200 Nm'], ['Höchsttempo', v => v / 400, '400 km/h'],
+  ['0 auf 100', v => 2 / v, '2 s'], ['0 auf 96', v => 2 / v, '2 s'], ['Gewicht', v => 700 / v, '700 kg', 'Leichtbau']]
+const amount = s => { const t = String(s).match(/\d[\d.,]*/)?.[0] || ''; return +(/^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(',', '.')) || 0 }
+function bars(list) { // die Balken und die Zeilen, die als Text bleiben
+  const used = new Set(), html = BARS.map(([key, share, full, title = key]) => {
+    const row = list.find(r => r[0] === key), v = row ? amount(row[1]) : 0
+    if (!(v > 0)) return ''
+    used.add(row)
+    const pct = Math.max(1, Math.round(Math.min(1, share(v)) * 20)) * 5
+    return `<span>${title}</span><i style="--v:${pct}%" role="meter" aria-label="${title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(row[1])}" title="Voller Balken: ${full}"></i><b>${esc(row[1])}</b>`
+  }).join('')
+  return [html && `<div class="bars">${html}</div>`, list.filter(r => !used.has(r))]
+}
 const rows = (list, n = 99) => `<dl>${list.slice(0, n).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`
 const libPic = (kind, id, lay, skin, w) => `/img/${kind}/${encodeURIComponent(id)}?w=${w}${kind === 'track' ? '&layout=' + encodeURIComponent(lay) : skin ? '&skin=' + encodeURIComponent(skin) : ''}`
 const skinRow = (id, list, on) => list.length > 1 ? `<div class="skins">${list.map((k, n) => `<button data-skin="${esc(k.id)}" title="${esc(k.name)}" aria-label="${esc(k.name)}" aria-pressed="${on ? k.id === on : !n}"><img loading="lazy" decoding="async" alt="" src="${libPic('car', id, '', k.id, 360)}"></button>`).join('')}</div>` : ''
@@ -202,8 +216,9 @@ function showcase(kind, id, lay, extra) { // das gewählte Auto oder die gewähl
   if (ui.skinOf !== id) { ui.skinOf = id; ui.skin = '' }
   if (kind === 'car' && id === cfg.car && cfg.skin) ui.skin = cfg.skin
   const f = facts(infoOf(kind, id, lay)), more = extra()
+  const [meter, rest] = bars(f?.rows || [])
   paint('#show', [kind, id, lay, ui.skin, more, !!f, libN], () => `<div class="sheet" data-kind="${kind}" data-id="${esc(id)}" data-layout="${esc(lay)}"><button class="shot" data-act="full" aria-label="Groß ansehen">${icon(kind === 'track' ? 'road' : 'car')}${(l || c).pic ? `<img decoding="async" alt="" src="${libPic(kind, id, lay, ui.skin, 960)}">` : ''}${l?.map ? `<img class="map" alt="" src="/img/map/${encodeURIComponent(id)}?layout=${encodeURIComponent(lay)}">` : ''}</button>
-    <div class="facts"><div class="top"><h3>${esc(l ? l.name : c.name)}</h3>${kind === 'car' ? more : ''}</div>${kind === 'track' ? more : ''}${f ? rows(f.rows, 6) : ''}${f && kind === 'car' ? skinRow(id, f.skins.slice(0, 16), ui.skin) : ''}${l ? '<div id="way"></div>' : ''}${f?.text && !(kind === 'car' && f.skins.length > 1) && !l ? `<p>${esc(f.text)}</p>` : ''}</div></div>`)
+    <div class="facts"><div class="top"><h3>${esc(l ? l.name : c.name)}</h3>${kind === 'car' ? more : ''}</div>${kind === 'track' ? more : ''}${meter}${f ? rows(rest, meter ? 3 : 6) : ''}${f && kind === 'car' ? skinRow(id, f.skins.slice(0, 16), ui.skin) : ''}${l ? '<div id="way"></div>' : ''}${f?.text && !(kind === 'car' && f.skins.length > 1) && !l ? `<p>${esc(f.text)}</p>` : ''}</div></div>`)
 }
 function big() { // alles über ein Auto oder eine Map, installiert oder im Katalog
   const d = $('#big'), b = ui.big
@@ -212,14 +227,14 @@ function big() { // alles über ein Auto oder eine Map, installiert oder im Kata
   const it = shop ? shopList(b.kind)?.find(w => w.id === b.id) : b.kind === 'car' ? car(b.id) : track(b.id), l = !shop && b.kind === 'track' && it?.layouts.find(x => x.id === b.layout)
   if (!it) { ui.big = null; return }
   const f = facts(shop ? `/api/katalog/${b.kind}/${encodeURIComponent(b.id)}` : infoOf(b.kind, b.id, b.layout))
-  const list = shop ? factsOf(it) : f?.rows || []
+  const w = shop && f?.specs ? f : it, [meter, rest] = bars(shop ? factsOf(w) : f?.rows || []) // die Einzelseite weiß oft mehr als die Liste
   const src = shop ? `/img/shop-${b.kind}/${encodeURIComponent(b.id)}?w=960&n=${b.n}` : (l || it).pic ? libPic(b.kind, b.id, b.layout, b.skin, 960) : ''
   const st = shop && stock(it), chosen = b.kind === 'car' && !shop && garage(cfg).includes(b.id)
   paint(d, [b, !!f, st, chosen, libN], () => `<div class="full"><div class="left"><div class="shot">${src ? `<img alt="" src="${src}">` : icon('car')}${l?.map ? `<img class="map" alt="" src="/img/map/${encodeURIComponent(b.id)}?layout=${encodeURIComponent(b.layout)}">` : ''}</div>
     ${shop && f?.pics > 1 ? `<div class="skins">${Array.from({ length: f.pics }, (_, n) => `<button data-n="${n + 1}" aria-label="Bild ${n + 1}" aria-pressed="${b.n === n + 1}"><img loading="lazy" alt="" src="/img/shop-${b.kind}/${encodeURIComponent(b.id)}?w=360&n=${n + 1}"></button>`).join('')}</div>` : ''}${f?.skins ? skinRow(b.id, f.skins, b.skin) : ''}
     ${f?.notes?.length ? `<div class="notes">${f.notes.map(n => `<p class="${n.bad ? 'bad' : ''}">${esc(n.text)}</p>`).join('')}</div>` : ''}${(f?.tags || it.tags)?.length ? `<div class="chips">${(shop ? it.tags : f.tags).map(t => `<span class="mark">${esc(t)}</span>`).join('')}</div>` : ''}<p class="long">${f ? esc(f.text) : 'Wird geladen …'}</p></div>
-    <div class="facts"><div class="top"><h2>${esc(l ? l.name : it.name)}</h2><button class="btn icon ghost" data-act="close" aria-label="Schließen">${icon('x')}</button></div>${rows(list)}
-      ${shop ? `<button class="btn hot wide" data-act="order" data-kind="${b.kind}" data-id="${esc(b.id)}" ${['Laden', 'Zur Seite'].includes(st) ? '' : 'disabled'}>${st === 'Zur Seite' ? `Bei ${esc(f?.host || 'der Seite')} holen` : st}</button>${st === 'Zur Seite' ? '<small class="soft">Dieser Mod liegt beim Ersteller. Dort auf Download klicken, installiert wird von selbst.</small>' : ''}<small class="soft">Aus dem Katalog von ${b.kind.startsWith('arc-') ? 'Arcmite Collective' : 'assettocorsa.club'}</small>` : b.kind === 'car' ? `<button class="btn hot wide" data-act="fahr" data-id="${esc(b.id)}">Fahren</button>${b.id === cfg.car ? '' : `<button class="btn wide" data-pick="${esc(b.id)}">${chosen ? icon('check') + 'Steht für alle auf dem Server' : 'Für alle auf den Server stellen'}</button>`}` : ''}</div></div>`)
+    <div class="facts"><div class="top"><h2>${esc(l ? l.name : it.name)}</h2><button class="btn icon ghost" data-act="close" aria-label="Schließen">${icon('x')}</button></div>${meter}${meter && shop && w.note ? `<small class="soft">${esc(w.note)}</small>` : ''}${rows(rest)}
+      ${shop ? `<button class="btn hot wide" data-act="order" data-kind="${b.kind}" data-id="${esc(b.id)}" ${['Laden', 'Zur Seite'].includes(st) ? '' : 'disabled'}>${st === 'Zur Seite' ? `Bei ${esc(f?.host || 'der Seite')} holen` : st}</button>${st === 'Zur Seite' ? '<small class="soft">Dieser Mod liegt beim Ersteller. Dort auf Download klicken, installiert wird von selbst.</small>' : ''}<small class="soft">${b.kind === 'geil' ? 'Von Linke Spur ausgesucht' : 'Aus dem Katalog von ' + (b.kind.startsWith('arc-') ? 'Arcmite Collective' : 'assettocorsa.club')}</small>` : b.kind === 'car' ? `<button class="btn hot wide" data-act="fahr" data-id="${esc(b.id)}">Fahren</button>${b.id === cfg.car ? '' : `<button class="btn wide" data-pick="${esc(b.id)}">${chosen ? icon('check') + 'Steht für alle auf dem Server' : 'Für alle auf den Server stellen'}</button>`}` : ''}</div></div>`)
   if (!d.open) d.showModal()
 }
 
@@ -232,21 +247,24 @@ function shopList(kind) { // Liste aus dem Katalog, null solange geladen wird
   return Array.isArray(SHOP[kind]) ? SHOP[kind] : null
 }
 const ORDER = [/PS$/, /Nm$/, /kg$/, /km\/h$/], sorted = w => [...w.specs].sort((a, b) => (ORDER.findIndex(x => x.test(a)) + 9) % 9 - (ORDER.findIndex(x => x.test(b)) + 9) % 9)
-const wareLine = w => [w.year, ...sorted(w), w.country, w.by && 'von ' + w.by].filter(Boolean).join(', ') || w.tags.join(', ') || w.version
+const wareLine = w => [w.year, ...sorted(w).filter(v => !/( s| bis 96)$/.test(v)), w.country, w.by && 'von ' + w.by].filter(Boolean).join(', ') || w.tags.join(', ') || w.version
 const priceTag = w => w.price ? `<span class="tag warn">${w.price === 'Paid' ? 'Kostet Geld' : esc(w.price.replace('Under $', 'Unter ') + (w.price.startsWith('Under') ? ' $' : ''))}</span>` : ''
-const factsOf = w => [...sorted(w).map(v => [/PS$/.test(v) ? 'Leistung' : /Nm$/.test(v) ? 'Drehmoment' : /kg$/.test(v) ? 'Gewicht' : /km\/h$/.test(v) ? 'Höchsttempo' : /Varianten$/.test(v) ? 'Varianten' : 'Länge', v.replace(' Varianten', '')]), w.year && ['Baujahr', w.year], w.country && [w.kind.startsWith('arc-') ? 'Marke' : 'Land', w.country], w.by && ['Mod von', w.by], w.price && ['Preis', w.price === 'Paid' ? 'kostet Geld' : w.price], w.version && ['Version', w.version], w.likes && ['Gefällt', num(w.likes)]].filter(Boolean)
+const factName = v => /PS$/.test(v) ? 'Leistung' : /Nm$/.test(v) ? 'Drehmoment' : /kg$/.test(v) ? 'Gewicht' : /km\/h$/.test(v) ? 'Höchsttempo' : / s$/.test(v) ? '0 auf 100' : /bis 96$/.test(v) ? '0 auf 96' : /Varianten$/.test(v) ? 'Varianten' : 'Länge'
+const factsOf = w => [...sorted(w).map(v => [factName(v), v.replace(/ Varianten| bis 96/, '')]), w.year && ['Baujahr', w.year], w.country && [w.kind.startsWith('arc-') ? 'Marke' : 'Land', w.country], w.by && ['Mod von', w.by], w.price && ['Preis', w.price === 'Paid' ? 'kostet Geld' : w.price], w.version && ['Version', w.version], w.likes && ['Gefällt', num(w.likes)]].filter(Boolean)
 const FILTER = { // Name, Liste bei Arcmite, Suchmuster für die übrigen Mods
   tracks: [['Alle'], ['1 Klick'], ['Autobahn', 'autobahn', /highway|autobahn|motorway|freeway/i], ['Freeroam', 'freeroam'], ['Touge', 'touge', /touge|akina|haruna|irohazaka|usui|happogahara/i], ['Rundkurs'], ['Von A nach B'], ['Bergstrecke'], ['Drift'], ['Stadt'], ['Vollgas'], ['Rallye']],
   cars: [['Alle'], ['1 Klick'], ['Hypercars', 'hypercars', /koenigsegg|bugatti|pagani|laferrari|enzo|mclaren|diablo/i], ...['BMW', 'Audi', 'Porsche', 'Mercedes', 'Ferrari', 'Pagani', 'Lamborghini', 'McLaren', 'Nissan', 'Toyota', 'Honda', 'Mazda', 'Ford', 'Volkswagen'].map(n => [n, n.toLowerCase(), new RegExp(n === 'Porsche' ? 'porsche|996' : n, 'i')])]
 }
 function goods() { // die gerade gefilterten Mods aus beiden Quellen, null solange geladen wird
   const [name, arc, re] = FILTER[ui.shop].find(f => f[0] === ui.shopF) || ['Alle'], keys = [ui.shop, ...arc ? ['arc-' + arc] : []]
+  const own = ui.shop === 'cars' ? (shopList('geil'), SHOP.geil) : [] // das Schaufenster zählt bei den Autos mit
   keys.forEach(shopList)
   const got = keys.map(k => SHOP[k])
-  if (got.includes(null)) return null
+  if (got.includes(null) || !own) return null
   if (got.every(v => typeof v === 'string')) return got[0]
-  const base = Array.isArray(got[0]) ? got[0].filter(w => name === 'Alle' || (name === '1 Klick' ? w.direct : re?.test(w.name) || w.tags.includes(name))) : [], more = Array.isArray(got[1]) ? got[1] : []
-  const seen = new Set(), rank = w => w.direct ? 0 : w.price ? 3 : w.kind.startsWith('arc-') ? 1 : 2
+  const fits = w => name === 'Alle' || (name === '1 Klick' ? w.direct : re?.test(w.name) || w.tags.includes(name))
+  const base = [own, got[0]].filter(Array.isArray).flat().filter(fits), more = Array.isArray(got[1]) ? got[1] : []
+  const seen = new Set(), rank = w => w.direct ? 0 : w.price ? 3 : w.kind === 'geil' || w.kind.startsWith('arc-') ? 1 : 2
   const out = [...base, ...more].filter(w => !seen.has(bare(w.name)) && seen.add(bare(w.name)) && hit(ui.shopQ, w.name, w.country, w.by, w.year, ...w.tags)).sort((a, b) => owned(a) - owned(b) || rank(a) - rank(b))
   return name === 'Hypercars' ? out.sort((a, b) => (posh(a) + 99) % 99 - (posh(b) + 99) % 99 || rank(a) - rank(b)) : out
 }
@@ -315,7 +333,7 @@ function mods() {
     return top + `
       ${k === 'tracks' && ['Alle', 'Autobahn'].includes(f) && hit(ui.shopQ, 'deutsche german autobahn deutschland a81 a3 a5 a61 a6') ? `<div class="site srp"><b>Deutsche Autobahn</b><div class="chips"><button class="btn hot" data-open="bahn30">30 km holen</button><button class="btn" data-open="bahn320">320 km holen</button></div><p>Gratis beim Ersteller, OverTake-Konto nötig. Dort auf Download klicken, installiert wird von selbst.</p></div>` : ''}
       ${k === 'tracks' && ['Alle', 'Autobahn', 'Freeroam'].includes(f) && hit(ui.shopQ, 'shutoko revival project srp japan tokio autobahn') ? `<div class="site srp"><b>Shutoko Revival Project</b><div class="chips"><button class="btn hot" data-open="srp" data-kind="tracks">Map holen</button></div><p>Die Stadtautobahn von Tokio, auf der auch No Hesi fährt. Auf der Seite Download klicken und den Bedingungen zustimmen, installiert wird von selbst.</p></div>` : ''}
-      <div class="grid maps" id="wares">${list.map(ware).join('')}</div>${list.length ? `<p class="soft" style="padding:18px 0 4px">„1 Klick“ lädt und installiert sofort. „Zur Seite“ zeigt die Seite des Erstellers im Launcher, dort einmal auf Download klicken, installiert wird von selbst. Bilder und Angaben: assettocorsa.club und Arcmite Collective. Nicht dabei, was du suchst? <button class="link" data-shop="sites">Andere Seiten</button></p>` : `<div class="empty"><p>Das gibt es im Katalog nicht.</p><button class="btn hot" data-shop="sites">Auf den anderen Seiten suchen</button></div>`}`
+      <div class="grid maps" id="wares">${list.map(ware).join('')}</div>${list.length ? `<p class="soft" style="padding:18px 0 4px">„1 Klick“ lädt und installiert sofort. „Zur Seite“ zeigt die Seite des Erstellers im Launcher, dort einmal auf Download klicken, installiert wird von selbst. Bilder und Angaben: assettocorsa.club, Arcmite Collective und ChemFlummi. Nicht dabei, was du suchst? <button class="link" data-shop="sites">Andere Seiten</button></p>` : `<div class="empty"><p>Das gibt es im Katalog nicht.</p><button class="btn hot" data-shop="sites">Auf den anderen Seiten suchen</button></div>`}`
   })) $('#shop').scrollTop = 0
   if (shelf) storeButtons()
   else if (ok) { const by = new Map(list.map(w => [w.id, w])); $$('#wares [data-act=order]').forEach(b => { const t = stock(by.get(b.dataset.id)); if (b.textContent !== t) { b.textContent = t; b.disabled = t !== 'Laden' && t !== 'Zur Seite'; b.classList.toggle('hot', t === 'Laden') } }) }

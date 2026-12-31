@@ -2,8 +2,11 @@ package app
 
 import (
 	"bytes"
+	"context"
 	"image"
 	"image/jpeg"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -34,6 +37,47 @@ func TestGeil(t *testing.T) {
 	v := parseArcInfo(l[0], `<a class="pb-ic" href="https://chemflummi.com/mods/ferrari-296-gt3" aria-label="Open download page"></a>`)
 	if !v.Direct || v.Host != "drive.google.com" || v.link != geil[id].file {
 		t.Errorf("%+v %q", v, v.link)
+	}
+}
+
+func TestSchaufenster(t *testing.T) {
+	list, err := newKatalog(t.TempDir()).List(context.Background(), "geil") // ohne Netz
+	if err != nil || len(list) != len(schaufenster) {
+		t.Fatal(len(list), err)
+	}
+	seen := map[string]bool{}
+	for _, w := range list {
+		v, err := schauInfo(w)
+		if err != nil || w.Name == "" || seen[w.ID] {
+			t.Fatal(w.ID, w.Name, err)
+		}
+		seen[w.ID] = true
+		// Ein Klick heißt Google Drive, alles andere geht beim Ersteller auf.
+		if w.Direct != (v.Host == "drive.google.com") || v.Direct != w.Direct || !strings.HasPrefix(v.link, "https://") {
+			t.Error(w.Name, v.Host, v.link)
+		}
+		if !coverRe.MatchString(w.Cover) && !(strings.HasPrefix(w.Cover, "https://chemflummi.com/") && strings.HasSuffix(w.Cover, "-800.webp")) {
+			t.Error(w.Name, "Bild", w.Cover)
+		}
+	}
+	for _, s := range schaufenster {
+		if _, direkt := geil[s.id]; direkt == (s.seite != "") {
+			t.Error(s.id, "entweder Direktlink oder Seite")
+		}
+		werte := strings.Fields(s.werte)
+		if len(werte) != len(einheiten) {
+			t.Error(s.id, "fünf Werte erwartet:", s.werte)
+		}
+		for _, v := range werte {
+			if _, err := strconv.ParseFloat(strings.Replace(v, ",", ".", 1), 64); err != nil && v != "-" {
+				t.Error(s.id, "keine Zahl:", v)
+			}
+		}
+	}
+	for id := range geil {
+		if !seen[id] {
+			t.Error(id, "fehlt im Schaufenster")
+		}
 	}
 }
 
@@ -71,5 +115,18 @@ func TestShrink(t *testing.T) {
 	}
 	if _, err := shrink([]byte("kein Bild"), 520, plain); err == nil {
 		t.Error("kaputtes Bild nicht erkannt")
+	}
+}
+
+func TestProseWerte(t *testing.T) {
+	for text, want := range map[string]string{
+		"produces 473 horsepower and 406 lb-ft of torque; a 0–100 km/h acceleration time of approximately 3.9 seconds and a limited top speed of 250 km/h": "480 PS|550 Nm|250 km/h|3,9 s",
+		"a staggering 373 kW (507 PS; 500 hp) at 7,750 rpm and 520 N⋅m (384 lb⋅ft). From 0 to 100 km/h (0-62 mph) in 4.7 seconds":                          "507 PS|520 Nm|4,7 s",
+		"delivers 425 horsepower, achieving a 0 to 60 mph sprint in 4.1 seconds. It weighs 3,530 pounds":                                                   "431 PS|1601 kg|4,1 s bis 96",
+		"A legendary car with an 8,000 RPM redline and weight savings of 110 kg.":                                                                          "",
+	} {
+		if got := strings.Join(proseWerte(text), "|"); got != want {
+			t.Errorf("%q: %q, erwartet %q", text[:20], got, want)
+		}
 	}
 }
