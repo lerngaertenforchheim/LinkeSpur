@@ -330,7 +330,7 @@ func (p *Preset) describe(lib *game.Library, ids ...string) {
 		case "himmel":
 			text = fmt.Sprintf("%d:%02d Uhr, %s", s.Minutes/60, s.Minutes%60, weatherName[s.Weather])
 		case "regeln":
-			text = "Geisterfahrer, Boxen, Untätige"
+			text = "Strafen, Boxen, Untätige"
 		case "netz":
 			text = fmt.Sprintf("%s, Ports %d und %d", s.Name, s.Port, s.HTTPPort)
 		}
@@ -373,6 +373,7 @@ func (p Preset) Apply(to *Settings, parts []string) {
 		case "regeln":
 			to.WrongWay, to.PitLimit, to.NoTeleport, to.Rescue, to.Helper, to.Headlights = f.WrongWay, f.PitLimit, f.NoTeleport, f.Rescue, f.Helper, f.Headlights
 			to.Mirror, to.Votes, to.AFK, to.Paint = f.Mirror, f.Votes, f.AFK, f.Paint
+			to.NoPenalties, to.CrashCost, to.Lives = f.NoPenalties, f.CrashCost, f.Lives
 		case "netz":
 			to.Name, to.Port, to.HTTPPort, to.SendRate, to.LoadMinutes, to.Welcome = f.Name, f.Port, f.HTTPPort, f.SendRate, f.LoadMinutes, f.Welcome
 			to.UPnP, to.Direct, to.ShareMods, to.OverPits = f.UPnP, f.Direct, f.ShareMods, f.OverPits

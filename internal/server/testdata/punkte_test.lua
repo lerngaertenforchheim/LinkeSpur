@@ -153,3 +153,9 @@ print(string.format('%.3f ms je Bild mit 100 Autos', t))
 assert(t < 0.5, 'zu langsam')
 assert(stand().punkte > 0)
 print('ok')
+
+-- Andere Strafen: nur die Kombi, gar nichts, ein einziges Leben
+local function mit(datei) arg[1], speicher, sim.carsCount = datei, {}, 3 neu() los() rumms() end
+mit(arg[2]) hat('Crash, Kombi weg') hat('x1,0') assert(not sieht():find('Leben'))
+mit(arg[3]) hat('x1,3') assert(not sieht():find('Crash,'), sieht()) drive(3) rumms() drive(3) rumms() drive(3) rumms() assert(not sieht():find('Dritter Crash'))
+mit(arg[4]) hat('Letzter Crash')

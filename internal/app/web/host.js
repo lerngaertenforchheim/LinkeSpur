@@ -7,7 +7,7 @@ const now = () => { const d = new Date(); return d.getHours() * 60 + d.getMinute
 const STATE = { stopped: 'Aus', failed: 'Abgebrochen', preparing: 'Startet', starting: 'Startet', stopping: 'Hört auf', running: 'Läuft' }
 function summary() { // die Punkte links: Name, was eingestellt ist, ob etwas fehlt
   const s = cfg, t = track(s.track), l = layout(s.track, s.layout), cs = garage(s).map(car).filter(Boolean), p = S.plan
-  const strict = [!s.wrongWay && 'kein Umdrehen', s.noTeleport && 'keine Box', s.headlights && 'Lichtpflicht', s.afk && `${s.afk} min AFK`].filter(Boolean)
+  const strict = [s.noPenalties ? 'keine Strafen' : !s.wrongWay && 'kein Umdrehen', s.noTeleport && 'keine Box', s.headlights && 'Lichtpflicht', s.afk && `${s.afk} min AFK`].filter(Boolean)
   return [
     ['live', STATE[S.status]],
     ['track', l?.name || t?.name || 'Fehlt', !l],
