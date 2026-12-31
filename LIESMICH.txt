@@ -105,6 +105,7 @@ belegt, zeigt der Launcher das Programm und beendet es auf Wunsch, oder er nimmt
 einen anderen Port. Unter "Check" lässt sich jeder beliebige Port prüfen.
 
 Mods
+"Store": Vorschläge, die mit einem Klick installiert sind und dir noch fehlen.
 "1 Klick": Der Launcher lädt und installiert das Auto oder die Map selbst.
 "Zur Seite": Die Datei liegt beim Ersteller. Dort einmal auf Download klicken,
 den Rest macht der Launcher. Manche Seiten wollen ein kostenloses Konto.

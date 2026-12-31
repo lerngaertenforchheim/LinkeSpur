@@ -24,7 +24,7 @@ const DENS = ['', 'Leer', 'Normal', 'Dicht', 'Feierabend']
 
 let S = null, LIB = { cars: [], tracks: [] }, libN = -1, SITES = [], cfg = null, dirty = 0
 let page = 'home', part = 'live', logN = 0, logLines = [], inviteAt = 0
-const ui = { trackQ: '', trackF: 'all', carQ: '', carF: 'all', trafQ: '', setQ: '', shop: 'cars', shopQ: '', shopF: 'Alle', car: '', garQ: '', big: null, hero: null, drv: -1, offers: [], ticks: {},
+const ui = { trackQ: '', trackF: 'all', carQ: '', carF: 'all', trafQ: '', setQ: '', shop: 'store', shopQ: '', shopF: 'Alle', car: '', garQ: '', big: null, hero: null, drv: -1, offers: [], ticks: {},
   ride: '', rideAt: 0, want: '', go: '', gone: '', again: null, last: {}, deaf: 0, tafF: null, tafM: '', tafA: '', tafW: '' } // ride, want und go: was danach von selbst weitergeht
 const car = id => LIB.cars.find(c => c.id === id), track = id => LIB.tracks.find(t => t.id === id)
 // Zwei Bereiche: „Fahren“ zum Mitspielen, „Hosten“ für den eigenen Server. Dazu Mods und Einstellungen.
@@ -123,7 +123,7 @@ function nav(area) { // links stehen immer nur die Punkte des Bereichs, in dem m
   const list = { // Art, Ziel, Name, was eingestellt ist, Zahl daneben, Farbe
     drive: [['go', 'home', 'Losfahren'], ['go', 'join', 'Freunde', '', S.friends.filter(f => f.online || f.raum).length], ['go', 'board', 'Bestenliste']],
     host: summary().map(([id, v, miss]) => ['part', id, TAB[id], v, miss ? '!' : '', 'bad']),
-    mods: [['shop', 'cars', 'Autos'], ['shop', 'tracks', 'Maps'], ['shop', 'sites', 'Andere Seiten'], ['shop', 'import', 'Importieren', '', open]],
+    mods: [['shop', 'store', 'Store'], ['shop', 'cars', 'Autos'], ['shop', 'tracks', 'Maps'], ['shop', 'sites', 'Andere Seiten'], ['shop', 'import', 'Importieren', '', open]],
     set: [['go', 'grafik', 'Grafik'], ['go', 'set', 'Allgemein'], ['go', 'check', 'Check', '', checks().filter(c => c.state === 'bad').length, 'bad']]
   }[area]
   paint('#nav', [area, list, on], () => list.map(([k, v, t, sub, n, cls]) => `${v === 'phys' ? '<h4>Genauer einstellen</h4>' : ''}<button data-${k}="${v}" ${v === on ? 'aria-current="page"' : ''}><span>${t}</span>${sub ? `<small>${esc(sub)}</small>` : ''}${n ? `<i class="${cls || ''}">${n}</i>` : ''}</button>`).join(''))
@@ -298,23 +298,26 @@ function chooser() {
   paint('#pickbar', [l.length, bytes, cfg.detail], () => `<button class="btn hot" data-act="import" ${l.length ? '' : 'disabled'}>${l.length ? many(l.length, 'Mod', 'Mods') + ' importieren' : 'Nichts angekreuzt'}</button><span class="soft">${bytes ? size(bytes) + ', ' : ''}Detailgrad ${GRADE.find(g => g[0] === cfg.detail)[1]}</span>`)
 }
 function mods() {
-  const R = $('#page-mods'), k = ui.shop, web = k === 'sites' || k === 'import'
+  const R = $('#page-mods'), k = ui.shop, web = k === 'sites' || k === 'import', shelf = k === 'store'
   paint(R, 'mods', () => `<div class="page mods"><div class="head"><h2 id="m-title"></h2><input type="search" class="find" id="shopq" data-find="shopQ" placeholder="Im Katalog suchen" aria-label="Im Katalog suchen"></div>
     <div class="two"><div class="scroll" id="shop"></div><div class="scroll"><div class="panel"><h3>Detailgrad</h3><div id="grade" class="grade"></div><h3>Downloads</h3><div id="loose"></div><div id="jobs"></div>
       <div class="dropzone">Archiv hier ins Fenster ziehen</div><button class="btn wide" data-shop="import" style="margin-top:8px">${icon('folder')}Dateien oder Ordner importieren</button><form class="inline" data-form="url" style="margin-top:10px"><input type="text" name="url" placeholder="Direktlink einfügen" aria-label="Direktlink"><button class="btn">Laden</button></form>
       <div class="chips" style="margin-top:12px"><button class="btn small ghost" data-open="downloads">${icon('folder')}Downloads-Ordner</button><button class="btn small ghost" data-open="backups">Alte Versionen</button></div></div></div></div></div>`)
-  $('#m-title').textContent = { cars: 'Autos holen', tracks: 'Maps holen', sites: 'Andere Seiten', import: 'Importieren' }[k]
-  $('#shopq').hidden = web
-  const list = web ? [] : goods(), ok = Array.isArray(list)
-  if (paint('#shop', [k, web && SITES.length, ok ? list.length : list, ui.shopF, ui.shopQ], () => {
+  $('#m-title').textContent = { store: 'Store', cars: 'Autos holen', tracks: 'Maps holen', sites: 'Andere Seiten', import: 'Importieren' }[k]
+  $('#shopq').hidden = web || shelf
+  const list = web ? [] : shelf ? aisles() : goods(), ok = shelf ? !!list?.rows : Array.isArray(list)
+  const key = !ok ? list : shelf ? [list.top, ...list.rows.flatMap(r => r[2])].map(w => w?.id) : list.length
+  if (paint('#shop', [k, web && SITES.length, key, ui.shopF, ui.shopQ], () => {
     if (web) return k === 'import' ? importer() : sites()
+    if (shelf) return ok ? storePage(list) : storeWait(list)
     const f = ui.shopF, top = `<div class="chips" style="margin-bottom:12px">${FILTER[k].map(([v]) => `<button class="chip" data-chip="shopF" data-v="${v}" aria-pressed="${v === f}">${v}</button>`).join('')}</div>`
     if (!ok) return top + `<div class="empty"><p>${list ? esc(list) : 'Katalog wird geladen …'}</p>${list ? '<div class="chips"><button class="btn" data-act="again">Noch einmal versuchen</button><button class="btn hot" data-shop="sites">Zu den anderen Seiten</button></div>' : ''}</div>`
     return top + `
       ${k === 'tracks' && ['Alle', 'Autobahn', 'Freeroam'].includes(f) && hit(ui.shopQ, 'shutoko revival project srp japan tokio autobahn') ? `<div class="site srp"><b>Shutoko Revival Project</b><div class="chips"><button class="btn hot" data-open="srp" data-kind="tracks">Map holen</button></div><p>Die Stadtautobahn von Tokio, auf der auch No Hesi fährt. Auf der Seite Download klicken und den Bedingungen zustimmen, installiert wird von selbst.</p></div>` : ''}
       <div class="grid maps" id="wares">${list.map(ware).join('')}</div>${list.length ? `<p class="soft" style="padding:18px 0 4px">„1 Klick“ lädt und installiert sofort. „Zur Seite“ zeigt die Seite des Erstellers im Launcher, dort einmal auf Download klicken, installiert wird von selbst. Bilder und Angaben: assettocorsa.club und Arcmite Collective. Nicht dabei, was du suchst? <button class="link" data-shop="sites">Andere Seiten</button></p>` : `<div class="empty"><p>Das gibt es im Katalog nicht.</p><button class="btn hot" data-shop="sites">Auf den anderen Seiten suchen</button></div>`}`
   })) $('#shop').scrollTop = 0
-  if (ok) { const by = new Map(list.map(w => [w.id, w])); $$('#wares [data-act=order]').forEach(b => { const t = stock(by.get(b.dataset.id)); if (b.textContent !== t) { b.textContent = t; b.disabled = t !== 'Laden' && t !== 'Zur Seite'; b.classList.toggle('hot', t === 'Laden') } }) }
+  if (shelf) storeButtons()
+  else if (ok) { const by = new Map(list.map(w => [w.id, w])); $$('#wares [data-act=order]').forEach(b => { const t = stock(by.get(b.dataset.id)); if (b.textContent !== t) { b.textContent = t; b.disabled = t !== 'Laden' && t !== 'Zur Seite'; b.classList.toggle('hot', t === 'Laden') } }) }
   if (k === 'import') chooser()
   paint('#grade', cfg.detail, () => GRADE.map(([v, t, d]) => `<button data-set="detail" data-v="${v}" aria-pressed="${v === cfg.detail}"><b>${t}</b><small>${d}</small></button>`).join(''))
   paint('#loose', [S.loose, libN], () => S.loose ? `<div class="job"><b>Zu welcher Map gehört die neue Traffic-Linie?</b><form class="inline" data-form="spline"><select name="t" aria-label="Map" class="btn" style="flex:1;width:0">${LIB.tracks.flatMap(t => t.layouts.map(l => `<option value="${esc(t.id + '@' + l.id)}">${esc(l.name)}</option>`)).join('')}</select><button class="btn hot">Zuordnen</button></form></div>` : '')
@@ -419,6 +422,7 @@ document.addEventListener('click', ev => {
   }
   else if (d.n) { ui.big.n = +d.n; render() }
   else if (d.shop) { ui.shop = d.shop; ui.shopF = 'Alle'; render() }
+  else if (d.aisle) { ui.shop = d.aisle; ui.shopF = '1 Klick'; render() }
   else if (d.part) { part = d.part; ui.setQ = ''; if (d.to) ui.trackF = cfg.maps.length ? d.to : 'all'; render() }
   else if (d.part2) { ui.pre.on.has(d.part2) ? ui.pre.on.delete(d.part2) : ui.pre.on.add(d.part2); render() }
   else if (d.profile) profile[d.profile](d.name)

@@ -510,3 +510,16 @@ p.bad{color:var(--red)}
 /* Fenster im Hintergrund: keine Bewegung */
 body.idle *,body.idle *::before{animation-play-state:paused!important;transition:none!important}
 @media(max-width:1180px){.hero dl>div:nth-child(6){display:none}}
+/* Store */
+.feature{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:21/9;min-height:220px;background:var(--p1);margin-bottom:28px}
+.feature>.open{position:absolute;inset:0;width:100%;z-index:-2}
+.feature img{width:100%;height:100%;object-fit:cover}
+.feature::after{content:"";position:absolute;inset:40% 0 0;z-index:-1;pointer-events:none;background:linear-gradient(#0e0f1000,#0e0f10eb)}
+.feature .in{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:16px;padding:16px 18px;pointer-events:none}
+.feature .in>div{flex:1;min-width:0}
+.feature h3{font:800 clamp(28px,3.4vw,48px)/.95 var(--head);text-transform:uppercase;margin:0;text-shadow:0 2px 18px #0e0f10}
+.feature p{margin:4px 0 0;color:#d8d9da}
+.feature .btn{pointer-events:auto;flex:none}
+.aisle{margin-bottom:28px}
+.aisle>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.aisle h3{margin:0;font-size:24px}
