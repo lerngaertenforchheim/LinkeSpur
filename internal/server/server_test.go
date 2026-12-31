@@ -426,6 +426,18 @@ func TestGamesScript(t *testing.T) { lua(t, "testdata/spiele_test.lua", "spiele.
 
 func TestRadarScript(t *testing.T) { lua(t, "testdata/radar_test.lua", "radar.lua") }
 
+func TestCurveScript(t *testing.T) { lua(t, "testdata/kurven_test.lua", "kurven.lua") }
+
+func TestCurveDisplayIsASwitch(t *testing.T) {
+	s := Defaults()
+	for _, on := range []bool{true, false} {
+		s.Kurven = on
+		if got := strings.Contains(cspExtra(s, nil, nil), "kurven.lua"); got != on {
+			t.Fatal(on, got)
+		}
+	}
+}
+
 // Das Radar kommt nur vom Server, wenn es eingeschaltet ist.
 func TestRadarIsASwitch(t *testing.T) {
 	s := Defaults()

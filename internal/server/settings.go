@@ -43,7 +43,8 @@ type Settings struct {
 	Flash        bool `json:"flash"`      // Lichthupe: Der Verkehr macht Platz
 	LaneChange   int  `json:"laneChange"` // Spurwechsel von selbst: 0 nie, 1 manchmal, 2 oft
 	DayLights    bool `json:"dayLights"`
-	Radar        bool `json:"radar"` // zeigt im Spiel, wer dicht neben oder hinter dir ist
+	Radar        bool `json:"radar"`  // zeigt im Spiel, wer dicht neben oder hinter dir ist
+	Kurven       bool `json:"kurven"` // zeigt im Spiel die Straße voraus und die nächste Kurve
 	Score        bool `json:"score"`
 
 	// Himmel
@@ -141,7 +142,7 @@ func Defaults() Settings {
 		Minutes: 22*60 + 30, TimeSpeed: 1, Weather: "Clear", TempAuto: true, Temp: 22, Wind: 5,
 		ExtPhysics: true, ABS: 2, TC: 2, Stability: true, AutoClutch: true, Blankets: true, Grip: 100, TyreWear: -1, Fuel: -1,
 		Slipstream: 100, Contact: "normal", LagGuard: true, RainPhysics: true,
-		WrongWay: true, Rescue: true, Helper: true, Paint: true, Votes: true, MapVote: true, Games: true, Drift: true, Radar: true,
+		WrongWay: true, Rescue: true, Helper: true, Paint: true, Votes: true, MapVote: true, Games: true, Drift: true, Radar: true, Kurven: true,
 		Warmup: 0, Quali: 10, RaceBy: "laps", Laps: 5, RaceMinutes: 20, WaitTime: 60, OverTime: 120, Cuts: "runde", CrashCost: "leben", Lives: 3,
 		Port: 9600, HTTPPort: 8081, AutoPort: true, UPnP: true, Direct: true, SendRate: 20, LoadMinutes: 10, ShareMods: true,
 		Light: true, Detail: "mid",

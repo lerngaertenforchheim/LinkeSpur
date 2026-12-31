@@ -79,6 +79,7 @@ const SETS = [
   { t: 'rules', g: 'Auf der Straße', k: 'noTeleport', a: 'sw', n: 'Kein Zurück in die Box', d: 'Wer liegen bleibt, muss selbst heimfahren' },
   { t: 'rules', g: 'Auf der Straße', k: 'rescue', a: 'sw', n: 'Autos retten', d: 'Wer durch die Map fällt oder in einer Wand klemmt, wird zurückgesetzt' },
   { t: 'rules', g: 'Auf der Straße', k: 'radar', a: 'sw', n: 'Radar im Spiel', d: 'Zeigt, wer dicht neben dir ist oder schnell von hinten kommt' },
+  { t: 'rules', g: 'Auf der Straße', k: 'kurven', a: 'sw', n: 'Kurven im Spiel', d: 'Kleine Karte der Straße voraus und die nächste Kurve: wie eng und wie weit' },
   { t: 'rules', g: 'Auf der Straße', k: 'headlights', a: 'sw', n: 'Licht ist Pflicht' },
   { t: 'rules', g: 'Auf der Straße', k: 'paint', a: 'sw', n: 'Farbe im Spiel ändern', d: 'Jeder kann sein Auto unterwegs umfärben, zu finden im Chat', o: 'free' },
   { t: 'rules', g: 'Auf der Straße', k: 'mirror', a: 'sw', n: 'Virtueller Spiegel für alle' },

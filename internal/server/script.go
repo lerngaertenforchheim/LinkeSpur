@@ -14,6 +14,9 @@ var spiele []byte
 //go:embed radar.lua
 var radar []byte
 
+//go:embed kurven.lua
+var kurven []byte
+
 // Zusatz für den Server, Quelltext daneben in Verkehr.cs.
 //
 //go:embed verkehr/LinkeSpurVerkehr.dll
