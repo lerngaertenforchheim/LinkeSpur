@@ -177,6 +177,14 @@ func searchURL(q, kind string) string {
 	return "https://www.google.com/search?q=" + url.QueryEscape("assetto corsa "+q+" ("+strings.Join(hosts, " OR ")+")")
 }
 
+// pages sind einzelne Mod-Seiten, die im Launcher aufgehen, damit der Download
+// gleich installiert wird. Die freien deutschen Autobahnen gibt es nur bei
+// ihren Erstellern, darum führt der Launcher dorthin.
+var pages = map[string]string{
+	"bahn30":  "https://www.overtake.gg/downloads/autobahn.11469/",
+	"bahn320": "https://www.overtake.gg/downloads/deutsche-autobahn-320km.90264/",
+}
+
 // official nennt die Seite, von der eine Map kommen muss. Das Shutoko Revival
 // Project erlaubt das Weitergeben seiner Dateien nicht, nur den Link dorthin.
 func official(track string) string {

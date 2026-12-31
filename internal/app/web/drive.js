@@ -64,6 +64,10 @@ function best(list, n) { // die teuersten zuerst, aber von jeder Marke erst mal 
   return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n).map(x => x[2])
 }
 const shelfPic = w => `/img/shop-${w.kind}/${encodeURIComponent(w.id)}?w=520&n=${w.kind.startsWith('arc-') ? 0 : 1}`
+const BAHN = [ // frei, aber nur auf der Seite des Erstellers; da: so heißt sie, wenn man sie hat
+  { id: 'bahn30', name: 'Autobahn', sub: '30 km, 38 MB', pic: '/img/shop-tracks/autobahn?w=520&n=1', da: /^autobahn$/i },
+  { id: 'bahn320', name: 'A81, A3, A5, A61, A6', sub: '320 km, rund 4,6 GB', pic: '', da: /deutsche[ _-]?autobahn/i }
+]
 function home() {
   if (!S.setup.found) { paint('#near', 0, () => ''); paint('#shelves', 0, () => ''); return notFound('#hero') }
   const once = (shopList('cars') || []).filter(w => w.direct && stock(w) !== 'Hast du'), click = [...best(once, 12), ...once.filter(w => posh(w) < 0).sort((a, b) => (b.likes || 0) - (a.likes || 0))].slice(0, 5)
@@ -76,9 +80,11 @@ function home() {
   const roads = ui.allMaps ? [] : (shopList('tracks') || []).filter(w => w.direct && stock(w) !== 'Hast du' && /expressway|transf|akina|irohazaka|pikes|isle of|haruna|norway|dragon|touge|top gear/i.test(w.name)).slice(0, 10)
   const shelf = (id, cls, title, text, items, more) => items.length ? `<section class="shelf"><header><h2>${title}</h2>${text}${more}</header><div class="${cls}" id="${id}">${items.join('')}</div></section>` : '', line = x => `<p>${x}</p>`
   const seats = live() && S.live.seats, picks = !seats && t && t.layouts.length > 1 ? t : null
-  paint('#shelves', [libN, seats, seats && cfg.skin, ui.allMaps, picks && picks.id, click.map(w => w.id), fast.map(w => w.id), maps.map(t => t.id), roads.map(w => w.id)], () =>
+  const bahn = BAHN.filter(b => !LIB.tracks.some(x => b.da.test(x.name) || b.da.test(x.id)))
+  paint('#shelves', [libN, seats, seats && cfg.skin, ui.allMaps, picks && picks.id, click.map(w => w.id), fast.map(w => w.id), maps.map(t => t.id), roads.map(w => w.id), bahn.map(b => b.id)], () =>
     (seats ? shelf('r-seats', '', 'Diese Autos stehen auf deinem Server', '<p></p>', [seatRow(seats, '', '') || '<p class="soft">Der Server meldet sich gleich.</p>'], '<button class="link" data-go="host" data-to="cars">Ändern</button>')
       : shelf('r-maps', ui.allMaps ? 'grid maps' : 'rail', 'Wohin?', picks ? `<div class="chips" id="r-lay">${picks.layouts.map(l => `<button class="chip" data-layout="${esc(l.id)}">${esc(short(picks, l))}</button>`).join('')}</div>` : line(''), [...maps.map(t => { const l = t.layouts.find(l => l.pic) || t.layouts[0]; return card('track', t.id, l.pic && libPic('track', t.id, l.id, '', 520), l.map && `/img/map/${encodeURIComponent(t.id)}?layout=${encodeURIComponent(l.id)}`, t.name, [t.country, l.length].filter(Boolean).join(', '), t.layouts.some(bots) ? '<span class="tag">Mit Bots</span>' : '') }), ...roads.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w), '<span class="tag go">1 Klick</span>'))], `<button class="link" data-act="allmaps">${ui.allMaps ? 'Weniger zeigen' : 'Alle Maps'}</button>`))
+    + shelf('r-bahn', 'rail', 'Deutsche Autobahn', line('Seite geht auf, dort Download klicken, fertig. Gratis-Konto bei OverTake nötig.'), bahn.map(b => card('open', b.id, b.pic, '', b.name, b.sub)), '')
     + shelf('r-click', 'mosaic', 'Neue Autos mit einem Klick', line('Lädt und installiert sich von selbst, dann fährst du.'), click.map((w, n) => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w).replace('w=520', n ? 'w=520' : 'w=960'), '', w.name, wareLine(w))), '<button class="link" data-go="mods" data-to="1 Klick">Alle ansehen</button>')
     + shelf('r-hyper', 'rail', 'Supersportwagen', line('Ein Klick, und sie gehören dir.'), fast.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w))), '<button class="link" data-go="mods" data-to="store">Zum Store</button>'))
   press('#shelves [data-hero]', b => b.dataset.hero === `${ui.hero?.src}:${ui.hero?.kind}:${ui.hero?.id}`)

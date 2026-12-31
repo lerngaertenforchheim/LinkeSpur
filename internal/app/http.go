@@ -373,6 +373,9 @@ func (a *App) routes() *http.ServeMux {
 		if u := links[v.What]; u != "" {
 			return nil, a.open(u)
 		}
+		if u := pages[v.What]; u != "" {
+			return nil, a.browse(u)
+		}
 		if u := siteURL(v.What, v.Kind); u != "" {
 			return nil, a.browse(u)
 		}
