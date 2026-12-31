@@ -6,19 +6,14 @@
 <title>Linke Spur</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="home">
+<body data-page="start">
 <aside id="side">
-  <button class="name" data-go="home">Linke Spur</button>
+  <button class="name" data-go="start">Linke Spur</button>
   <div id="areas">
-    <button data-go="home" data-area="drive">Fahren</button>
-    <button data-go="host" data-to="live" data-area="host">Hosten</button>
+    <button data-act="fahren" data-area="drive">Fahren</button>
+    <button data-act="hosten" data-area="host">Hosten</button>
   </div>
   <nav id="nav" aria-label="Bereiche"></nav>
-  <section class="garage" aria-label="Garage">
-    <header><h3>Garage</h3><span id="garage-n"></span><button class="btn small ghost" data-act="dice">Zufall</button></header>
-    <input type="search" class="find" data-find="garQ" placeholder="Auto suchen" aria-label="Garage durchsuchen">
-    <div id="garage"></div>
-  </section>
   <div id="more">
     <button data-go="mods" data-area="mods"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Mods<i id="nav-mods" hidden></i></button>
     <button data-go="grafik" data-area="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M13 4v6M7 14v6"/></svg>Einstellungen<i id="nav-check" class="bad" hidden></i></button>
@@ -28,7 +23,10 @@
 </aside>
 
 <main>
-  <section id="page-home"><div class="home"><div id="near"></div><div id="hero"></div><div id="shelves"></div></div></section>
+  <div id="steps" role="navigation" aria-label="Deine Auswahl" hidden></div>
+  <section id="page-start" hidden></section>
+  <section id="page-home" hidden><div class="home"><div id="near"></div><div id="tabs"></div><div id="hero"></div><div id="flow"></div>
+    <section class="shelf" id="own" aria-label="Deine Autos" hidden><header><h2>Deine Autos</h2><span class="soft" id="garage-n"></span><input type="search" class="find" data-find="garQ" placeholder="Auto suchen" aria-label="Deine Autos durchsuchen"><button class="btn small ghost" data-act="dice">Zufall</button><button class="link" data-act="allcars" id="allcars"></button></header><div class="grid" id="garage"></div></section></div></section>
   <section id="page-board" hidden></section>
   <section id="page-host" hidden>
     <div class="page">
@@ -64,6 +62,7 @@
 <script src="drive.js"></script>
 <script src="host.js"></script>
 <script src="store.js"></script>
+<script src="wahl.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

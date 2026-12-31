@@ -10,11 +10,11 @@ function summary() { // die Punkte links: Name, was eingestellt ist, ob etwas fe
   const strict = [s.noPenalties ? 'keine Strafen' : !s.wrongWay && 'kein Umdrehen', s.noTeleport && 'keine Box', s.headlights && 'Lichtpflicht', s.afk && `${s.afk} min AFK`].filter(Boolean)
   return [
     ['live', STATE[S.status]],
-    ['track', l?.name || t?.name || 'Fehlt', !l],
     ['cars', cs.length > 1 ? cs.length + ' Autos' : cs[0]?.name || 'Fehlen', !cs.length],
+    ['track', l?.name || t?.name || 'Fehlt', !l],
+    ['sky', `${s.realTime ? 'Jetzt' : clock(s.minutes)}, ${wx(s.weather)}`],
     ['ride', s.mode === 'traffic' ? p.traffic ? p.traffic + ' Bots' : DENS[s.density] : s.mode === 'race' ? `Rennen, ${distance(s)}` : 'Nur Spieler'],
     ['phys', PHYS.find(([, , v]) => Object.entries(v).every(([k, x]) => s[k] === x))?.[0] || 'Eigene'],
-    ['sky', `${s.realTime ? 'Jetzt' : clock(s.minutes)}, ${wx(s.weather)}`],
     ['rules', strict.join(', ') || 'Standard'],
     ['net', s.password ? 'Mit Passwort' : 'Offen'],
     ['save', S.profiles.length ? many(S.profiles.length, 'Profil', 'Profile') : '']
@@ -22,17 +22,21 @@ function summary() { // die Punkte links: Name, was eingestellt ist, ob etwas fe
 }
 
 // ---------- Leiste unten ----------
-function hostBar() { // Map, Autos, starten oder stoppen
-  const s = live() ? S.active : cfg, t = track(s.track), l = layout(s.track, s.layout), cs = garage(s).map(car).filter(Boolean), p = S.plan, st = S.step, inv = S.invites[Math.min(inviteAt, S.invites.length - 1)]
-  slot('#b-one', { part: 'track' }, 'Map', l?.name || t?.name || 'Map aussuchen', l?.pic && libPic('track', t.id, l.id, '', 360), 'road')
-  slot('#b-two', { part: 'cars' }, cs.length === 1 ? 'Auto' : 'Autos', cs.length ? cs[0].name + (cs.length > 1 ? ` und ${cs.length - 1} mehr` : '') : 'Autos aussuchen', cs[0]?.pic && myPic(cs[0].id, 360), 'car')
-  $('#bar').classList.toggle('slim', live() || S.status === 'stopping')
+function hostBar() { // in den Schritten: zurück und weiter. Sonst Map, Autos, starten oder stoppen
+  const step = stepNow(), s = live() ? S.active : cfg, t = track(s.track), l = layout(s.track, s.layout), cs = garage(s).map(car).filter(Boolean), p = S.plan, st = S.step, inv = S.invites[Math.min(inviteAt, S.invites.length - 1)]
+  if (step) backSlot(step)
+  else {
+    slot('#b-one', { part: 'track' }, 'Map', l?.name || t?.name || 'Map aussuchen', l?.pic && libPic('track', t.id, l.id, '', 360), 'road')
+    slot('#b-two', { part: 'cars' }, cs.length === 1 ? 'Auto' : 'Autos', cs.length ? cs[0].name + (cs.length > 1 ? ` und ${cs.length - 1} mehr` : '') : 'Autos aussuchen', cs[0]?.pic && myPic(cs[0].id, 360), 'car')
+  }
+  $('#bar').classList.toggle('slim', !step && (live() || S.status === 'stopping'))
   const text = [crowd(cfg), p.players && many(p.players, 'Platz', 'Plätze')].filter(Boolean).join(', ')
   paint('#b-mode', ['hosten', live(), !!inv, inGame(), !busy() && text], () => `<div class="mode">${live() ? `${inv ? `<button class="btn" data-act="invite">${icon('copy')}Einladung kopieren</button>` : ''}${inGame() ? '' : '<button class="btn" data-act="drive">Selbst mitfahren</button>'}` : busy() ? '' : `<span class="soft">${esc(text)}</span>`}</div>`)
-  paint('#b-act', ['hosten', S.status, busy() && st, p.errors, S.setup.found, S.scanning && !LIB.cars.length, inGame()], () => {
+  paint('#b-act', ['hosten', step, S.status, busy() && st, p.errors, S.setup.found, S.scanning && !LIB.cars.length, inGame()], () => {
     if (S.status === 'stopping') return work('Server wird beendet', 0, 0, '', '')
     if (busy()) return work(st.text || 'Server startet', st.done, st.total, st.total > 0 ? `${size(st.done)} von ${size(st.total)}` : 'Danach schickst du deinen Freunden den Code', '<button class="btn small" data-act="stop">Abbrechen</button>')
     if (live()) return '<button class="play off mid" data-act="stop"><b>Server stoppen</b></button>'
+    if (step === 'car' || step === 'map') return play('next', 'Weiter', step === 'car' ? 'zur Map' : 'zum Wetter')
     const e = S.setup.found ? S.scanning && !LIB.cars.length ? 'Autos und Maps werden eingelesen' : p.errors[0] : 'Assetto Corsa fehlt noch'
     return play('start', 'Server starten', e || '', S.setup.found && LIB.cars.length ? '' : 'disabled')
   })
@@ -133,9 +137,14 @@ function liveView() { // Server läuft: einladen, Zustand, Fahrer, nächste Map
 // ---------- Map und Autos aussuchen ----------
 const brands = () => [...new Set(LIB.cars.filter(c => !c.traffic).map(make))].sort((a, b) => a.localeCompare(b))
 function pick() {
-  const R = $('#host-right'), s = cfg
+  const R = $('#host-right'), s = cfg, kind = part === 'track' ? 'track' : part === 'cars' ? 'car' : ''
+  if (kind && tabOf(kind) === 'all') {
+    paint(R, ['katalog', kind], () => '<div id="host-tabs"></div><div class="scroll"><div id="host-all"></div></div>')
+    paint($('#host-tabs'), ['tabs', libN, POOL[kind]?.wait, POOL[kind]?.list.length], () => tabs(kind)) // nur die Zahlen, die Liste bleibt stehen
+    return alle($('#host-all'), kind)
+  }
   if (part === 'track') {
-    paint(R, ['track', ui.trackF, !!s.maps.length], () => head('Map', find('trackQ', 'Map suchen') + chips('trackF', [['all', 'Alle'], ['spline', 'Mit Bots'], ['own', 'Mods'], ['kunos', 'Original'], ...s.maps.length ? [['vote', 'Zur Wahl']] : []], ui.trackF)) + '<div id="show"></div><div class="scroll"><div class="grid maps" id="maps"></div></div>')
+    paint(R, ['track', ui.trackF, !!s.maps.length, libN], () => tabs('track') + head('Map', find('trackQ', 'Map suchen') + chips('trackF', [['all', 'Alle'], ['spline', 'Mit Bots'], ['own', 'Mods'], ['kunos', 'Original'], ...s.maps.length ? [['vote', 'Zur Wahl']] : []], ui.trackF)) + '<div id="show"></div><div class="scroll"><div class="grid maps" id="maps"></div></div>')
     const t = track(s.track), key = s.track + '|' + s.layout, open = x => s.maps.some(m => m.split('|')[0] === x.id)
     showcase('track', s.track, s.layout, () => t ? `<div class="chips">${t.layouts.length > 1 ? t.layouts.map(l => `<button class="chip" data-layout="${esc(l.id)}" aria-pressed="${l.id === s.layout}">${esc(short(t, l))}${s.mode === 'traffic' && !bots(l) ? ' (ohne Bots)' : ''}</button>`).join('') : ''}<button class="btn small ghost" data-vote="${esc(key)}">${s.maps.includes(key) ? icon('check') + 'Steht zur Wahl' : 'Im Spiel zur Wahl stellen'}</button></div>` : '')
     way(t, layout(s.track, s.layout))
@@ -149,7 +158,7 @@ function pick() {
     }).join('') || nothing(LIB.tracks.length, 'Map'))
     press('#maps .card', b => b.dataset.track === s.track)
   } else if (part === 'cars') {
-    paint(R, ['cars', ui.carF, ui.brand, libN], () => head('Autos für alle', find('carQ', 'Auto suchen') + chips('carF', [['all', 'Alle'], ['street', 'Straße'], ['race', 'Rennen'], ['own', 'Mods'], ['picked', 'Dabei']], ui.carF) + `<select class="btn" id="brand" aria-label="Marke"><option value="">Alle Marken</option>${brands().map(b => `<option ${b === ui.brand ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`) + '<div id="show"></div><div class="scroll"><div class="grid" id="cars"></div></div>')
+    paint(R, ['cars', ui.carF, ui.brand, libN], () => tabs('car') + head('Autos für alle', find('carQ', 'Auto suchen') + chips('carF', [['all', 'Alle'], ['street', 'Straße'], ['race', 'Rennen'], ['own', 'Mods'], ['picked', 'Dabei']], ui.carF) + `<select class="btn" id="brand" aria-label="Marke"><option value="">Alle Marken</option>${brands().map(b => `<option ${b === ui.brand ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`) + '<div id="show"></div><div class="scroll"><div class="grid" id="cars"></div></div>')
     const all = garage(s), main = car(ui.car) || car(all[0]); showcase('car', main?.id, '', () => main ? main.id === s.car ? '<span class="soft">Dein Auto, immer dabei</span>' : `<button class="btn small" data-pick="${esc(main.id)}">${all.includes(main.id) ? 'Vom Server nehmen' : 'Auf den Server stellen'}</button>` : '')
     const race = c => /race|gt3|gt2|gte|gt4|dtm|formula|f1|lmp|drift/i.test(c.class + ' ' + c.id)
     const list = LIB.cars.filter(c => (!ui.brand || make(c) === ui.brand) && (ui.carF === 'picked' ? all.includes(c.id) : !c.traffic || ui.carQ) && (ui.carF === 'street' ? !race(c) : ui.carF === 'race' ? race(c) : ui.carF === 'own' ? !c.kunos : true) && hit(ui.carQ, c.name, c.brand, c.id, c.class))

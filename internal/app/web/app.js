@@ -7,7 +7,7 @@ const size = b => b >= 1073741824 ? (b / 1073741824).toFixed(1).replace('.', ','
 const many = (n, one, more) => `${num(n)} ${n === 1 ? one : more}`
 
 const P = { // Icons, 24er Raster
-  x: 'M6 6l12 12M18 6L6 18', play: 'M7 4l13 8-13 8z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', folder: 'M3 6h6l2 2h10v11H3z', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  x: 'M6 6l12 12M18 6L6 18', back: 'M15 5l-7 7 7 7', play: 'M7 4l13 8-13 8z', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', folder: 'M3 6h6l2 2h10v11H3z', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   car: 'M3 16v-4l3-1 3-4h7l3 4 2 1v4M3 16h18M7 18.5a2 2 0 100-4 2 2 0 000 4zM17 18.5a2 2 0 100-4 2 2 0 000 4z', road: 'M8 3L4 21M16 3l4 18M12 4v3M12 11v3M12 18v3',
   sun: 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', few: 'M8 5a4 4 0 014 3M8 1v1M2 8h1M3.5 3.5l.8.8M7 20h10a4 4 0 000-8 6 6 0 00-11-1 4.5 4.5 0 001 9z',
   cloud: 'M7 19h10a4.5 4.5 0 000-9 6 6 0 00-11.500 1A4 4 0 007 19z', grau: 'M6 16h11a4 4 0 000-8 5.5 5.5 0 00-10.500 1A3.500 3.500 0 006 16zM5 20h14', fog: 'M4 8h13M7 12h14M3 16h12M9 20h9', rain1: 'M7 14h10a4 4 0 000-8 6 6 0 00-11 1 3.500 3.500 0 001 7zM12 18v2',
@@ -23,12 +23,12 @@ const wx = id => (WX.find(w => w[0] === id) || ['', { BrokenClouds: 'Viele Wolke
 const DENS = ['', 'Leer', 'Normal', 'Dicht', 'Feierabend']
 
 let S = null, LIB = { cars: [], tracks: [] }, libN = -1, SITES = [], cfg = null, dirty = 0
-let page = 'home', part = 'live', logN = 0, logLines = [], inviteAt = 0
-const ui = { trackQ: '', trackF: 'all', carQ: '', carF: 'all', trafQ: '', setQ: '', shop: 'store', shopQ: '', shopF: 'Alle', car: '', garQ: '', big: null, hero: null, drv: -1, offers: [], ticks: {},
+let page = 'start', part = 'live', logN = 0, logLines = [], inviteAt = 0
+const ui = { trackQ: '', trackF: 'all', carQ: '', carF: 'all', trafQ: '', setQ: '', shop: 'store', shopQ: '', shopF: 'Alle', car: '', garQ: '', big: null, step: 'car', tab: {}, more: {}, fcar: 'Alle', ftrack: 'Alle', qcar: '', qtrack: '', allCars: false, drv: -1, offers: [], ticks: {},
   ride: '', rideAt: 0, want: '', go: '', gone: '', again: null, last: {}, deaf: 0, tafF: null, tafM: '', tafA: '', tafW: '' } // ride, want und go: was danach von selbst weitergeht
 const car = id => LIB.cars.find(c => c.id === id), track = id => LIB.tracks.find(t => t.id === id)
 // Zwei Bereiche: „Fahren“ zum Mitspielen, „Hosten“ für den eigenen Server. Dazu Mods und Einstellungen.
-const AREA = { home: 'drive', join: 'drive', board: 'drive', host: 'host', mods: 'mods', grafik: 'set', set: 'set', check: 'set' }
+const AREA = { start: 'start', home: 'drive', join: 'drive', board: 'drive', host: 'host', mods: 'mods', grafik: 'set', set: 'set', check: 'set' }
 const layout = (t, l) => track(t)?.layouts.find(x => x.id === l)
 const bots = l => !!l && (l.spline || !!l.offer?.line && !l.offer.skip) // notfalls lädt „Fahren“ die Traffic-Linie selbst
 const garage = s => [...new Set([s.car, ...s.cars].filter(Boolean))] // dein Auto zuerst
@@ -100,6 +100,7 @@ function paint(el, key, html) { // nur neu bauen, wenn sich wirklich etwas geän
   if (back) $('button' + back, el)?.focus({ preventScroll: true })
   return true
 }
+const empty = el => { el = $(el); if (el.firstChild) { el.textContent = ''; seen.delete(el) } }
 const fill = i => i.style.setProperty('--p', (i.value - i.min) / (i.max - i.min) * 100 + '%')
 const typing = el => el && el.contains(document.activeElement) && document.activeElement.matches('input[type=text],input[type=number]')
 
@@ -109,13 +110,15 @@ function render() {
   document.body.dataset.page = page; document.body.classList.toggle('light', !!cfg.light)
   for (const p in AREA) $('#page-' + p).hidden = p !== page
   if (page !== 'grafik') Optik.end()
+  if (page !== 'home') { empty('#flow'); empty('#hero') } // sonst gäbe es Einstellungen und Spurenanzeige doppelt
+  if (page !== 'host') empty('#host-right')
+  $('#areas').hidden = $('#nav').hidden = page === 'start'
   $$('#side [data-area]').forEach(b => b.dataset.area === area ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'))
-  $('.garage').hidden = page !== 'home'
   const badge = (id, n, what) => { const b = $(id); b.hidden = !n; b.textContent = n || ''; b.title = n ? `${n} ${what}` : '' }
   badge('#nav-mods', S.mods.jobs.filter(j => ['loading', 'queued', 'working', 'choose'].includes(j.state)).length + S.mods.active, 'laden gerade oder warten auf dich')
   badge('#nav-check', checks().filter(c => c.state === 'bad').length, 'fehlt')
-  offers(); nav(area); lane(); fresh(); if (page === 'home') rack()
-  ;({ home, host, join, board, mods, grafik, set: setup, check })[page]()
+  offers(); nav(area); lane(); fresh(); steps()
+  ;({ start: welcome, home, host, join, board, mods, grafik, set: setup, check })[page]()
   bar(); note(); big(); news()
 }
 function nav(area) { // links stehen immer nur die Punkte des Bereichs, in dem man ist
@@ -125,8 +128,8 @@ function nav(area) { // links stehen immer nur die Punkte des Bereichs, in dem m
     host: summary().map(([id, v, miss]) => ['part', id, TAB[id], v, miss ? '!' : '', 'bad']),
     mods: [['shop', 'store', 'Store'], ['shop', 'cars', 'Autos'], ['shop', 'tracks', 'Maps'], ['shop', 'sites', 'Andere Seiten'], ['shop', 'import', 'Importieren', '', open]],
     set: [['go', 'grafik', 'Grafik'], ['go', 'set', 'Allgemein'], ['go', 'check', 'Check', '', checks().filter(c => c.state === 'bad').length, 'bad']]
-  }[area]
-  paint('#nav', [area, list, on], () => list.map(([k, v, t, sub, n, cls]) => `${v === 'phys' ? '<h4>Genauer einstellen</h4>' : ''}<button data-${k}="${v}" ${v === on ? 'aria-current="page"' : ''}><span>${t}</span>${sub ? `<small>${esc(sub)}</small>` : ''}${n ? `<i class="${cls || ''}">${n}</i>` : ''}</button>`).join(''))
+  }[area] || []
+  paint('#nav', [area, list, on], () => list.map(([k, v, t, sub, n, cls]) => `${v === 'ride' ? '<h4>Genauer einstellen</h4>' : ''}<button data-${k}="${v}" ${v === on ? 'aria-current="page"' : ''}><span>${t}</span>${sub ? `<small>${esc(sub)}</small>` : ''}${n ? `<i class="${cls || ''}">${n}</i>` : ''}</button>`).join(''))
 }
 function lane() {
   const n = S.live.players.length
@@ -147,10 +150,11 @@ function slot(el, to, k, v, pic, i) { // ein Feld und wohin es führt
 function bar() { // nur da, wo man losfährt oder startet, und solange etwas läuft
   const on = page === 'host' || page === 'home' || AREA[page] === 'drive' && (busy() || inGame())
   $('#bar').classList.toggle('none', !on)
+  $('#bar').classList.toggle('wiz', on && !!stepNow())
   if (on) page === 'host' ? hostBar() : driveBar()
 }
 function note() { // Meldungen über der Leiste, nur was gerade hilft
-  const G = S.game, hosting = page === 'host', c = page === 'home' && ui.hero?.src !== 'shop' && car(mine()), a = S.active
+  const G = S.game, hosting = page === 'host', c = page === 'home' && car(mine()), a = S.active
   const block = live() || busy() || S.error === ui.gone ? [] : S.blocked, bad = S.status === 'failed' && S.error !== ui.gone && !block.length ? S.error : ''
   const pick = page === 'mods' && ui.shop === 'import' ? null : S.mods.jobs.find(j => j.state === 'choose'), sick = c && !busy() && !inGame() ? (facts(infoOf('car', c.id))?.notes || []).filter(n => n.bad) : []
   const soon = S.soon && (hosting || !S.follow) ? S.soon : null, fol = soon ? null : S.follow, same = x => a && x.track === a.track && x.layout === a.layout
@@ -193,17 +197,18 @@ function facts(path) { // einmal holen, dann aus dem Speicher
   return FACTS[key]
 }
 const infoOf = (kind, id, lay) => `/api/info/${kind}/${encodeURIComponent(id)}?${kind === 'car' ? `x=${+cfg.extPhysics}${+cfg.autoClutch}` : 'layout=' + encodeURIComponent(lay || '')}`
-// Balken wie im Rennspiel, länger ist immer besser: [Datenblatt-Zeile, Anteil am vollen Balken, was voll bedeutet, Titel]
-const BARS = [['Leistung', v => v / 1000, '1000 PS'], ['Drehmoment', v => v / 1200, '1200 Nm'], ['Höchsttempo', v => v / 400, '400 km/h'],
-  ['0 auf 100', v => 2 / v, '2 s'], ['0 auf 96', v => 2 / v, '2 s'], ['Gewicht', v => 700 / v, '700 kg', 'Leichtbau']]
+// Balken wie im Rennspiel, länger ist immer besser: [Datenblatt-Zeile, Anteil am vollen Balken, was er zeigt, Titel]
+// Die Grenzen liegen so hoch, dass auch starke Autos sich noch unterscheiden.
+const BARS = [['Leistung', v => v / 1200, 'Voll ab 1200 PS'], ['Höchsttempo', v => (v - 100) / 350, 'Leer bei 100, voll ab 450 km/h', 'Tempo'],
+  ['0 auf 100', v => 2 / v, 'Voll bis 2 s'], ['0 auf 96', v => 2 / v, 'Voll bis 2 s'], ['Drehmoment', v => v / 1400, 'Voll ab 1400 Nm'], ['Gewicht', v => 600 / v, 'Voll bis 600 kg', 'Leichtbau']]
 const amount = s => { const t = String(s).match(/\d[\d.,]*/)?.[0] || ''; return +(/^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(',', '.')) || 0 }
 function bars(list) { // die Balken und die Zeilen, die als Text bleiben
   const used = new Set(), html = BARS.map(([key, share, full, title = key]) => {
     const row = list.find(r => r[0] === key), v = row ? amount(row[1]) : 0
     if (!(v > 0)) return ''
     used.add(row)
-    const pct = Math.max(1, Math.round(Math.min(1, share(v)) * 20)) * 5
-    return `<span>${title}</span><i style="--v:${pct}%" role="meter" aria-label="${title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(row[1])}" title="Voller Balken: ${full}"></i><b>${esc(row[1])}</b>`
+    const pct = Math.max(1, Math.round(Math.min(1, share(v)) * 10)) * 10
+    return `<span>${title}</span><i style="--v:${pct}%" role="meter" aria-label="${title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(row[1])}" title="${full}"></i><b>${esc(row[1])}</b>`
   }).join('')
   return [html && `<div class="bars">${html}</div>`, list.filter(r => !used.has(r))]
 }
@@ -230,11 +235,12 @@ function big() { // alles über ein Auto oder eine Map, installiert oder im Kata
   const w = shop && f?.specs ? f : it, [meter, rest] = bars(shop ? factsOf(w) : f?.rows || []) // die Einzelseite weiß oft mehr als die Liste
   const src = shop ? `/img/shop-${b.kind}/${encodeURIComponent(b.id)}?w=960&n=${b.n}` : (l || it).pic ? libPic(b.kind, b.id, b.layout, b.skin, 960) : ''
   const st = shop && stock(it), chosen = b.kind === 'car' && !shop && garage(cfg).includes(b.id)
-  paint(d, [b, !!f, st, chosen, libN], () => `<div class="full"><div class="left"><div class="shot">${src ? `<img alt="" src="${src}">` : icon('car')}${l?.map ? `<img class="map" alt="" src="/img/map/${encodeURIComponent(b.id)}?layout=${encodeURIComponent(b.layout)}">` : ''}</div>
+  const picking = page === 'home' && ui.step === 'car'
+  paint(d, [b, !!f, st, chosen, libN, picking], () => `<div class="full"><div class="left"><div class="shot">${src ? `<img alt="" src="${src}">` : icon('car')}${l?.map ? `<img class="map" alt="" src="/img/map/${encodeURIComponent(b.id)}?layout=${encodeURIComponent(b.layout)}">` : ''}</div>
     ${shop && f?.pics > 1 ? `<div class="skins">${Array.from({ length: f.pics }, (_, n) => `<button data-n="${n + 1}" aria-label="Bild ${n + 1}" aria-pressed="${b.n === n + 1}"><img loading="lazy" alt="" src="/img/shop-${b.kind}/${encodeURIComponent(b.id)}?w=360&n=${n + 1}"></button>`).join('')}</div>` : ''}${f?.skins ? skinRow(b.id, f.skins, b.skin) : ''}
     ${f?.notes?.length ? `<div class="notes">${f.notes.map(n => `<p class="${n.bad ? 'bad' : ''}">${esc(n.text)}</p>`).join('')}</div>` : ''}${(f?.tags || it.tags)?.length ? `<div class="chips">${(shop ? it.tags : f.tags).map(t => `<span class="mark">${esc(t)}</span>`).join('')}</div>` : ''}<p class="long">${f ? esc(f.text) : 'Wird geladen …'}</p></div>
     <div class="facts"><div class="top"><h2>${esc(l ? l.name : it.name)}</h2><button class="btn icon ghost" data-act="close" aria-label="Schließen">${icon('x')}</button></div>${meter}${meter && shop && w.note ? `<small class="soft">${esc(w.note)}</small>` : ''}${rows(rest)}
-      ${shop ? `<button class="btn hot wide" data-act="order" data-kind="${b.kind}" data-id="${esc(b.id)}" ${['Laden', 'Zur Seite'].includes(st) ? '' : 'disabled'}>${st === 'Zur Seite' ? `Bei ${esc(f?.host || 'der Seite')} holen` : st}</button>${st === 'Zur Seite' ? '<small class="soft">Dieser Mod liegt beim Ersteller. Dort auf Download klicken, installiert wird von selbst.</small>' : ''}<small class="soft">${b.kind === 'geil' ? 'Von Linke Spur ausgesucht' : 'Aus dem Katalog von ' + (b.kind.startsWith('arc-') ? 'Arcmite Collective' : 'assettocorsa.club')}</small>` : b.kind === 'car' ? `<button class="btn hot wide" data-act="fahr" data-id="${esc(b.id)}">Fahren</button>${b.id === cfg.car ? '' : `<button class="btn wide" data-pick="${esc(b.id)}">${chosen ? icon('check') + 'Steht für alle auf dem Server' : 'Für alle auf den Server stellen'}</button>`}` : ''}</div></div>`)
+      ${shop ? `<button class="btn hot wide" data-act="order" data-kind="${b.kind}" data-id="${esc(b.id)}" ${['Laden', 'Zur Seite'].includes(st) ? '' : 'disabled'}>${st === 'Zur Seite' ? `Bei ${esc(f?.host || 'der Seite')} holen` : st}</button>${st === 'Zur Seite' ? '<small class="soft">Dieser Mod liegt beim Ersteller. Dort auf Download klicken, installiert wird von selbst.</small>' : ''}<small class="soft">${b.kind === 'geil' ? 'Von Linke Spur ausgesucht' : 'Aus dem Katalog von ' + (b.kind.startsWith('arc-') ? 'Arcmite Collective' : 'assettocorsa.club')}</small>` : b.kind === 'car' ? `<button class="btn hot wide" data-act="${picking ? 'take' : 'fahr'}" data-id="${esc(b.id)}">${picking ? 'Dieses Auto nehmen' : 'Fahren'}</button>${b.id === cfg.car ? '' : `<button class="btn wide" data-pick="${esc(b.id)}">${chosen ? icon('check') + 'Steht für alle auf dem Server' : 'Für alle auf den Server stellen'}</button>`}` : ''}</div></div>`)
   if (!d.open) d.showModal()
 }
 
@@ -387,8 +393,12 @@ const acts = {
   async start() { ui.again = acts.start; if (!S.setup.found) return go('check'); if (dirty) { clearTimeout(saver); await save() } if (S.plan.ready) { part = 'live'; return run('/api/start', {}) } part = S.plan.errors[0]?.includes('Auto') ? 'cars' : 'track'; toast(S.plan.errors[0] || 'Einen Moment noch.', true); render() },
   async stop() { if (live() && S.live.players.length && !sure('stop', `Es ${S.live.players.length === 1 ? 'fährt noch jemand' : `fahren noch ${S.live.players.length} Leute`}. Zum Stoppen noch einmal klicken.`)) return; run('/api/stop', {}) },
   drive: () => enter('', mine()), window: () => enter(ui.last.id || '', ui.last.car || '', { window: true, force: true }), quit() { if (sure('quit', 'Das Spiel wird beendet. Dafür noch einmal klicken.')) run('/api/game/quit', {}, 'Assetto Corsa ist zu') }, sick() { ui.allSick = !ui.allSick; render() }, needspline() { ui.shop = 'sites'; go('mods') },
-  garage() { if (page !== 'home') go('home'); $('.garage .find').focus() }, async where() { if (page !== 'home') { page = 'home'; render() } $('#r-maps')?.closest('.shelf').scrollIntoView({ behavior: cfg.light ? 'auto' : 'smooth' }) },
-  allmaps() { ui.allMaps = !ui.allMaps; render(); acts.where() }, ways() { ui.ways = true; render() }, dice,
+  garage() { ui.step = 'car'; ui.tab.car = LIB.cars.length ? 'own' : 'all'; go('home'); $('#own .find')?.focus() }, where() { ui.step = 'map'; ui.tab.track = LIB.tracks.length ? 'own' : 'all'; go('home') },
+  fahren() { if (page === 'start') ui.step = 'car'; go('home') }, hosten() { part = live() || busy() ? 'live' : 'cars'; go('host') },
+  next() { wiz(stepNow() === 'car' ? 'map' : 'wx') }, back() { const x = stepNow(); x === 'car' ? go('start') : wiz(x === 'map' ? 'car' : 'map') },
+  take(b) { pickCar(b.dataset.id); ui.big = null; wiz('map') }, allcars() { ui.allCars = !ui.allCars; render() },
+  fullroad() { const l = layout(cfg.track, cfg.layout) || track(cfg.track)?.layouts[0]; if (l) { ui.big = { src: 'lib', kind: 'track', id: cfg.track, layout: l.id, skin: '', n: 1 }; render() } },
+  ways() { ui.ways = true; render() }, dice,
   discordoff: () => run('/api/discord', { url: '' }, 'Getrennt'),
   renew: () => run('/api/renew', {}), noswitch: () => run('/api/switch/cancel', {}), bereit: b => run('/api/bereit', { id: b.dataset.id }), rufen: () => run('/api/rufen', {}, 'Alle, die den Launcher offen haben, sehen jetzt deinen Ruf'), deaf(b) { ui.deaf = S.friends.find(f => f.id === b.dataset.id)?.called; render() }, stay: () => run('/api/stay', {}), async revert() { if (await run('/api/revert', {}, 'Wieder wie beim Start')) dirty = 0 },
   wall: () => run('/api/firewall', {}, 'Die Firewall lässt den Server jetzt durch'), async dropboard(b) { if (sure('t' + b.dataset.track, 'Die Rekorde dieser Map sind dann weg. Dafür noch einmal klicken.') && await run('/api/tafel/drop', { track: b.dataset.track, layout: b.dataset.layout })) { tafelAt = 0; render() } }, line: b => run('/api/line', { track: cfg.track, layout: cfg.layout, drop: !!b.dataset.drop }, b.dataset.drop ? 'Entfernt' : 'Die Bots haben jetzt Spuren'),
@@ -406,7 +416,7 @@ const acts = {
   async gfxundo() { const v = await run('/api/grafik', { stufe: '', look: '', staerke: 80, fsr: -1, fps: -1 }, 'Alles wieder wie vorher'); if (v) { gfxN++; B = v; render() } },
   close() { ui.big = null; big() }, full() { const w = $('#show .sheet').dataset; ui.big = { src: 'lib', kind: w.kind, id: w.id, layout: w.layout, skin: ui.skin || '', n: 1 }; render() },
   fahr(b) { ui.big = null; fahr(b.dataset.id) },
-  async order(b) { const w = shopList(b.dataset.kind)?.find(w => w.id === b.dataset.id); if (w?.direct && page === 'home' && !isMap(w)) ui.want = w.name; const v = await run(`/api/katalog/${b.dataset.kind}/${encodeURIComponent(b.dataset.id)}`, {}); if (v?.opened) toast(`Liegt bei ${v.opened}. Dort auf Download klicken, den Rest macht der Launcher.`); else if (v) toast('Wird geladen und danach installiert.') },
+  async order(b) { const w = shopList(b.dataset.kind)?.find(w => w.id === b.dataset.id); if (w?.direct && stepNow()) ui.want = w.name; const v = await run(`/api/katalog/${b.dataset.kind}/${encodeURIComponent(b.dataset.id)}`, {}); if (v?.opened) toast(`Liegt bei ${v.opened}. Dort auf Download klicken, den Rest macht der Launcher.`); else if (v) toast('Wird geladen und danach installiert.') },
   replace: b => run('/api/mods/replace', { id: +b.dataset.id }), dismiss: b => run('/api/mods/dismiss', { id: +b.dataset.id })
 }
 function dice() { // Zufall: ein Auto und, solange kein Server läuft, auch eine Map
@@ -434,7 +444,10 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || !S) return; const d = b.dataset
   const put = b.closest('[data-scope]') ? changeMe : change, now = b.closest('[data-scope]') ? S.driver : cfg, all = b.closest('[data-scope]') ? ME : SET
   if (d.go) { if (d.to && d.go === 'host') part = d.to; else if (d.to && d.go === 'mods') { if (['import', 'store'].includes(d.to)) ui.shop = d.to; else { ui.shop = 'cars'; ui.shopF = d.to } } go(d.go) }
-  else if (d.hero) { const [src, kind, ...x] = d.hero.split(':'), id = x.join(':'); page = 'home'; if (src === 'lib') pickCar(id); else { ui.hero = { src, kind, id }; render() } $('.home').scrollTo({ top: 0, behavior: cfg.light ? 'auto' : 'smooth' }) }
+  else if (d.wiz) wiz(d.wiz)
+  else if (d.tab) { const [kind, v] = d.tab.split(':'); ui.tab[kind] = v; render() }
+  else if (d.more) { ui.more[d.more] = (ui.more[d.more] || 1) + 1; render() }
+  else if (d.own) { pickCar(d.own); $('.home').scrollTo({ top: 0, behavior: cfg.light ? 'auto' : 'smooth' }) }
   else if (d.big) { const [src, kind, ...id] = d.big.split(':'); ui.big = { src, kind, id: id.join(':'), skin: '', n: 1 }; render() }
   else if (d.skin !== undefined) {
     const id = ui.big ? ui.big.id : $('#show .sheet')?.dataset.id; if (ui.big) ui.big.skin = d.skin; else ui.skin = d.skin
@@ -467,7 +480,7 @@ document.addEventListener('click', ev => {
     ui.car = id; if (id === cfg.car) return render() // dein eigenes ist immer dabei
     change({ cars: cfg.cars.includes(id) ? cfg.cars.filter(x => x !== id) : [...cfg.cars, id] })
   }
-  else if (d.chip) { ui[d.chip] = d.v; render() }
+  else if (d.chip) { ui[d.chip] = d.v; ui.more = {}; render() }
   else if (d.set) put({ [d.set]: isNaN(d.v) ? d.v : +d.v })
   else if (d.toggle) put({ [d.toggle]: !now[d.toggle] })
   else if (d.step) put({ [d.step]: step(all[d.step], now[d.step], +d.d) })
@@ -485,7 +498,7 @@ document.addEventListener('input', ev => {
   const i = ev.target, d = i.dataset
   if (i.type === 'range') fill(i)
   const me = i.closest('[data-scope]'), put = me ? changeMe : change
-  if (d.find) { ui[d.find] = i.value; render() }
+  if (d.find) { ui[d.find] = i.value; ui.more = {}; render() }
   else if (d.range) put({ [d.range]: +i.value })
   else if (d.tune) change({ tune: { ...cfg.tune, [d.tune]: { ballast: 0, restrictor: 0, ...cfg.tune[d.tune], [d.k]: +i.value } } })
   else if (d.live) { const v = +i.value; i.nextElementSibling.textContent = { time: clock, speed: F.kmh, grip: F.pct, rain: F.pct }[d.live](v); S.live[d.live === 'time' ? 'minutes' : d.live] = v; if (d.live === 'time') Scene.set({ minutes: sunny(v) }) }
@@ -532,7 +545,7 @@ for (const t of ['dragenter', 'dragover', 'dragleave', 'drop']) addEventListener
   tick()
 })
 addEventListener('focus', () => tick())
-addEventListener('keydown', ev => { if (ev.key === '/' && !ev.target.matches('input')) { const i = $('main>section:not([hidden]) input[type=search]:not([hidden]),main>section:not([hidden]) #modq,main>section:not([hidden]) #code,#side .find'); if (i) { ev.preventDefault(); i.focus() } } })
+addEventListener('keydown', ev => { if (ev.key === '/' && !ev.target.matches('input')) { const i = $('main>section:not([hidden]) input[type=search]:not([hidden]),main>section:not([hidden]) #modq,main>section:not([hidden]) #code'); if (i) { ev.preventDefault(); i.focus() } } })
 // Fehlende Vorschaubilder still ausblenden
 document.addEventListener('error', ev => { if (ev.target.tagName === 'IMG') ev.target.style.visibility = 'hidden' }, true)
 Scene.begin()

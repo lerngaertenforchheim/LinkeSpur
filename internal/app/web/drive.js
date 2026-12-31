@@ -2,54 +2,43 @@
 // Der Bereich „Fahren“: Auto wählen, Ziel wählen, los. Dazu die Server der Freunde
 // und die Bestenliste. Alles rund um den eigenen Server steht in host.js.
 
-// ---------- Garage ----------
+// ---------- Marken ----------
 // Viele Mods tragen als Marke ihren Ersteller ein. Steht im Namen eine echte Marke, zählt die.
 const MAKES = 'Abarth|Acura|Alfa Romeo|Alpina|Alpine|Aston Martin|Audi|Bentley|BMW|Bugatti|Cadillac|Chevrolet|Chrysler|Citroen|Corvette|Datsun|Dodge|Ferrari|Fiat|Ford|Honda|Hyundai|Infiniti|Jaguar|Kia|Koenigsegg|KTM|Lada|Lamborghini|Lancia|Land Rover|Lexus|Lotus|Maserati|Mazda|McLaren|Mercedes|Mini|Mitsubishi|Nissan|Opel|Pagani|Peugeot|Pontiac|Porsche|Renault|Rolls-Royce|Saab|Seat|Skoda|Subaru|Suzuki|Tesla|Toyota|Volkswagen|Volvo'.split('|').map(m => [m, new RegExp('(^|\\W)' + m + '(\\W|$)', 'i')])
 const make = c => { const m = MAKES.find(([m, x]) => x.test(c.brand)) || MAKES.find(([m, x]) => x.test(c.name)); return m ? m[0] : c.brand || 'Andere' }
-function rack() { // alle eigenen Autos, nach Marken
-  const all = LIB.cars.filter(c => !c.traffic), list = all.filter(c => hit(ui.garQ, c.name, c.brand, c.id, c.class))
-  $('#garage-n').textContent = all.length ? num(all.length) : ''
-  paint('#garage', [libN, ui.garQ, S.scanning && !all.length], () => {
-    if (!list.length) return `<p class="soft" style="padding:6px 20px">${all.length ? 'Kein Auto mit diesem Namen.' : S.scanning ? 'Wird eingelesen …' : 'Noch leer.'}</p>`
-    const by = new Map(); for (const c of list) { const b = make(c); by.set(b, [...by.get(b) || [], c]) }
-    return [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([b, l]) => `<h4>${esc(b)}</h4>` + l.map(c => `<button class="g" data-hero="lib:car:${esc(c.id)}" title="${esc(c.name)}">${c.pic ? `<img loading="lazy" decoding="async" alt="" src="${libPic('car', c.id, '', '', 160)}">` : '<i></i>'}<span><b>${esc(c.name.replace(new RegExp('^' + b + '(-Benz)?\\s+', 'i'), ''))}</b><small>${esc([c.power, c.year].filter(Boolean).join(', '))}</small></span></button>`).join('')).join('')
-  })
-  const on = mine()
-  press('#garage .g', b => b.dataset.hero === 'lib:car:' + on)
-  if (rack.on !== on && !$('#garage').matches(':hover')) $('#garage .g[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' })
-  rack.on = on
-}
 
 // ---------- Leiste unten ----------
 // Dein Auto. Vom Server aus gesehen eins, das dort steht.
-const mine = () => page === 'home' && ui.hero?.src === 'shop' ? '' : live() && page === 'host' && !garage(S.active).includes(cfg.car) ? garage(S.active)[0] : car(cfg.car) ? cfg.car : garage(cfg).find(car) || ''
+const mine = () => live() && page === 'host' && !garage(S.active).includes(cfg.car) ? garage(S.active)[0] : car(cfg.car) ? cfg.car : garage(cfg).find(car) || ''
 const myPic = (id, w) => libPic('car', id, '', id === cfg.car ? cfg.skin : '', w) // in deiner Lackierung
 const inGame = () => S.game.running || S.game.coming
 const elsewhere = () => inGame() && ui.last.id && S.friends.find(f => f.id === ui.last.id) // auf dem Server von jemand anderem
 const gear = g => g < 0 ? 'Rückwärtsgang' : g ? g + '. Gang' : 'Leerlauf'
 const crowd = s => { const l = layout(s.track, s.layout), n = S.plan.traffic; return s.mode === 'race' ? `Rennen, ${distance(s)}` : s.mode === 'cruise' ? 'Freie Fahrt, nur ihr' : l && !bots(l) ? 'Diese Map kann keine Bots' : n ? `${n} Bots, ${DENS[s.density]}, ${s.speed} km/h` : '' }
-function driveBar() { // Auto, Ziel, los
+function driveBar() { // zurück, Bots, weiter oder los
   const s = live() ? S.active : cfg, t = track(s.track), l = layout(s.track, s.layout), p = S.plan, st = S.step, G = S.game, on = inGame(), there = elsewhere(), n = S.live.players.length
-  const w = page === 'home' && ui.hero?.src === 'shop' && !busy() && !on ? heroItem() : null, id = on ? G.running && G.car || ui.last.car || mine() : mine(), c = car(id)
-  if (w) slot('#b-one', { act: 'garage' }, isMap(w) ? 'Map aus dem Katalog' : 'Auto aus dem Katalog', w.name, shelfPic(w).replace('w=520', 'w=360'), 'car')
+  const step = stepNow(), id = on ? G.running && G.car || ui.last.car || mine() : mine(), c = car(id)
+  if (step) backSlot(step)
   else slot('#b-one', { act: 'garage' }, 'Dein Auto', c?.name || 'Auto aussuchen', c?.pic && myPic(id, 360), 'car')
   if (there) slot('#b-two', { go: 'join' }, 'Server', nameOf(there), layout(there.track, there.layout)?.pic && libPic('track', there.track, there.layout, '', 360), 'road')
   else slot('#b-two', live() ? { go: 'host', to: 'live' } : { act: 'where' }, live() ? 'Dein Server' : 'Map', l?.name || t?.name || 'Map aussuchen', l?.pic && libPic('track', t.id, l.id, '', 360), 'road')
-  $('#bar').classList.toggle('slim', !!w)
+  $('#bar').classList.remove('slim')
   const text = crowd(cfg)
-  paint('#b-mode', ['fahren', live() && !there && n, busy() || on, G.running, w && [w.direct, cfg.detail], cfg.mode, text], () => `<div class="mode">${G.running ? '<p class="soft"><b>Strg + Umschalt + S</b> speichert die letzten 30 Sekunden als Replay.</p>' : busy() || on ? ''
+  const job = ui.want && S.mods.jobs.find(j => j.title === ui.want && ['loading', 'queued', 'working'].includes(j.state))
+  paint('#b-mode', ['fahren', step, live() && !there && n, busy() || on, G.running, cfg.mode, text], () => `<div class="mode">${G.running ? '<p class="soft"><b>Strg + Umschalt + S</b> speichert die letzten 30 Sekunden als Replay.</p>' : busy() || on ? ''
     : live() ? `<p>Dein Server läuft${n ? ', ' + many(n, 'Fahrer', 'Fahrer') : ''}</p><button class="btn small ghost" data-act="stop">Server stoppen</button>`
-    : w ? w.direct ? seg('Detailgrad', GRADE, cfg.detail, 'data-set="detail"') + `<span class="soft">${GRADE.find(g => g[0] === cfg.detail)[2]}</span>` : '<span class="soft">Dort einmal auf Download klicken, installiert wird von selbst.</span>'
-    : seg('Bots', MODES.slice(0, 2), cfg.mode, 'data-set="mode"') + `<span class="soft">${esc(text)}</span>`}</div>`)
-  const f = w && !w.direct ? facts(`/api/katalog/${w.kind}/${encodeURIComponent(w.id)}`) : null, job = w && S.mods.jobs.find(j => j.title === w.name && ['loading', 'queued', 'working'].includes(j.state))
-  paint('#b-act', ['fahren', S.status, busy() && st, w && stock(w), job, f?.host, p.errors, S.setup.found, S.scanning && !LIB.cars.length, live() && garage(S.active).includes(id), id, G.running, G.coming, G.carName], () => {
+    : step !== 'car' ? seg('Bots', MODES.slice(0, 2), cfg.mode, 'data-set="mode"') + `<span class="soft">${esc(text)}</span>` : ''}</div>`)
+  const moved = live() && (S.changed || ['track', 'layout', 'weather', 'minutes', 'mode'].some(k => cfg[k] !== S.active[k]))
+  paint('#b-act', ['fahren', step, moved, S.status, busy() && st, job, p.errors, S.setup.found, S.scanning && !LIB.cars.length, live() && garage(S.active).includes(id), id, !!t, G.running, G.coming, G.carName], () => {
     if (G.running) return `<div class="work"><div><b>${esc(G.carName || 'Assetto Corsa läuft')}</b><button class="btn small" data-act="quit">Spiel beenden</button></div><p id="g-now"></p></div>`
     if (G.coming) return work('Assetto Corsa startet', 0, 0, 'Dauert je nach Map eine Minute', '<button class="btn small" data-act="window">Startet nicht?</button>')
     if (S.status === 'stopping') return work('Server wird beendet', 0, 0, '', '')
     if (busy()) return work(st.text || 'Server startet', st.done, st.total, st.total > 0 ? `${size(st.done)} von ${size(st.total)}` : ui.ride ? 'Danach geht es direkt rein' : 'Einen Moment noch', '<button class="btn small" data-act="stop">Abbrechen</button>')
     if (job) return work(job.state === 'working' ? job.text || 'Wird installiert' : job.state === 'queued' ? 'Ist gleich dran' : 'Wird geladen', job.done, job.total, pace(job), `<button class="btn small" data-act="dismiss" data-id="${job.id}">Abbrechen</button>`)
-    if (w) { const k = stock(w), on = ['Laden', 'Zur Seite'].includes(k); return play('order', k === 'Laden' ? isMap(w) ? 'Laden' : 'Laden und fahren' : k, k === 'Zur Seite' ? `${f?.host || 'Beim Ersteller'}${w.price ? ', kostet dort Geld' : ''}` : '', `data-kind="${w.kind}" data-id="${esc(w.id)}" ${on ? '' : 'disabled'}`) }
-    if (live()) return garage(S.active).includes(id) ? play('drive', 'Fahren', 'Auf deinem Server') : play('fahr', 'Umsteigen', 'Dein Server startet dafür neu', `data-id="${esc(id)}"`)
+    if (step === 'car') return play('next', 'Weiter', 'zur Map', c ? '' : 'disabled')
+    if (step === 'map') return play('next', 'Weiter', 'zum Wetter', t ? '' : 'disabled')
+    if (live()) return !garage(S.active).includes(id) ? play('fahr', 'Umsteigen', 'Dein Server startet dafür neu', `data-id="${esc(id)}"`)
+      : moved ? play('fahr', 'Fahren', 'Dein Server startet dafür neu', `data-id="${esc(id)}"`) : play('drive', 'Fahren', 'Auf deinem Server')
     const e = S.setup.found ? S.scanning && !LIB.cars.length ? 'Autos und Maps werden eingelesen' : p.errors[0] : 'Assetto Corsa fehlt noch'
     return play('fahr', 'Fahren', e || 'Auf deinem eigenen Server', `data-id="${esc(id)}" ${S.setup.found && LIB.cars.length ? '' : 'disabled'}`)
   })
@@ -68,34 +57,18 @@ const BAHN = [ // frei, aber nur auf der Seite des Erstellers; da: so heißt sie
   { id: 'bahn30', name: 'Autobahn', sub: '30 km, 38 MB', pic: '/img/shop-tracks/autobahn?w=520&n=1', da: /^autobahn$/i },
   { id: 'bahn320', name: 'A81, A3, A5, A61, A6', sub: '320 km, rund 4,6 GB', pic: '', da: /deutsche[ _-]?autobahn/i }
 ]
-function home() {
-  if (!S.setup.found) { paint('#near', 0, () => ''); paint('#shelves', 0, () => ''); return notFound('#hero') }
-  const once = (shopList('cars') || []).filter(w => w.direct && stock(w) !== 'Hast du'), fremd = once.filter(w => !DEUTSCH.test(w.name))
-  const click = [...best(fremd, 12), ...fremd.filter(w => posh(w) < 0).sort((a, b) => (b.likes || 0) - (a.likes || 0))].slice(0, 5)
-  // Deutsche Autos: erst alles mit einem Klick, dann was beim Ersteller liegt. BMW zuerst.
-  const de = [...geil(), ...once].filter(w => DEUTSCH.test(w.name) && stock(w) !== 'Hast du').sort((a, b) => b.direct - a.direct)
-  const marken = [['r-bmw', 'BMW', de.filter(w => /^bmw/i.test(w.name))], ['r-de', 'Deutsche Autos', de.filter(w => !/^bmw/i.test(w.name))]]
-  const fast = [...geil().filter(w => w.direct), ...once.filter(w => SUPER.test(w.name) && !click.includes(w)).sort((a, b) => (b.likes || 0) - (a.likes || 0))].filter(w => !DEUTSCH.test(w.name) && stock(w) !== 'Hast du').slice(0, 14)
-  if (!ui.hero || !heroItem()) { const c = car(cfg.car) || best(LIB.cars.filter(c => !c.traffic && c.pic), 1)[0]; ui.hero = c ? { src: 'lib', kind: 'car', id: c.id } : click[0] ? { src: 'shop', kind: click[0].kind, id: click[0].id } : null; if (c && !cfg.car && !live()) change({ car: c.id }) }
-  near(); hero()
-  const t = track(cfg.track), sorted = [...LIB.tracks].sort((a, b) => b.layouts.some(bots) - a.layouts.some(bots) || b.layouts.some(l => l.pic) - a.layouts.some(l => l.pic) || a.kunos - b.kunos)
-  let maps = ui.allMaps ? [...LIB.tracks].sort((a, b) => a.name.localeCompare(b.name)) : sorted.slice(0, 8)
-  if (t && !maps.includes(t)) maps = [t, ...maps.slice(0, 7)]
-  const roads = ui.allMaps ? [] : (shopList('tracks') || []).filter(w => w.direct && stock(w) !== 'Hast du' && /expressway|transf|akina|irohazaka|pikes|isle of|haruna|norway|dragon|touge|top gear/i.test(w.name)).slice(0, 10)
-  const shelf = (id, cls, title, text, items, more) => items.length ? `<section class="shelf"><header><h2>${title}</h2>${text}${more}</header><div class="${cls}" id="${id}">${items.join('')}</div></section>` : '', line = x => `<p>${x}</p>`
-  const seats = live() && S.live.seats, picks = !seats && t && t.layouts.length > 1 ? t : null
-  const bahn = BAHN.filter(b => !LIB.tracks.some(x => b.da.test(x.name) || b.da.test(x.id)))
-  paint('#shelves', [libN, seats, seats && cfg.skin, ui.allMaps, picks && picks.id, click.map(w => w.id), fast.map(w => w.id), de.map(w => w.id), maps.map(t => t.id), roads.map(w => w.id), bahn.map(b => b.id)], () =>
-    (seats ? shelf('r-seats', '', 'Diese Autos stehen auf deinem Server', '<p></p>', [seatRow(seats, '', '') || '<p class="soft">Der Server meldet sich gleich.</p>'], '<button class="link" data-go="host" data-to="cars">Ändern</button>')
-      : shelf('r-maps', ui.allMaps ? 'grid maps' : 'rail', 'Wohin?', picks ? `<div class="chips" id="r-lay">${picks.layouts.map(l => `<button class="chip" data-layout="${esc(l.id)}">${esc(short(picks, l))}</button>`).join('')}</div>` : line(''), [...maps.map(t => { const l = t.layouts.find(l => l.pic) || t.layouts[0]; return card('track', t.id, l.pic && libPic('track', t.id, l.id, '', 520), l.map && `/img/map/${encodeURIComponent(t.id)}?layout=${encodeURIComponent(l.id)}`, t.name, [t.country, l.length].filter(Boolean).join(', '), t.layouts.some(bots) ? '<span class="tag">Mit Bots</span>' : '') }), ...roads.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w), '<span class="tag go">1 Klick</span>'))], `<button class="link" data-act="allmaps">${ui.allMaps ? 'Weniger zeigen' : 'Alle Maps'}</button>`))
-    + shelf('r-bahn', 'rail', 'Deutsche Autobahn', line('Seite geht auf, dort Download klicken, fertig. Gratis-Konto bei OverTake nötig.'), bahn.map(b => card('open', b.id, b.pic, '', b.name, b.sub)), '')
-    + marken.map(([id, titel, autos]) => shelf(id, 'rail', titel, line('„1 Klick“ lädt von selbst. „Seite“: dort gratis herunterladen, meist fragt sie nach deiner E-Mail.'), autos.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w), w.direct ? '<span class="tag go">1 Klick</span>' : '<span class="tag">Seite</span>')), '')).join('')
-    + shelf('r-click', 'mosaic', 'Neue Autos mit einem Klick', line('Lädt und installiert sich von selbst, dann fährst du.'), click.map((w, n) => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w).replace('w=520', n ? 'w=520' : 'w=960'), '', w.name, wareLine(w))), '<button class="link" data-go="mods" data-to="1 Klick">Alle ansehen</button>')
-    + shelf('r-hyper', 'rail', 'Supersportwagen', line('Ein Klick, und sie gehören dir.'), fast.map(w => card('hero', `shop:${w.kind}:${w.id}`, shelfPic(w), '', w.name, wareLine(w))), '<button class="link" data-go="mods" data-to="store">Zum Store</button>'))
-  press('#shelves [data-hero]', b => b.dataset.hero === `${ui.hero?.src}:${ui.hero?.kind}:${ui.hero?.id}`)
-  press('#r-maps [data-track]', b => b.dataset.track === cfg.track)
-  press('#r-lay [data-layout]', b => b.dataset.layout === cfg.layout)
-  press('#r-seats [data-seat]', b => b.dataset.v === mine())
+function home() { // je nach Schritt: Auto, Map oder Wetter
+  const step = ui.step, kind = step === 'car' ? 'car' : step === 'map' ? 'track' : ''
+  if (!S.setup.found) { paint('#near', 0, () => ''); paint('#tabs', 0, () => ''); paint('#flow', 0, () => ''); $('#own').hidden = true; return notFound('#hero') }
+  if (step === 'car') near(); else paint('#near', 0, () => '')
+  const tab = kind && tabOf(kind)
+  if (kind) paint('#tabs', [kind, tab, libN, POOL[kind]?.wait, POOL[kind]?.list.length], () => tabs(kind)); else paint('#tabs', 0, () => '')
+  $('#own').hidden = !(step === 'car' && tab === 'own')
+  if (tab === 'own') step === 'car' ? buehne() : road(); else paint('#hero', 0, () => '')
+  if (step === 'wx') return settings($('#flow'), 'sky', cfg, 'Welches Wetter?')
+  if (tab === 'all') return alle($('#flow'), kind)
+  if (step === 'map') return maps()
+  paint('#flow', 0, () => ''); rack()
 }
 function near() { // Freunde, die gerade fahren oder da sind, stehen ganz oben
   const list = inGame() ? [] : S.friends.filter(f => f.online || f.raum).sort((a, b) => b.online - a.online || b.players - a.players).slice(0, 3)
@@ -120,28 +93,14 @@ function lobbyNote() { // was gerade zwischen den Launchern los ist
 function pickCar(id, more) { // dein Auto; wer schon Autos für alle ausgesucht hat, behält das alte auf dem Server
   if (!car(id)) return
   const was = cfg.car, cars = was && was !== id && cfg.cars.length && !cfg.cars.includes(was) ? [was, ...cfg.cars] : cfg.cars
-  ui.hero = { src: 'lib', kind: 'car', id }
   change({ car: id, cars, ...id !== was && { skin: '' }, ...more })
-}
-const heroItem = () => { const h = ui.hero; return !h ? null : h.src === 'lib' ? car(h.id) : shopList(h.kind)?.find(w => w.id === h.id) }
-function hero() {
-  const h = ui.hero
-  if (!h) return paint('#hero', [S.scanning, LIB.cars.length], () => `<div class="hero"><div class="in"><h1>${S.scanning ? 'Deine Autos werden eingelesen' : 'Hol dir dein erstes Auto'}</h1></div></div>`)
-  const c = heroItem(), lib = h.src === 'lib'
-  const f = facts(lib ? infoOf('car', h.id) : `/api/katalog/${h.kind}/${encodeURIComponent(h.id)}`)
-  const w = !lib && f?.specs ? f : c
-  const nums = lib ? (f?.rows || []).filter(([k]) => ['Leistung', 'Drehmoment', 'Gewicht', 'Höchsttempo', '0 auf 100', 'Antrieb'].includes(k)) : factsOf(w).filter(([k]) => ['Leistung', 'Drehmoment', 'Gewicht', 'Höchsttempo', '0 auf 100', '0 auf 96', 'Länge', 'Baujahr'].includes(k))
-  paint('#hero', [h, libN, lib && h.id === cfg.car && cfg.skin], () => `<div class="hero">${!lib || c.pic ? `<img alt="" class="${lib ? 'studio' : ''}" src="${lib ? myPic(h.id, 1600) : `/img/shop-${h.kind}/${encodeURIComponent(h.id)}?w=1600&n=1`}">` : ''}<div class="in"></div></div>`)
-  const by = lib ? c.brand && !c.name.includes(c.brand) ? c.brand : '' : c.by && 'Mod von ' + c.by
-  const [meter, rest] = bars(nums)
-  paint('#hero .in', [h, nums], () => `<div>${by ? `<p class="by">${esc(by)}</p>` : ''}<h1${c.name.length > 24 ? ' class="long"' : ''}>${esc(c.name)}</h1>${meter}${meter && !lib && w.note ? `<small>${esc(w.note)}</small>` : ''}${rows(rest, 3)}</div><button class="btn" data-big="${h.src}:${h.kind}:${esc(h.id)}">Alle Angaben</button>`)
 }
 async function fahr(id) { // Auto wählen, Server starten, reinfahren
   ui.again = () => fahr(id)
-  if (live() && garage(S.active).includes(id)) return enter('', id)
-  if (!car(id)) { toast(LIB.cars.length ? 'Such dir links ein Auto aus.' : 'Hol dir zuerst ein Auto.', true); return LIB.cars.length ? acts.garage() : go('mods') }
+  if (live() && garage(S.active).includes(id) && !S.changed && ['track', 'layout', 'weather', 'minutes', 'mode'].every(k => cfg[k] === S.active[k])) return enter('', id)
+  if (!car(id)) { toast('Such dir erst ein Auto aus.', true); return acts.garage() }
   const on = live()
-  if (on && S.live.players.length && !sure('fahr' + id, 'Dein Auto steht noch nicht auf dem Server. Er startet dafür neu, alle kommen von selbst zurück. Dafür noch einmal klicken.')) return
+  if (on && S.live.players.length && !sure('fahr' + id, 'Der Server startet dafür neu, alle kommen von selbst zurück. Dafür noch einmal klicken.')) return
   if (!on && busy()) {
     await run('/api/stop', {})
     for (let n = 0; n < 60 && busy(); n++) { await new Promise(r => setTimeout(r, 150)); await tick() } // erst wenn der alte weg ist, geht der neue
@@ -174,12 +133,13 @@ function follow() { // nach „Fahren“ und „Laden und reinfahren“ von selb
   }
   const j = ui.want && S.mods.jobs.find(j => j.title === ui.want)
   if (!j || !['done', 'error'].includes(j.state)) return
-  const got = j.results?.find(r => r.kind === 'car' && car(r.id))
+  const got = j.results?.find(r => r.kind === 'car' && car(r.id) || r.kind === 'track' && track(r.id))
   if (j.state === 'done' && !got) return // Bibliothek wird gerade neu eingelesen
   const name = ui.want; ui.want = ''
   if (!got) return toast(`${name}: ${j.text}`, true)
-  ui.hero = { src: 'lib', kind: 'car', id: got.id }
-  if (page === 'home' && document.hasFocus() && !live() && !busy() && !inGame()) fahr(got.id); else toast(`${name} ist installiert.`)
+  if (got.kind === 'car') pickCar(got.id)
+  else if (!live() && !busy()) { const t = track(got.id); change({ track: t.id, layout: (t.layouts.find(bots) || t.layouts[0]).id }) }
+  toast(`${name} ist da und ausgewählt.`)
 }
 async function enter(id, carId, more) { // auf einen Server, eigener = leere Nummer
   ui.last = { id, car: carId }

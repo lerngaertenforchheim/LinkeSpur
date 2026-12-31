@@ -5,7 +5,7 @@
 const F = { pct: v => v + ' %', kmh: v => v + ' km/h', min: v => v + ' min', sec: v => v + ' s', auto: v => v || 'Auto', dmg: v => v ? v + ' %' : 'aus' }
 const MODES = [['traffic', 'Mit Bots', 'KI-Autos fahren als Verkehr mit, wie bei No Hesi'], ['cruise', 'Nur Spieler', 'Freie Fahrt ohne Bots, nur ihr'], ['race', 'Rennen', 'Qualifying und Rennen']]
 const AID = [[0, 'Verboten'], [1, 'Ab Werk'], [2, 'Für alle']], RATE = [[-1, 'Nur im Rennen'], [0, 'Aus'], [100, 'Normal'], [200, 'Doppelt'], [300, 'Dreifach']]
-const TAB = { live: 'Mein Server', track: 'Map', cars: 'Autos', ride: 'Fahrt', phys: 'Physik', sky: 'Himmel', rules: 'Regeln', net: 'Netz', save: 'Profile' }
+const TAB = { live: 'Mein Server', track: 'Map', cars: 'Autos', ride: 'Fahrt', phys: 'Physik', sky: 'Wetter', rules: 'Regeln', net: 'Netz', save: 'Profile' }
 const SETS = [
   { t: 'ride', k: 'mode', a: 'opts', n: 'Modus', v: MODES },
   { t: 'ride', k: 'density', a: 'opts', n: 'Wie voll ist es?', o: 'traffic', v: [[1, 'Leer', 'Nachts um drei'], [2, 'Normal', 'Genug Platz zum Laufenlassen'], [3, 'Dicht', 'Ständig jemand im Weg'], [4, 'Feierabend', 'Nur Lücken, keine Spur frei']] },
@@ -176,8 +176,8 @@ function sync(r, s, all) { // Werte nachziehen, ohne neu zu bauen: Scrollstand u
 const step = (x, now, d) => { const [lo, hi, by] = x.v; return Math.max(lo, Math.min(hi, (d > 0 ? Math.floor(now / by) : Math.ceil(now / by)) * by + d * by)) }
 
 // ---------- Reiter unter „Hosten“ ----------
-function settings(R, tab, s) {
-  paint(R, ['set', tab], () => head(TAB[tab], find('setQ', 'Einstellung suchen, zum Beispiel Kupplung', 'long')) + '<div class="scroll"><div id="setlist"></div></div>')
+function settings(R, tab, s, title) { // mit Titel ist es ein Schritt beim Fahren, ohne Suche
+  paint(R, ['set', tab, title], () => (title ? head(title) : head(TAB[tab], find('setQ', 'Einstellung suchen, zum Beispiel Kupplung', 'long'))) + '<div class="scroll"><div id="setlist"></div></div>')
   const q = ui.setQ.trim(), fits = x => !x.o || ONLY[x.o][0](s)
   const list = SETS.filter(x => (!x.w || x.w(s)) && (q ? hit(q, x.n, x.d || '', x.g || '', TAB[x.t]) : x.t === tab && fits(x)))
   const own = garage(s).filter(car)

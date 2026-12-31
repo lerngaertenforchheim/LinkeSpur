@@ -25,6 +25,9 @@ var arcPages = map[string]string{
 	"pagani": "brands/pagani", "lamborghini": "brands/lamborghini", "mclaren": "brands/mclaren", "nissan": "brands/nissan", "toyota": "brands/toyota",
 	"honda": "brands/honda", "mazda": "brands/mazda", "ford": "brands/ford", "volkswagen": "brands/volkswagen",
 	"hypercars": "cars/hypercars", "autobahn": "tracks/highway", "freeroam": "tracks/freeroam", "touge": "tracks/touge",
+	// Die großen Sammellisten, für „Alle“ beim Aussuchen.
+	"european": "cars/european", "jdm": "cars/jdm", "american": "cars/american", "classic": "cars/classic", "race": "cars/race",
+	"best": "tracks/best", "drift": "tracks/drift", "laser": "tracks/laser-scanned",
 }
 
 var (
