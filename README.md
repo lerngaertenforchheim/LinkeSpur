@@ -11,30 +11,32 @@
 ![1 Laden, 2 Fahren, 3 Einladen](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/los.jpg)
 
 1. **Laden.** Eine Datei, keine Installation. Dein Assetto Corsa findet sie selbst, die Server-Software holt sie beim ersten Start dazu.
-2. **Aussuchen.** Strecke, Autos, Verkehr, Wetter. Alles per Klick.
+2. **Aussuchen.** Auto, Map, Wetter, immer in dieser Reihenfolge. Alles per Klick.
 3. **Losfahren.** Server starten, Code an Freunde schicken, Vollgas.
 
 ## Welten
 
 ![Deine Welt: Tokio, Transfagarasan, Pikes Peak, Haruna, Suzuka, Isle of Man](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/welten.jpg)
 
-Autobahn, Passstraße, Bergrennen, Drift, Rennstrecke. Im Launcher stehen 282 Strecken aus der Community, 119 davon lädst du mit einem Klick. Auch dabei: Akina Downhill, Irohazaka, Hockenheimring, Interlagos, Yokohama Docks, Ebisu. Die große Tokio-Autobahn vom Shutoko Revival Project ist verlinkt. Alles, was schon in deinem Spiel liegt, fährst du sowieso.
+Autobahn, Passstraße, Bergrennen, Drift, Rennstrecke. Im Launcher stehen über 300 Strecken aus der Community, rund 120 davon lädst du mit einem Klick. Auch dabei: Akina Downhill, Irohazaka, Hockenheimring, Interlagos, Yokohama Docks, Ebisu. Die große Tokio-Autobahn vom Shutoko Revival Project ist verlinkt. Alles, was schon in deinem Spiel liegt, fährst du sowieso.
 
 ## Autos
 
 ![Dein Auto: Koenigsegg One:1, BMW M5 E34, Charger 1969, Lancer Evo VIII, Audi RS2, Civic EG](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/autos.jpg)
 
-75 Autos im Katalog, 27 mit einem Klick, dazu jedes Auto aus deinem Spiel. Außerdem Markenlisten von BMW bis Toyota, dort lädst du beim Ersteller, manches kostet Geld.
+Über 300 Autos im Katalog, rund 40 mit einem Klick, dazu jedes Auto aus deinem Spiel. Den Rest lädst du beim Ersteller, manches kostet Geld. „Installiert“ zeigt, was du hast, „Alle“ den ganzen Katalog.
 
 ![Mods mit einem Klick](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/mods.jpg)
 
-![Die Garage im Launcher](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/garage.jpg)
+![Auto aussuchen: das ganze Auto, daneben die Balken](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/8dada8ff02872542caa772c264617ec73a91c200/bilder/ablauf.jpg)
 
 ## Auf der Straße
 
 ![Verkehr auf jeder Spur](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/verkehr.jpg)
 
 Bots fahren mit, wechseln die Spur und machen bei Lichthupe Platz. Dafür braucht die Strecke eine Verkehrslinie. Für 29 bekannte Strecken holt sie der Launcher unter „Fahren“ von selbst.
+
+Beim Fahren zeigt eine kleine Karte die Straße voraus und wie eng die nächste Kurve ist.
 
 ![Dein Server, deine Regeln](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/server.jpg)
 
@@ -78,7 +80,7 @@ Dafür muss dein PC an sein. Jeder braucht Assetto Corsa und den kostenlosen Cus
 <details>
 <summary>Bildnachweis und Lizenzen</summary>
 
-Die Rennbilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps im Garagen-Screenshot sind Beispiele und nicht dabei. Die Fotos unter „Welten“ und „Autos“ zeigen die echten Orte und Autos, nicht die Mods.
+Die Rennbilder sind selbst gerechnet und kommen nicht aus dem Spiel. Autos und Maps im Launcher-Bild sind Beispiele und nicht dabei. Die Fotos unter „Welten“ und „Autos“ zeigen die echten Orte und Autos, nicht die Mods.
 
 Fotos von Wikimedia Commons, zugeschnitten und beschriftet; die beiden Bildtafeln stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/):
 

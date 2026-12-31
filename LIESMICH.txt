@@ -1,18 +1,19 @@
-LINKE SPUR 2.8
+LINKE SPUR 2.9
 Eigener Assetto-Corsa-Server mit Bots oder nur mit Freunden, per Klick.
 
-Oben links gibt es zwei Bereiche: "Fahren" ist für dich als Fahrer, "Hosten" für
-deinen Server. Darunter steht nur, was zum gewählten Bereich gehört.
+Am Anfang wählst du "Fahren" (du als Fahrer) oder "Hosten" (dein Server). Oben
+links wechselst du jederzeit, darunter steht nur, was zum Bereich gehört.
 
 Losfahren
 1. LinkeSpur.exe starten. Installieren muss man nichts.
 2. "Einstellungen", "Check" ansehen. Rote Punkte zuerst beheben.
-3. Unter "Fahren" links in der Garage ein Auto anklicken, unten "Mit Bots" oder
-   "Nur Spieler" wählen, "Fahren". Beim ersten Mal wird die Server-Software
-   geladen. Danach startet Assetto Corsa von selbst mit diesem Auto.
+3. "Fahren": nacheinander Auto, Map und Wetter aussuchen, unten "Weiter" oder
+   "Zurück". "Installiert" zeigt, was du hast, "Alle", was es zum Laden gibt.
+   Unten "Mit Bots" oder "Nur Spieler" wählen, dann "Fahren". Beim ersten Mal
+   wird die Server-Software geladen. Danach startet Assetto Corsa von selbst.
 
 Freunde einladen (einer macht den Server auf)
-1. "Hosten", Map und Autos aussuchen, "Server starten".
+1. "Hosten", Autos, Map und Wetter aussuchen, "Server starten".
 2. "Einladung kopieren" und verschicken. Der Code bleibt immer derselbe.
 
 Lobby
@@ -66,11 +67,14 @@ Alles steckt im Spiel im Menü "Linke Spur": Chat öffnen, Glühbirne anklicken.
 - Passivmodus im Menü: Andere Spieler fahren durch dich durch.
 - Radar: Kommt jemand dicht neben dich oder schnell von hinten, siehst du es
   unten rechts. Abschalten im Chat unter der Glühbirne.
+- Kurven: Eine kleine Karte zeigt die Straße voraus und wie eng die nächste
+  Kurve ist. Braucht eine Map mit Fahrlinie. Abschalten im Menü "Linke Spur",
+  für alle unter "Hosten", "Regeln".
 - Punkte gibt es auch fürs Driften.
 - Strg + Umschalt + S speichert die letzten 30 Sekunden als Wiederholung.
 
 Server einstellen
-"Hosten" hat eigene Seiten für Fahrt, Physik, Himmel, Regeln, Netz und Profile.
+"Hosten" hat eigene Seiten für Fahrt, Physik, Wetter, Regeln, Netz und Profile.
 Die Suche rechts oben findet jede Einstellung.
 - Physik: "Locker", "Straße" oder "Echt", darunter alles einzeln.
 - Läuft der Server, änderst du dort Uhrzeit, Wetter, Regenstärke, Verkehr und
@@ -137,6 +141,9 @@ Grafik
   Cockpit in die Kurve schaut. Beides kannst du einzeln ausschalten.
 - Stufe: "Sparsam", "Schnell", "Schön" oder "Foto". Der Launcher sagt, welche zu
   deinem PC passt, misst beim Fahren die FPS mit und rät danach, was hilft.
+- Große Maps flüssig halten: Mit Stufe oder Look gehen bei großen Maps
+  Weitsicht, Bäume und Schatten für die Fahrt etwas zurück, danach ist alles
+  wie vorher. Abschaltbar.
 - Look: wie das Bild im Spiel aussieht, mit Vorher und Nachher. Wirkt sofort,
   auch mitten in der Fahrt.
 - Himmel: "Linke Spur" ist gratis und zeichnet Volumen-Wolken. Fällt er aus,
@@ -144,7 +151,7 @@ Grafik
   von ihren Erstellern. Liegen sie im Spielordner, stellt ein Klick sie ein.
   Nicht in den Content Manager ziehen, das kostet viele FPS.
 - Stimmung: acht Bilder von Mittag bis Nacht. Ein Klick stellt Uhrzeit, Wetter
-  und Look, bei laufendem Server sofort und für alle. Steht auch unter "Hosten".
+  und Look, bei laufendem Server sofort und für alle. Steht auch beim Wetter.
 - Custom Shaders Patch: Ein Klick lädt ihn direkt vom Ersteller und baut ihn ein.
   Die alte Fassung bleibt gesichert, "Zurück auf" holt sie wieder. Pfützen und
   echten Regen auf der Scheibe hat nur die bezahlte Vorschau des Patches, "Brutal"
