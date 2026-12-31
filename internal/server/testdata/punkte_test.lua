@@ -6,7 +6,7 @@ function vec2(x, y) return { x = x, y = y } end
 function rgbm(r, g, b, m) return { r, g, b, m } end
 math.dot = function (a, b) return a.x * b.x + a.y * b.y + a.z * b.z end
 
-local cars, chat, namen, gesendet, speicher, texte = {}, {}, {}, {}, {}, {}
+local cars, chat, namen, gesendet, speicher, texte, groessen = {}, {}, {}, {}, {}, {}, {}
 local druecken, waehlen, menue, empfang, uhrzeit = nil, nil, nil, nil, 1766900000
 local sim = setmetatable({ isPaused = false, carsCount = 3, cameraMode = 1, focusedCar = 0, rainIntensity = 0 },
   { __index = function (_, k) if k ~= 'isReplayActive' then error('kein Feld ' .. k) end end })
@@ -28,7 +28,7 @@ local function neu()   -- wie nach einem frischen Start des Spiels, der Speicher
   ui = setmetatable({
     transparentWindow = function (_, _, _, _, _, f) f() end, ButtonFlags = { Active = 1 }, Icons = { Info = 1, Stopwatch = 2 }, OnlineExtraFlags = { Tool = 1 },
     measureDWriteText = function (t, s) return vec2(#t * s / 2, s) end,
-    dwriteDrawText = function (t) texte[#texte + 1] = t end, text = function (t) texte[#texte + 1] = t end,
+    dwriteDrawText = function (t, g) texte[#texte + 1] = t groessen[t] = g end, text = function (t) texte[#texte + 1] = t end,
     button = function (t) texte[#texte + 1] = '[' .. t .. ']' return t == druecken end,
     radioButton = function (t, an) texte[#texte + 1] = (an and '(x)' or '( )') .. t return waehlen and t:match(waehlen) ~= nil end,
     registerOnlineExtra = function (_, _, _, f) menue = f end
@@ -44,7 +44,7 @@ local function drive(sek, each)
     script.update(1 / 60)
   end
 end
-local function sieht() texte = {} script.drawUI() return table.concat(texte, '|') end
+local function sieht() texte, groessen = {}, {} script.drawUI() return table.concat(texte, '|') end
 local function hat(muster, was) local t = sieht() assert(t:find(muster), (was or 'Anzeige') .. ': ' .. t) end
 local function stand() return gesendet[#gesendet] end
 local function punkte() drive(0) gesendet = {} drive(2.1) return stand().punkte end
@@ -86,6 +86,7 @@ neu() cars = { [0] = car(0, 0, 60), car(20, 3, 30), FERN() } drive(6) assert(pun
 local function rumms() cars[0].collisionDepth, cars[0].speedKmh = 0.1, 40 drive(0.1) cars[0].collisionDepth = 0 end
 local function los(n) cars = { [0] = car(0, 0, 180), car(40, 2.0, 90), n or FERN() } drive(3) end
 speicher = {} neu() los() rumms() hat('noch 2 Leben') hat('x1,0')
+assert(groessen['Crash, noch 2 Leben'] >= 48, 'die Strafe steht groß im Bild') drive(2.5) assert(not sieht():find('Crash'), 'und geht wieder')
 drive(15) hat('Gas! Noch %d s') assert(#chat == 0)
 drive(8) hat('Zu langsam|Endlos|Bestleistung!') hat('Strecke|%d+ km/h|im Schnitt|1|überholt|0,20 m|knappster|x1,3')
 assert(#chat == 1 and chat[1]:match('^Bestleistung: 5%d%d Punkte %(Endlos, 0:%d%d min, 0,%d km, %d+ km/h, 1 überholt, Kombi 1,3%)$'), chat[1])

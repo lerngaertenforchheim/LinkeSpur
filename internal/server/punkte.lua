@@ -93,6 +93,10 @@ local hier = nil                    -- wo das Auto im letzten Bild war
 
 local function melde(text, farbe) zettel.text, zettel.farbe, zettel.alter = text, farbe or WEISS, 0 end
 
+-- Eine Strafe steht groß mitten im Bild, die sieht man auch bei 250.
+local knall = { text = '', alter = 99 }
+local function strafe(text) knall.text, knall.alter = text, 0 end
+
 local funk = ac.OnlineEvent({
   key = ac.StructItem.key('linkeSpurPunkte2'),
   punkte = ac.StructItem.int32(),
@@ -246,10 +250,14 @@ local function crash()
   lauf.geduld, lauf.langsam = ERHOLUNG, 0 -- Zeit, wieder auf Tempo zu kommen
   if CRASH == 'egal' then return end
   lauf.kombi = 1
-  if CRASH == 'kombi' then return melde('Crash, Kombi weg', ROT) end
+  if CRASH == 'kombi' then return strafe('Crash, Kombi weg') end
   lauf.leben = lauf.leben - 1
-  if lauf.leben <= 0 then return beende(LEBEN == 3 and 'Dritter Crash' or 'Letzter Crash', ROT) end
-  melde('Crash, noch ' .. (lauf.leben == 1 and 'ein Leben' or lauf.leben .. ' Leben'), ROT)
+  if lauf.leben <= 0 then
+    local ende = LEBEN == 3 and 'Dritter Crash' or 'Letzter Crash'
+    strafe(ende)
+    return beende(ende, ROT)
+  end
+  strafe('Crash, noch ' .. (lauf.leben == 1 and 'ein Leben' or lauf.leben .. ' Leben'))
 end
 
 local function gesprungen()
@@ -264,6 +272,7 @@ function script.update(dt)
   local v, p, l = ich.speedKmh, ich.position, ich.look
 
   zeitlos, zettel.alter, sendezeit = zeitlos + dt, zettel.alter + dt, sendezeit + dt
+  knall.alter = knall.alter + dt
   if bericht then
     bericht.alter = bericht.alter + dt
     if bericht.alter > 14 then bericht = nil end
@@ -412,6 +421,16 @@ function script.drawUI()
   local steht = ich.speedKmh < 4 and not lauf
   if a.id == 'frei' and not steht and not bericht then return end
   local fenster = ac.getUI().windowSize
+
+  if knall.alter < 2.2 then
+    ui.transparentWindow('linkeSpurStrafe', vec2(fenster.x / 2 - 400, fenster.y * 0.3), vec2(800, 90), true, false, function ()
+      ui.pushDWriteFont('Bahnschrift')
+      local b = breite(knall.text, 54)
+      flaeche(400 - b / 2 - 28, 0, b + 56, 86)
+      mitte(knall.text, 54, 400, 10, ROT)
+      ui.popDWriteFont()
+    end)
+  end
 
   local liste = {}
   if a.id ~= 'frei' and wie == 'voll' then
