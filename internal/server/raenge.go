@@ -18,9 +18,10 @@ var Raenge = map[string][]int{
 }
 
 // pointsScript gibt dem Skript für die Punkte die Ränge mit.
-func pointsScript() []byte {
+func pointsScript(s Settings) []byte {
+	s = s.strafen()
 	list := func(v []int) string { return strings.Trim(strings.ReplaceAll(fmt.Sprint(v), " ", ", "), "[]") }
-	head := fmt.Sprintf("local REGELN = { raenge = { sprint = { %s }, lang = { %s }, endlos = { %s } }, namen = { \"%s\" } }\n",
-		list(Raenge["sprint"]), list(Raenge["lang"]), list(Raenge["endlos"]), strings.Join(Rangnamen, `", "`))
+	head := fmt.Sprintf("local REGELN = { crash = \"%s\", leben = %d, raenge = { sprint = { %s }, lang = { %s }, endlos = { %s } }, namen = { \"%s\" } }\n",
+		s.CrashCost, s.Lives, list(Raenge["sprint"]), list(Raenge["lang"]), list(Raenge["endlos"]), strings.Join(Rangnamen, `", "`))
 	return append([]byte(head), punkte...)
 }

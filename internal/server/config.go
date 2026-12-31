@@ -69,13 +69,14 @@ func serverCfg(s Settings, p Plan, admin string) string {
 	w("DAMAGE_MULTIPLIER=%d", s.Damage)
 	// Ohne RACE_GAS_PENALTY_DISABLED nimmt das Spiel nach einem Abkürzer für
 	// ein paar Sekunden das Gas weg. Das will nur, wer es ausdrücklich wählt.
-	if race && s.Cuts != "egal" {
+	strafe := s.strafen()
+	if race && strafe.Cuts != "egal" {
 		w("ALLOWED_TYRES_OUT=3")
 	} else {
 		w("ALLOWED_TYRES_OUT=-1")
 	}
-	w("RACE_GAS_PENALTY_DISABLED=%d", b2i(!race || s.Cuts != "gas"))
-	w("START_RULE=%d", s.JumpStart)
+	w("RACE_GAS_PENALTY_DISABLED=%d", b2i(!race || strafe.Cuts != "gas"))
+	w("START_RULE=%d", strafe.JumpStart)
 	w("RACE_EXTRA_LAP=%d", b2i(race && s.RaceBy == "time" && s.ExtraLap))
 	w("REVERSED_GRID_RACE_POSITIONS=%d", s.Reversed*b2i(race))
 	w("REGISTER_TO_LOBBY=0")
@@ -301,7 +302,7 @@ func cspExtra(s Settings, ext map[string]int, orte []game.Ort) string {
 	// Das Spiel misst Falschfahren an der Ideallinie der Map und irrt sich:
 	// auf der Gegenfahrbahn, an Kreuzungen, auf engen Pässen. Darum auch im
 	// Rennen nur, wenn der Host es so will.
-	if s.WrongWay {
+	if s.NoPenalties || s.WrongWay {
 		w("ALLOW_WRONG_WAY = 1")
 	}
 	if s.NoTeleport {
@@ -362,7 +363,7 @@ func cspExtra(s Settings, ext map[string]int, orte []game.Ort) string {
 		w("")
 	}
 	if s.Mode == "traffic" && s.Score {
-		script("LINKESPUR", "punkte.lua", pointsScript())
+		script("LINKESPUR", "punkte.lua", pointsScript(s))
 	}
 	if !race && (s.Games || s.Drift) {
 		script("LINKESPUR_SPIELE", "spiele.lua", gamesScript(s))
@@ -433,10 +434,16 @@ func Rules(s Settings) []string {
 	add(s.NoTeleport, "kein Zurück in die Box")
 	add(s.Headlights, "Licht ist Pflicht")
 	add(s.AFK > 0, "wer %d Minuten nichts tut, fliegt", s.AFK)
+	add(s.NoPenalties, "keine Strafen")
+	if s.Mode == "traffic" && s.Score && !s.NoPenalties {
+		add(s.CrashCost == "egal", "Crashes kosten nichts")
+		add(s.CrashCost == "kombi", "Crash kostet die Kombi")
+		add(s.CrashCost == "leben" && s.Lives != 3, "Leben je Lauf: %d", s.Lives)
+	}
 	if s.Mode == "race" {
 		add(s.RaceBy == "laps", "%d Runden", s.Laps)
 		add(s.RaceBy == "time", "%d Minuten", s.RaceMinutes)
-		add(s.Cuts == "gas", "Abkürzen kostet Gas")
+		add(s.strafen().Cuts == "gas", "Abkürzen kostet Gas")
 		add(s.Reversed > 0, "zweites Rennen gedreht")
 	}
 	return out
@@ -596,7 +603,7 @@ func Write(a Lauf) error {
 	raw, _ := json.Marshal(info)
 	files["wwwroot/linkespur/info.json"] = string(raw)
 	files["wwwroot/linkespur/runde.json"] = string(Runde{Run: a.Run}.JSON())
-	files["wwwroot/linkespur/punkte.lua"] = string(pointsScript())
+	files["wwwroot/linkespur/punkte.lua"] = string(pointsScript(s))
 	files["wwwroot/linkespur/helfer.lua"] = string(helperScript(s, ext, orte))
 	files["wwwroot/linkespur/spiele.lua"] = string(gamesScript(s))
 	files["wwwroot/linkespur/radar.lua"] = string(radar)
