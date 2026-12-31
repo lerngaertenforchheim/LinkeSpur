@@ -417,3 +417,21 @@ func TestExplainKnowsGermanWindows(t *testing.T) {
 		}
 	}
 }
+
+// Jedes Verkehrsauto bekommt seine eigene Höhe, sonst steckt es im Boden.
+func TestBotsDoNotSink(t *testing.T) {
+	s := Defaults()
+	s.Mode = "traffic"
+	p := Plan{Players: 2, Traffic: 3}
+	c := extraCfg(s, p, extra{rides: map[string]float64{"laster": 1.1, "klein": 0.42}})
+	for _, want := range []string{"CarSpecificOverrides:\r\n", "- Model: 'klein'\r\n    SplineHeightOffsetMeters: -0.080", "- Model: 'laster'\r\n    SplineHeightOffsetMeters: 0.600"} {
+		if !strings.Contains(strings.ReplaceAll(c, "\r\n", "\n"), strings.ReplaceAll(want, "\r\n", "\n")) {
+			t.Fatalf("%q fehlt:\n%s", want, c)
+		}
+	}
+	s.BotHeight = 10
+	c = strings.ReplaceAll(extraCfg(s, p, extra{rides: map[string]float64{"laster": 1.1}}), "\r\n", "\n")
+	if !strings.Contains(c, "  SplineHeightOffsetMeters: 0.100\n") || !strings.Contains(c, "    SplineHeightOffsetMeters: 0.700") {
+		t.Fatal(c)
+	}
+}

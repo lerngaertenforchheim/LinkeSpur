@@ -37,6 +37,7 @@ type Settings struct {
 	CornerSpeed  int  `json:"cornerSpeed"`  // Kurventempo in Prozent
 	Gap          int  `json:"gap"`          // Abstand in Prozent
 	CrashStop    int  `json:"crashStop"`    // Sekunden, die ein gerammtes Auto steht
+	BotHeight    int  `json:"botHeight"`    // Zentimeter, die der Verkehr höher fährt
 	TwoWay       bool `json:"twoWay"`
 	RushHour     bool `json:"rushHour"`
 	Flash        bool `json:"flash"`      // Lichthupe: Der Verkehr macht Platz
@@ -183,7 +184,7 @@ func (s *Settings) Normalize() {
 		lo, hi int
 	}{
 		{&s.People, 1, 32}, {&s.Density, 1, 4}, {&s.TrafficCount, 0, 200}, {&s.PerPlayer, 0, 60}, {&s.Speed, 30, 200},
-		{&s.LaneGap, 0, 60}, {&s.SpeedSpread, 0, 50}, {&s.CornerSpeed, 30, 150}, {&s.Gap, 40, 300}, {&s.CrashStop, 0, 30}, {&s.LaneChange, 0, 2},
+		{&s.LaneGap, 0, 60}, {&s.SpeedSpread, 0, 50}, {&s.CornerSpeed, 30, 150}, {&s.Gap, 40, 300}, {&s.CrashStop, 0, 30}, {&s.LaneChange, 0, 2}, {&s.BotHeight, -30, 60},
 		{&s.TimeSpeed, 0, 60}, {&s.WeatherEvery, 0, 120}, {&s.Temp, 0, 45}, {&s.Wind, 0, 40}, {&s.RainPct, 0, 100},
 		{&s.ABS, 0, 2}, {&s.TC, 0, 2}, {&s.Grip, 80, 100}, {&s.TyreWear, -1, 500}, {&s.Fuel, -1, 500}, {&s.Damage, 0, 100}, {&s.Slipstream, 0, 300},
 		{&s.AFK, 0, 60}, {&s.MapEvery, 0, 240}, {&s.Warmup, 0, 60}, {&s.Quali, 0, 120}, {&s.Laps, 1, 200}, {&s.RaceMinutes, 5, 240}, {&s.WaitTime, 10, 300},

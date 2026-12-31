@@ -191,6 +191,7 @@ type extra struct {
 	country string
 	moves   bool    // mit Zusatz für den Verkehr
 	gap     float64 // Meter zwischen zwei Punkten der Traffic-Linie
+	rides   map[string]float64
 }
 
 func extraCfg(s Settings, p Plan, x extra) string {
@@ -256,6 +257,19 @@ func extraCfg(s Settings, p Plan, x extra) string {
 	}
 	if s.PerPlayer > 0 {
 		w("  AiPerPlayerTargetCount: %d", s.PerPlayer)
+	}
+	// Die Linie liegt für ein übliches Auto richtig. Höher und tiefer gebaute
+	// Verkehrsautos bekommen ihren eigenen Wert, sonst stecken sie im Boden.
+	lift := float64(s.BotHeight) / 100
+	if s.BotHeight != 0 {
+		w("  SplineHeightOffsetMeters: %.3f", lift)
+	}
+	if len(x.rides) > 0 {
+		w("  CarSpecificOverrides:")
+		for _, id := range slices.Sorted(maps.Keys(x.rides)) {
+			w("  - Model: '%s'", strings.ReplaceAll(id, "'", "''"))
+			w("    SplineHeightOffsetMeters: %.3f", x.rides[id]-game.RideHeight+lift)
+		}
 	}
 	if r := s.Rush(s.Minutes); r < 1 {
 		w("  TrafficDensity: %.2f", r)
@@ -531,7 +545,7 @@ func Write(a Lauf) error {
 	files := map[string]string{
 		"cfg/server_cfg.ini":        serverCfg(s, p, a.Admin),
 		"cfg/entry_list.ini":        entryList(list, rights(len(orte) > 0, s.Paint && s.Mode != "race")),
-		"cfg/extra_cfg.yml":         extraCfg(s, p, extra{a.Rcon, country, moves, lineGap(root, a.Splines, s, p)}),
+		"cfg/extra_cfg.yml":         extraCfg(s, p, extra{a.Rcon, country, moves, lineGap(root, a.Splines, s, p), botRides(root, s, p, list)}),
 		"cfg/csp_extra_options.ini": cspExtra(s, ext, orte),
 	}
 	limit, _ := json.Marshal(map[string]any{"description": "", "downloadSpeedLimit": 0, "downloadPasswordOnly": s.Password != ""})
@@ -677,16 +691,39 @@ func mirror(dir, root, splines string, s Settings, p Plan, list []entry) error {
 		return err
 	}
 	_, own := game.ImportedSpline(splines, s.Track, s.Layout)
+	var copies []string
 	for _, f := range lines {
 		name := filepath.Base(f)
 		if own { // heißt in unserem Ordner nach der Map
 			name = "fast_lane" + filepath.Ext(f)
 		}
-		if err := game.CopyLine(f, filepath.Join(ai, name)); err != nil {
+		to := filepath.Join(ai, name)
+		if err := game.CopyLine(f, to); err != nil {
 			return err
 		}
+		copies = append(copies, to)
 	}
+	// Nur die Kopien im Serverordner. Lässt sich die Straße nicht messen,
+	// bleibt die Linie, wie sie ist: lieber so fahren als gar nicht.
+	game.Lift(root, s.Track, s.Layout, copies)
 	return nil
+}
+
+// botRides nennt für jedes Verkehrsauto die Höhe seiner Mitte über der Straße.
+func botRides(root string, s Settings, p Plan, list []entry) map[string]float64 {
+	out := map[string]float64{}
+	if !s.bots(p) {
+		return out
+	}
+	for _, e := range list {
+		if _, done := out[e.Model]; !e.AI || done {
+			continue
+		}
+		if h := game.CarHeight(root, e.Model); h > 0 {
+			out[e.Model] = h
+		}
+	}
+	return out
 }
 
 // lineFiles nennt die Dateien der Traffic-Linie, mit der diese Map fährt.

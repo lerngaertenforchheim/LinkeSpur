@@ -41,6 +41,7 @@ const SETS = [
   { t: 'ride', g: 'Verkehr genauer', k: 'speedSpread', a: 'range', n: 'Unterschiedliches Tempo', d: 'Nicht jeder fährt gleich schnell', o: 'traffic', v: [0, 50, 5, v => v ? '± ' + v + ' %' : 'alle gleich'] },
   { t: 'ride', g: 'Verkehr genauer', k: 'cornerSpeed', a: 'range', n: 'Tempo in Kurven', d: 'Niedriger heißt: Der Verkehr bremst mehr', o: 'traffic', v: [30, 150, 5, F.pct] },
   { t: 'ride', g: 'Verkehr genauer', k: 'crashStop', a: 'range', n: 'Stehen nach einem Crash', d: 'So lange blockiert ein gerammtes Auto die Spur', o: 'traffic', v: [0, 30, 1, F.sec] },
+  { t: 'ride', g: 'Verkehr genauer', k: 'botHeight', a: 'range', n: 'Höhe der Bots', d: 'Die Straße der Map wird gemessen. Nur ändern, falls Bots trotzdem im Boden stecken oder schweben.', o: 'traffic', v: [-30, 60, 2, v => v ? (v > 0 ? '+ ' : '− ') + Math.abs(v) + ' cm' : 'automatisch'] },
   { t: 'ride', g: 'Verkehr genauer', k: 'dayLights', a: 'sw', n: 'Verkehr fährt auch tags mit Licht', o: 'traffic' },
 
   { t: 'phys', g: 'Motor und Fahrwerk', k: 'extPhysics', a: 'sw', n: 'Erweiterte Physik erlauben', d: 'Moderne Mods bringen Motor, Getriebe und Reifen selbst mit. Ohne die Erlaubnis nehmen manche davon kein Gas an.' },
