@@ -50,13 +50,24 @@ ac = {
   getUI = function () return { windowSize = vec2(1920, 1080) } end, sendChatMessage = merke('sendChatMessage'),
   reconnectTo = merke('reconnectTo'), setClipboardText = merke('setClipboardText'), SpawnSet = { Pits = 'PIT' }
 }
+-- Die Map ist eine ebene Straße auf Höhe 0, weit darunter liegt noch Gelände.
+local STRASSE, GELAENDE = true, false
+local function strahl(p, richtung, weit)
+  for _, h in ipairs({ STRASSE and 0 or false, GELAENDE and -10 or false }) do
+    if h then
+      local d = richtung.y < 0 and p.y - h or h - p.y
+      if d >= 0 and d <= weit then return d end
+    end
+  end
+  return -1
+end
 -- Dreht sich das Auto nach dem Sprung falsch herum, muss das Skript es merken
 local UMGEKEHRT = false
 physics = {
   allowed = function () return true end, resetCarState = merke('resetCarState'), setCarFuel = merke('setCarFuel'),
   setCarPosition = function (i, p, d) merke('setCarPosition')(i, p, d) cars[0].position = p cars[0].look = UMGEKEHRT and d or d * -1 end,
   setCarVelocity = function (i, v) merke('setCarVelocity')(i, v) cars[0].velocity, cars[0].speedKmh = v, math.sqrt(v:lengthSquared()) * 3.6 end,
-  teleportCarTo = merke('teleportCarTo'), disableCarCollisions = merke('disableCarCollisions')
+  teleportCarTo = merke('teleportCarTo'), disableCarCollisions = merke('disableCarCollisions'), raycastTrack = strahl
 }
 ui = {
   Icons = { Info = 'i' }, OnlineExtraFlags = { Tool = 2 }, KeyIndex = { End = 35 }, sameLine = function () end,
@@ -216,6 +227,37 @@ else
   -- Nach einem Sprung führt kein Weg an die alte Stelle zurück.
   fahre(6) cars[0].position, cars[0].speedKmh, cars[0].velocity = vec3(4000, 0, 0), 0, vec3(0, 0, 0) fahre(1) rufe, meldungen = {}, {}
   taste = true fahre(0.1) assert(not gerufen('setCarPosition') and meldungen[1]:match('Nimm die Box'), meldungen[1])
+end
+
+-- Durch die Map gefallen: sofort zurück, ohne Tastendruck. Im Rennen nicht.
+local function losfahren()
+  cars[0] = auto({ speedKmh = 180, velocity = vec3(0, 0, 50) })
+  fahre(8) rufe, meldungen, UMGEKEHRT = {}, {}, false
+end
+local function faellt(y, vy)
+  cars[0].position, cars[0].speedKmh, cars[0].velocity = vec3(0, y, cars[0].position.z), 30, vec3(0, vy, 0)
+  script.update(1 / 60) zeit = zeit + 1 / 60
+  return gerufen('setCarPosition')
+end
+if MODUS ~= 'race' then
+  losfahren()
+  assert(not faellt(3, -8), 'ein Sprung über der Straße ist kein Fall')
+  losfahren()
+  GELAENDE = false
+  local z = faellt(-3, -8)
+  assert(z and z[3].y > 0 and meldungen[1]:match('unter der Map'), 'durch die Straße ins Leere')
+  assert(gerufen('disableCarCollisions', 0)[3] == true and gerufen('setCarVelocity')[3].z > 20)
+  rufe = {}
+  assert(not faellt(-3, -8) and gerufen('teleportCarTo'), 'gleich wieder durch: in die Box')
+  zeit = zeit + 10 fahre(10)
+  GELAENDE = true
+  losfahren() crash()
+  assert(faellt(-1.6, 0), 'unter der Straße auf dem Gelände')
+  fahre(10) losfahren()
+  assert(not faellt(-1.6, 0), 'ohne Crash kann das eine Senke unter einer Brücke sein')
+  GELAENDE = false
+else
+  losfahren() assert(not faellt(-3, -8), 'im Rennen holt nur der Patch zurück')
 end
 
 -- Passivmodus: Mitspieler gehen durch, der Verkehr bleibt fest

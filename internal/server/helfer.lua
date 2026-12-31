@@ -157,6 +157,22 @@ local function pruefeSprung(dt)
   end
 end
 
+-- Abstand bis zur nächsten Fläche der Map, -1 wenn keine, nil wenn der Patch
+-- das nicht kann.
+local UNTEN, OBEN = vec3(0, -1, 0), vec3(0, 1, 0)
+local function abstand(ort, richtung, weit)
+  local ok, d = rufe(physics, 'raycastTrack', ort, richtung, weit)
+  if ok then return d end
+end
+
+-- Die Linie der Map liegt manchmal unter dem Asphalt. Darum wird von oben
+-- nachgemessen, wo die Straße wirklich ist.
+local function aufAsphalt(p)
+  local d = abstand(p + vec3(0, 3, 0), UNTEN, 8)
+  if d and d >= 0 and d < 3 then return vec3(p.x, p.y + 3 - d, p.z) end
+  return p
+end
+
 local function aufDieFahrbahn()
   local auto = ac.getCar(0)
   local ok, weg = rufe(ac, 'worldCoordinateToTrackProgress', auto.position)
@@ -167,7 +183,7 @@ local function aufDieFahrbahn()
   if richtung:lengthSquared() < 0.01 or not da:closerToThan(auto.position, 400) then return false end
   richtung = richtung:normalize()
   if math.dot(richtung, auto.look) < 0 then richtung = richtung * -1 end
-  return springe(da + vec3(0, 0.4, 0), richtung)
+  return springe(aufAsphalt(da) + vec3(0, 0.4, 0), richtung)
 end
 
 local function zurBox() return (rufe(physics, 'teleportCarTo', 0, feld(feld(ac, 'SpawnSet', {}), 'Pits', 'PIT'))) end
@@ -175,7 +191,7 @@ local function zurBox() return (rufe(physics, 'teleportCarTo', 0, feld(feld(ac, 
 local function zuFreund(i)
   local c = ac.getCar(i)
   if not c then return false end
-  return springe(c.position - c.look * 9 + vec3(0, 0.4, 0), c.look)
+  return springe(aufAsphalt(c.position - c.look * 9) + vec3(0, 0.4, 0), c.look)
 end
 
 -- Orte hat die Server-Szene vermessen, mit mehreren Stellplätzen je Ort.
@@ -235,7 +251,8 @@ local function merkeSpur(dt)
   if liegt > 1.5 then hilfe = math.max(hilfe, 3) end
   if spurTakt >= 0.25 then
     spurTakt = 0
-    if v > 30 and not beruehrt and oben > 0.8 and feld(a, 'wheelsOutside', 0) < 3 and zeit - einschlag > 3 then
+    if v > 30 and not beruehrt and oben > 0.8 and feld(a, 'wheelsOutside', 0) < 3 and zeit - einschlag > 3
+      and (abstand(a.position + vec3(0, 0.5, 0), UNTEN, 4) or 0) >= 0 then
       spur[#spur + 1] = { zeit = zeit, ort = kopie(a.position), richtung = kopie(a.look), tempo = kopie(a.velocity) }
       if #spur > 80 then table.remove(spur, 1) end
     end
@@ -286,8 +303,38 @@ local function zurueckOderSagen()
   end
 end
 
+-- Nach manchen Crashs drückt das Spiel ein Auto durch die Straße. Der Patch
+-- setzt es erst nach fünf Metern Fall in die Box. Hier geht es sofort dorthin
+-- zurück, wo es eben noch gefahren ist.
+local gefangen = -99
+local function durchDieMap(a, ziel)
+  local tiefer = ziel.ort.y - a.position.y
+  local drunter = abstand(a.position + vec3(0, 0.5, 0), UNTEN, 80)
+  if not drunter then return false end
+  -- Unter sich nichts mehr und am Fallen.
+  if drunter < 0 then return tiefer > 1 and feld(feld(a, 'velocity', {}), 'y', 0) < -4 end
+  -- Oder kurz nach einem Crash dicht über dem Dach eine Fläche: unter der Straße.
+  local decke = abstand(a.position + vec3(0, 0.7, 0), OBEN, 2)
+  return tiefer > 1.5 and zeit - einschlag < 8 and decke ~= nil and decke >= 0
+end
+
+local function faengt()
+  local a, ziel = ac.getCar(0), spur[#spur]
+  if REGELN.retten == false or REGELN.rennen or not a or not ziel or not fahrbereit() then return end
+  if not durchDieMap(a, ziel) then return end
+  -- Gleich wieder durch? Dann liegt es an der Stelle, ab in die Box.
+  if zeit - gefangen < 6 then zurBox() spur = {} return end
+  gefangen = zeit
+  rufe(physics, 'disableCarCollisions', 0, true, true)
+  schutz = 3
+  if not springe(ziel.ort + vec3(0, 0.15, 0), ziel.richtung, ziel.tempo * 0.5) then return end
+  hier, tempi, erster, einschlag, hilfe, liegt = ziel.ort, {}, -99, -99, 0, 0
+  melde('Zurück auf die Straße', 'Du warst unter der Map.')
+end
+
 local function wacheZurueck(dt)
   merkeSpur(dt)
+  faengt()
   if not darfZurueck() then return end
   local ok, gedrueckt = pcall(function () return taste:pressed() end)
   local auto = vonSelbst:get() and hilfe > 0 and (liegt > 1.5 or zeit - einschlag > 1.5 and zeit - einschlag < 6 and feld(ac.getCar(0), 'speedKmh', 0) < 25)

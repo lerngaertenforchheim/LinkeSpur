@@ -407,8 +407,8 @@ func helperScript(s Settings, ext map[string]int, orte []game.Ort) []byte {
 		}
 		places.WriteString("}, ")
 	}
-	head := fmt.Sprintf("local REGELN = { rennen = %t, geister = %t, menue = %t, physik = %t, springen = %t, wahl = %t, eigene = { %s} }\n",
-		s.Mode == "race", s.Contact == "aus", s.Helper, s.ExtPhysics, !s.NoTeleport, s.MapVote, own.String())
+	head := fmt.Sprintf("local REGELN = { rennen = %t, geister = %t, menue = %t, physik = %t, springen = %t, wahl = %t, retten = %t, eigene = { %s} }\n",
+		s.Mode == "race", s.Contact == "aus", s.Helper, s.ExtPhysics, !s.NoTeleport, s.MapVote, s.Rescue, own.String())
 	head += "local ORTE = { " + places.String() + "}\n"
 	return append([]byte(head), helfer...)
 }
