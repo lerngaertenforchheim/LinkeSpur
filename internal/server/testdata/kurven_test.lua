@@ -30,6 +30,7 @@ local function ort(w)
 end
 
 local cars, linien, dreiecke, texte, speicher, menue, keineLinie = {}, {}, 0, {}, {}, nil, false
+local autoX = 0 -- wo das erste Dreieck steht: das Auto auf der Karte
 local simFelder = { isReplayActive = false, focusedCar = 0, trackLengthM = 0 }
 local sim = setmetatable({}, { __index = function (_, k) local v = simFelder[k] if v == nil then error('sim hat kein Feld ' .. k) end return v end })
 ac = {
@@ -55,7 +56,7 @@ ui = {
   transparentWindow = function (_, _, _, _, _, f) f() end,
   drawRectFilled = function () end,
   drawLine = function (a, b, farbe, dick) linien[#linien + 1] = { a = a, b = b, farbe = farbe, dick = dick } end,
-  drawTriangleFilled = function () dreiecke = dreiecke + 1 end,
+  drawTriangleFilled = function (spitze) dreiecke = dreiecke + 1 if dreiecke == 1 then autoX = spitze.x end end,
   pushDWriteFont = function () end, popDWriteFont = function () end,
   dwriteDrawText = function (t) texte[#texte + 1] = t end, text = function () end,
   checkbox = function () return true end,
@@ -93,12 +94,20 @@ assert(t:match('Mittel rechts'), 'mittlere Rechtskurve: ' .. t)
 assert(math.abs(meter(t) - 100) <= 20, 'Entfernung: ' .. t)
 assert(#linien > 20 and dreiecke == 2, 'Karte, Auto und Pfeil: ' .. #linien .. ' ' .. dreiecke)
 assert(hat({ 1, 0.82, 0.12 }), 'die Kurve ist auf der Karte gelb')
-for _, l in ipairs(linien) do assert(l.a.x > 0 and l.a.x < 180 and l.b.y > -20 and l.b.y < 220, 'alles bleibt in der Anzeige') end
+local function drin()
+  for _, l in ipairs(linien) do
+    for _, p in ipairs({ l.a, l.b }) do
+      assert(p.x > 0 and p.x < 180 and p.y > 0 and p.y < 220, 'alles bleibt in der Anzeige')
+      if l.dick == 4 then assert(p.x > 3.9 and p.x < 176.1 and p.y < 156.1, 'die Straße bleibt in ihrem Feld') end
+    end
+  end
+end
+drin()
 
 -- Die Rechtskurve liegt auf der Karte auch rechts.
 local rechts, links = 0, 0
 for _, l in ipairs(linien) do
-  if l.dick == 4 and l.b.x > 100 then rechts = rechts + 1 elseif l.dick == 4 and l.b.x < 80 then links = links + 1 end
+  if l.dick == 4 and l.b.x > autoX + 10 then rechts = rechts + 1 elseif l.dick == 4 and l.b.x < autoX - 10 then links = links + 1 end
 end
 assert(rechts > 0 and links == 0, 'Karte biegt nach rechts ab: ' .. rechts .. ' ' .. links)
 
@@ -128,6 +137,48 @@ assert(bild():match('Leicht rechts'), table.concat(texte, '|'))
 baue(900, 120)
 setze(100, 1)
 assert(bild() == 'Gerade', table.concat(texte, '|'))
+
+-- Zoom: weit weg viel Straße, kurz vor der Kurve nah dran, und der Pfeil wächst.
+local function massstab() -- Bildpunkte je Meter, am längsten Stück Straße gemessen
+  local m = 0
+  for _, l in ipairs(linien) do
+    if l.dick == 4 then m = math.max(m, math.sqrt((l.b.x - l.a.x) ^ 2 + (l.b.y - l.a.y) ^ 2)) end
+  end
+  return m / 6
+end
+local function stiel() -- der Schaft des Pfeils unter der Karte
+  for _, l in ipairs(linien) do if l.b.y > 161 and l.a.x == l.b.x then return l.a.y - l.b.y end end
+end
+local function ruhe() for _ = 1, 80 do script.update(0.1) end return bild() end
+baue(300, 40)
+setze(40, 1) ruhe() drin()
+local fern, klein = massstab(), stiel()
+setze(285, 1) ruhe() drin()
+local nah, gross = massstab(), stiel()
+assert(nah > fern * 3, 'kurz davor zoomt die Karte ran: ' .. fern .. ' ' .. nah)
+assert(gross > klein * 1.4, 'und der Pfeil wächst: ' .. klein .. ' ' .. gross)
+assert(bild():match('Sehr eng rechts'), table.concat(texte, '|'))
+setze(40, 1) bild() -- ein Schritt: er gleitet, er springt nicht
+assert(massstab() > fern * 1.2 and massstab() < nah * 0.9, 'gleitet: ' .. massstab())
+setze(320, 1) ruhe() drin() -- mitten in der Kurve bleibt sie groß im Bild
+assert(massstab() > fern * 3, 'in der Kurve: ' .. massstab())
+
+-- Auch weit weg ist die Kurve schon ganz vermessen: eine Haarnadel bleibt eine.
+baue(300, 40)
+spur = {}
+do
+  local x, z, w = 0, 0, 0
+  local function geh(ds, dw) w = w + dw x, z = x - math.sin(w) * ds, z + math.cos(w) * ds spur[#spur + 1] = { x = x, z = z } end
+  for _ = 1, 600 do geh(0.5, 0) end
+  for _ = 1, 196 do geh(0.5, math.rad(165) / 196) end
+  for _ = 1, 1800 do geh(0.5, 0) end
+  LAENGE = #spur * 0.5
+end
+setze(20, 1) t = ruhe()
+assert(t:match('Haarnadel rechts') and meter(t) >= 260, 'von weitem: ' .. t)
+setze(295, 1) ruhe() setze(320, 1)
+t = bild()
+assert(t:match('Haarnadel rechts|jetzt'), 'mittendrin bleibt sie eine Haarnadel: ' .. t)
 
 -- Nichts zeigen: ohne Linie, abseits, ausgeschaltet, in der Wiederholung.
 baue(200, 120)
