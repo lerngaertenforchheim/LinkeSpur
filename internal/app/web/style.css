@@ -282,6 +282,7 @@ input[type=range].day::-webkit-slider-thumb{margin-top:-6px}
 #optik{border:0;padding:0;background:var(--p1);color:inherit;width:min(620px,94vw);max-height:90vh}
 #optik::backdrop{background:#08090ad9}
 .slotmore{align-items:center;margin-top:10px}
+.racehint{margin:12px 0 0;line-height:1.4}
 .optik{display:flex;flex-direction:column;gap:14px;padding:22px 24px}
 .optik h2{margin:0}
 .optik p{margin:0}

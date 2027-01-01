@@ -428,6 +428,24 @@ func TestRadarScript(t *testing.T) { lua(t, "testdata/radar_test.lua", "radar.lu
 
 func TestCurveScript(t *testing.T) { lua(t, "testdata/kurven_test.lua", "kurven.lua") }
 
+func TestRaceScript(t *testing.T) {
+	lua(t, "testdata/rennen_test.lua", "rennen.lua")
+	s := Defaults()
+	s.Mode, s.Laps = "race", 7
+	extra := cspExtra(s, nil, nil)
+	if !strings.Contains(extra, "rennen.lua") || !strings.HasPrefix(string(raceScript(s)), "local RUNDEN = 7\n") {
+		t.Fatal(extra)
+	}
+	s.RaceBy = "time"
+	if !strings.HasPrefix(string(raceScript(s)), "local RUNDEN = 0\n") {
+		t.Fatal("auf Zeit gibt es kein Rundenziel")
+	}
+	s.Mode = "traffic"
+	if strings.Contains(cspExtra(s, nil, nil), "rennen.lua") {
+		t.Fatal("die Rennanzeige gehört nur ins Rennen")
+	}
+}
+
 func TestCurveDisplayIsASwitch(t *testing.T) {
 	s := Defaults()
 	for _, on := range []bool{true, false} {

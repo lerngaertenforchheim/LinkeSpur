@@ -1,6 +1,6 @@
-Vor dem Fahren: Ist dein Himmel oder Filter anders als beim Gastgeber, fragt der Launcher, was gelten soll.
-Würde dein Bild weiß (Filter für Pure ohne Pure), sagt er das vorher und repariert es auf Klick.
-Server: Autos als Liste mit Plätzen, jedes einzeln änderbar, auch mehr als fünf.
-Neu: „Mein Auto nur für mich“. Dann können Freunde dein Auto nicht nehmen.
-Beim Beitreten stehen PS, Nm und Gewicht klein neben jedem Auto.
-Autos holen: Filter nach PS, 250 bis 600 zuerst, rund 200 freie Autos mit Leistungsangabe.
+Rennen: Oben im Bild stehen Platz, Abstände und Rundenzeiten von allen.
+Jede Uhr läuft ab der Ziellinie. Für die Startaufstellung eine Rundstrecke nehmen.
+Vor dem Fahren fragt der Launcher, wenn Himmel oder Filter anders sind als beim Gastgeber.
+Würde dein Bild weiß (Filter für Pure ohne Pure), repariert er das auf Klick.
+Server: Autos als Liste mit Plätzen, auch mehr als fünf, dazu „Mein Auto nur für mich“.
+Autos holen: Filter nach PS, mehr freie Autos mit Leistungsangabe.

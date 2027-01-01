@@ -374,6 +374,9 @@ func cspExtra(s Settings, ext map[string]int, orte []game.Ort) string {
 	if s.Kurven {
 		script("LINKESPUR_KURVEN", "kurven.lua", kurven)
 	}
+	if race {
+		script("LINKESPUR_RENNEN", "rennen.lua", raceScript(s))
+	}
 	script("LINKESPUR_HELFER", "helfer.lua", helperScript(s, ext, orte)) // immer, sonst kommt ohne Launcher niemand auf die nächste Map mit
 	return b.String()
 }
@@ -382,6 +385,15 @@ func cspExtra(s Settings, ext map[string]int, orte []game.Ort) string {
 func gamesScript(s Settings) []byte {
 	return append(fmt.Appendf(nil, "local REGELN = { spiele = %t, drift = %t, geister = %t, punkte = %t }\n",
 		s.Games, s.Drift, s.Contact == "aus", s.Mode == "traffic" && s.Score), spiele...)
+}
+
+// raceScript gibt der Rennanzeige mit, wie viele Runden gefahren werden.
+func raceScript(s Settings) []byte {
+	runden := s.Laps
+	if s.RaceBy == "time" {
+		runden = 0
+	}
+	return append(fmt.Appendf(nil, "local RUNDEN = %d\n", runden), rennen...)
 }
 
 // helperScript gibt dem Skript im Spiel mit, was auf diesem Server erlaubt ist
@@ -615,6 +627,7 @@ func Write(a Lauf) error {
 	files["wwwroot/linkespur/spiele.lua"] = string(gamesScript(s))
 	files["wwwroot/linkespur/radar.lua"] = string(radar)
 	files["wwwroot/linkespur/kurven.lua"] = string(kurven)
+	files["wwwroot/linkespur/rennen.lua"] = string(raceScript(s))
 	if s.Welcome != "" {
 		files["cfg/welcome.txt"] = s.Welcome
 	}

@@ -38,6 +38,8 @@ Bots fahren mit, wechseln die Spur und machen bei Lichthupe Platz. Dafür brauch
 
 Beim Fahren zeigt eine kleine Karte die Straße voraus und wie eng die nächste Kurve ist. Je näher sie kommt, desto näher zoomt die Karte heran.
 
+Im Rennen auf einer Rundstrecke stellt das Spiel alle auf die Startplätze. Oben im Bild stehen dein Platz, die Abstände und die Rundenzeiten der anderen. Jede Uhr läuft ab der Ziellinie.
+
 ![Dein Server, deine Regeln](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/server.jpg)
 
 ## Wetter und Tageszeit
@@ -53,6 +55,8 @@ Uhrzeit per Regler, zehn Wetterlagen, Temperatur und Wind. Bei Regen stellst du 
 ![Kein Mietserver: Dein PC ist der Server, Freunde kommen per Code](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/verbindung.jpg)
 
 Dein PC ist der Server, darum zahlst du keine Miete. Über den Code finden sich die Launcher: Sie tauschen die Adressen verschlüsselt über den freien Dienst ntfy aus, danach laufen die Spieldaten direkt von PC zu PC. Am Router musst du nichts freigeben. Fehlende Mods holen sich Freunde bei dir.
+
+Jeder PC hat seine eigene Grafik. Sind Himmel oder Filter anders als beim Gastgeber, fragt der Launcher vor der Fahrt, was gelten soll.
 
 Dafür muss dein PC an sein. Jeder braucht Assetto Corsa und den kostenlosen Custom Shaders Patch (ein Klick im Launcher). Bei sehr strengen Routern hilft Radmin VPN oder Tailscale.
 
