@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"linkespur/internal/game"
 )
 
 func TestPresets(t *testing.T) {
@@ -74,5 +76,23 @@ func TestPresets(t *testing.T) {
 	}
 	if _, err := ReadPreset(t.TempDir(), l); err == nil {
 		t.Fatal("leeren Ordner angenommen")
+	}
+}
+
+func TestOwnCarOnlyForMe(t *testing.T) {
+	lib := &game.Library{Cars: []game.Car{{ID: "meins", Skins: []string{"a"}}, {ID: "x", Skins: []string{"a"}}, {ID: "y", Skins: []string{"a"}}},
+		Tracks: []game.Track{{ID: "t", Layouts: []game.Layout{{ID: "", Pits: 30}}}}}
+	s := Settings{Track: "t", Car: "meins", Cars: []string{"x", "y"}, People: 8, Mode: "cruise", OwnOnly: true}
+	p := MakePlan(s, lib)
+	count := map[string]int{}
+	for _, e := range entries(s, p, lib) {
+		count[e.Model]++
+	}
+	if !p.OwnOnly || count["meins"] != 1 || count["x"] < 4 || count["y"] < 4 || count["meins"]+count["x"]+count["y"] != p.Players {
+		t.Fatalf("%+v %v", p, count)
+	}
+	s.Cars = nil // das einzige Auto bleibt für alle da
+	if p = MakePlan(s, lib); p.OwnOnly || p.Players < 8 {
+		t.Fatalf("%+v", p)
 	}
 }

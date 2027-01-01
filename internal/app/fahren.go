@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -59,6 +60,22 @@ type Seat struct {
 	Total int    `json:"total"`
 	Free  int    `json:"free"`
 	Have  bool   `json:"have"`
+	Werte string `json:"werte"` // klein daneben: PS, Nm, kg
+}
+
+// werte fasst Leistung, Drehmoment und Gewicht eines Autos in eine Zeile.
+func werte(ps string, nm, kg int) string {
+	var w []string
+	if ps != "" {
+		w = append(w, ps)
+	}
+	if nm > 0 {
+		w = append(w, strconv.Itoa(nm)+" Nm")
+	}
+	if kg > 0 {
+		w = append(w, strconv.Itoa(kg)+" kg")
+	}
+	return strings.Join(w, " · ")
 }
 
 func seats(d details, lib *game.Library, names map[string]string) []Seat {
@@ -73,6 +90,7 @@ func seats(d details, lib *game.Library, names map[string]string) []Seat {
 			if lib != nil {
 				if x := lib.Car(c.Model); x != nil {
 					s.Name, s.Have = x.Name, true
+					s.Werte = werte(x.Power, x.NM, x.KG)
 				}
 			}
 			if s.Name == "" {
@@ -92,9 +110,10 @@ func seats(d details, lib *game.Library, names map[string]string) []Seat {
 type Ziel struct {
 	ID     string // Freund, leer = eigener Server
 	Car    string
-	Window bool // über das Fenster des Content Managers
-	Force  bool // auch wenn etwas fehlt
-	Any    bool // notfalls mit einem anderen Auto
+	Window bool   // über das Fenster des Content Managers
+	Force  bool   // auch wenn etwas fehlt
+	Any    bool   // notfalls mit einem anderen Auto
+	Optik  string // Antwort auf die Grafik-Frage: host, eigen oder so
 }
 
 var (

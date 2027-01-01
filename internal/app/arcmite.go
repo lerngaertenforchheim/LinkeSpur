@@ -28,6 +28,9 @@ var arcPages = map[string]string{
 	// Die großen Sammellisten, für „Alle“ beim Aussuchen.
 	"european": "cars/european", "jdm": "cars/jdm", "american": "cars/american", "classic": "cars/classic", "race": "cars/race",
 	"best": "tracks/best", "drift": "tracks/drift", "laser": "tracks/laser-scanned",
+	// Alles, was nichts kostet. Der Schrägstrich spart eine Weiterleitung, auf der
+	// Seite stehen auch Maps und Zubehör.
+	"free": "free/",
 }
 
 var (
@@ -48,7 +51,7 @@ func parseArc(page, kind string) []Ware {
 	out := []Ware{}
 	for _, c := range arcCard.FindAllString(page, -1) {
 		m := arcURL.FindStringSubmatch(c)
-		if m == nil {
+		if m == nil || kind == "free" && !strings.Contains(c, "k-car") {
 			continue
 		}
 		w := Ware{ID: m[1], Kind: "arc-" + kind, Name: first(arcTitle, c), Specs: []string{}, Tags: []string{}, Price: first(arcTag, c)}
@@ -71,7 +74,7 @@ func parseArc(page, kind string) []Ware {
 				w.Specs = append(w.Specs, strings.Replace(part, ".", ",", 1))
 			case strings.HasSuffix(part, " layouts"):
 				w.Specs = append(w.Specs, strings.TrimSuffix(part, "layouts")+"Varianten")
-			case n == 0 && strings.HasPrefix(arcPages[kind], "brands/"):
+			case n == 0 && !strings.HasPrefix(arcPages[kind], "tracks/"): // die Marke
 				w.Tags = append(w.Tags, part)
 			default:
 				w.Country = part
@@ -117,8 +120,14 @@ func parseArcInfo(w Ware, page string) WareInfo {
 		v.Text = text(m[1])
 	}
 	if werte := proseWerte(v.Text); len(werte) > 0 {
-		v.Specs = append(slices.Clone(w.Specs), werte...)
-		v.Note = "Werte aus der Beschreibung des Mods."
+		if _, ok := datenblatt[w.ID]; ok { // geht dem Fließtext vor
+			v.Specs = dazu(werte, w.Specs)
+		} else {
+			v.Specs = dazu(w.Specs, werte)
+			if w.Note == "" || slices.ContainsFunc(werte, func(x string) bool { return einheit(x) == "PS" }) {
+				v.Note = "Werte aus der Beschreibung des Mods."
+			}
+		}
 	}
 	if m := arcLoad.FindStringSubmatch(page); m != nil {
 		if u, err := url.Parse(strings.ReplaceAll(m[1], "&amp;", "&")); err == nil && u.Host != "" {

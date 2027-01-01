@@ -265,6 +265,14 @@ func (a *App) routes() *http.ServeMux {
 		return nil, nil
 	}))
 	m.HandleFunc("/api/join", post(func(z Ziel) (any, error) {
+		if q := a.optikFrage(z); q != nil {
+			return struct {
+				Frage *Optikfrage `json:"frage"`
+			}{q}, nil
+		}
+		if err := a.optikWahl(z); err != nil {
+			return nil, err
+		}
 		err := a.Join(z)
 		a.mu.Lock()
 		defer a.mu.Unlock()

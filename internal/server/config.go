@@ -525,7 +525,7 @@ func Write(a Lauf) error {
 		}
 	}
 	list := entries(s, p, lib)
-	if p.PerCar > 1 && len(list) > 0 && list[0].Model == s.Car {
+	if (p.PerCar > 1 || p.OwnOnly) && len(list) > 0 && list[0].Model == s.Car {
 		list[0].Owner = a.Steam
 	}
 	country := ""
@@ -536,6 +536,10 @@ func Write(a Lauf) error {
 		ID   string `json:"id"`
 		Name string `json:"name"`
 		Ext  int    `json:"ext,omitempty"` // nötige Fassung des Custom Shaders Patch
+		// Werte, damit Freunde sie vor dem Beitreten sehen
+		Power string `json:"power,omitempty"`
+		NM    int    `json:"nm,omitempty"`
+		KG    int    `json:"kg,omitempty"`
 	}
 	cast, ext := []wheels{}, map[string]int{}
 	for _, id := range s.Garage() {
@@ -543,7 +547,7 @@ func Write(a Lauf) error {
 		if c == nil || !slices.ContainsFunc(list, func(e entry) bool { return e.Model == id }) {
 			continue
 		}
-		w := wheels{ID: id, Name: c.Name}
+		w := wheels{ID: id, Name: c.Name, Power: c.Power, NM: c.NM, KG: c.KG}
 		if t := game.CarTech(root, id); t.Ext {
 			w.Ext = max(t.Build, game.MinCSP)
 			ext[id] = w.Ext

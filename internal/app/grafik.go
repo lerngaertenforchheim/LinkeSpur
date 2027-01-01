@@ -154,6 +154,7 @@ func (a *App) Paint(w grafik.Wahl) (Bild, error) {
 		return Bild{}, err
 	}
 	a.store.edit(func(c *Config) { c.Grafik = w })
+	a.zeigeOptik() // Mitfahrer sehen, was sich geändert hat
 	return a.Bild(), nil
 }
 

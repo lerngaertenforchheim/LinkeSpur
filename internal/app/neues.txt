@@ -1,3 +1,6 @@
-Himmel „Linke Spur“: Eine Wolke vor der Sonne macht nicht mehr alles auf einmal finster.
-Bei tiefer Sonne und bei Mondlicht dimmt der Himmel gar nicht mehr.
-Die Wolkenschatten am Boden sind raus, auf sie war kein Verlass.
+Vor dem Fahren: Ist dein Himmel oder Filter anders als beim Gastgeber, fragt der Launcher, was gelten soll.
+Würde dein Bild weiß (Filter für Pure ohne Pure), sagt er das vorher und repariert es auf Klick.
+Server: Autos als Liste mit Plätzen, jedes einzeln änderbar, auch mehr als fünf.
+Neu: „Mein Auto nur für mich“. Dann können Freunde dein Auto nicht nehmen.
+Beim Beitreten stehen PS, Nm und Gewicht klein neben jedem Auto.
+Autos holen: Filter nach PS, 250 bis 600 zuerst, rund 200 freie Autos mit Leistungsangabe.

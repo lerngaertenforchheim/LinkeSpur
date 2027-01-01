@@ -18,8 +18,9 @@ type Friend struct {
 	Host     string `json:"host"`
 	Port     int    `json:"port"`
 	Password string `json:"password"`
-	Code     string `json:"code,omitempty"` // direkte Verbindung
-	Car      string `json:"car,omitempty"`  // damit fährst du dort
+	Code     string `json:"code,omitempty"`  // direkte Verbindung
+	Car      string `json:"car,omitempty"`   // damit fährst du dort
+	Optik    string `json:"optik,omitempty"` // bei dieser Grafik wurde „eigene behalten“ gesagt
 }
 
 type Config struct {

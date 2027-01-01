@@ -15,20 +15,21 @@ import (
 // selbst hat die Datei frei bei Google Drive liegen, von dort lädt sie direkt.
 // Jedes hier ist einmal geladen, installiert und geprüft.
 var geil = map[string]struct{ name, file string }{
-	"adriaan-porsche-carrera-gt-m-g-refresh-e1b10225":   {"Porsche Carrera GT", drive("1QfM8w6gX2NwMoIgl8uXgJvmuH6cS-CYG")},
-	"chemflummi-2013-rwd-fenix-p20-4-lmp2-da116d3b":     {"RWD-Fenix P20-4 LMP2", drive("1rIhZCMZ7UUd00Hw4pLW-MlXGnZg1-Pae")},
-	"chemflummi-2013-rwd-fenix-p30-6-lmp1-1365ed18":     {"RWD-Fenix P30-6 LMP1", drive("1cOwkKIppZ1TNfKuI8p01nB-uWPq5VrxY")},
-	"chemflummi-2023-ferrari-296-gt3-7799b30c":          {"Ferrari 296 GT3", drive("19SBFPEBMRNxZaLjLieboaxTjYHoY5ChG")},
-	"chemflummi-2023-v-series-r-f1dfef64":               {"Cadillac V-Series.R", drive("1VNYrnuIFfG3GoHiSdn2yXW4fmeAxEwcE")},
-	"chemflummi-alfa-romeo-4c-safety-car-1dda0a5a":      {"Alfa Romeo 4C Safety Car", drive("1-t4GxAUDssLwdNf1Y3_q0UTUBddSEF2a")},
-	"chemflummi-audi-r10-tdi":                           {"Audi R10 TDI", drive("1egpVrye17ArhjYgohbes8QILpaaOCjkd")},
-	"chemflummi-bentley-continental-gt3-5c1944ce":       {"Bentley Continental GT3", drive("1yCLkPY3Jc3pbsyJUWz8SfF5ZHOKvVQg5")},
-	"chemflummi-bmw-z4-gt3-6026eb8d":                    {"BMW Z4 GT3", drive("1yYW3tKRoncGdnJPT4qz_AUzn_n3QURNL")},
-	"chemflummi-corvette-c7-gt3-r-43b55d6f":             {"Corvette C7 GT3-R", drive("1Sf9mWjNtzvcS3ZhGqgVYPZOhM_dly_GC")},
-	"chemflummi-dodge-viper-gt3-r-cd14217e":             {"Dodge Viper GT3-R", drive("1BqITLLESu6vwYV_azMcmX9I2b5qzFAbM")},
-	"chemflummi-koenigsegg-ccx":                         {"Koenigsegg CCX", drive("1d_BbKKDjTQt-enn33I4jtKFs2CwWHfXR")},
-	"chemflummi-lamborghini-gallardo-r-ex-gt3-f41777fa": {"Lamborghini Gallardo R-EX", drive("1BGbthHrWEodiTmI-q1N1O9XQ7QGdgia-")},
-	"chemflummi-nissan-gt-r-lm-nismo-1b32a68b":          {"Nissan GT-R LM Nismo", drive("1X3ELygJ7SEmx-LiVkWlf0Cg-VYwrAZUc")},
+	"adriaan-porsche-carrera-gt-m-g-refresh-e1b10225":             {"Porsche Carrera GT", drive("1QfM8w6gX2NwMoIgl8uXgJvmuH6cS-CYG")},
+	"bz-simworks-2017-dodge-viper-gtc-tuned-m-g-refresh-7e6c1288": {"Dodge Viper GTC tuned", drive("1w1nM-uEJQAjcurqZyvpA4LG1PXH_haJE")},
+	"chemflummi-2013-rwd-fenix-p20-4-lmp2-da116d3b":               {"RWD-Fenix P20-4 LMP2", drive("1rIhZCMZ7UUd00Hw4pLW-MlXGnZg1-Pae")},
+	"chemflummi-2013-rwd-fenix-p30-6-lmp1-1365ed18":               {"RWD-Fenix P30-6 LMP1", drive("1cOwkKIppZ1TNfKuI8p01nB-uWPq5VrxY")},
+	"chemflummi-2023-ferrari-296-gt3-7799b30c":                    {"Ferrari 296 GT3", drive("19SBFPEBMRNxZaLjLieboaxTjYHoY5ChG")},
+	"chemflummi-2023-v-series-r-f1dfef64":                         {"Cadillac V-Series.R", drive("1VNYrnuIFfG3GoHiSdn2yXW4fmeAxEwcE")},
+	"chemflummi-alfa-romeo-4c-safety-car-1dda0a5a":                {"Alfa Romeo 4C Safety Car", drive("1-t4GxAUDssLwdNf1Y3_q0UTUBddSEF2a")},
+	"chemflummi-audi-r10-tdi":                                     {"Audi R10 TDI", drive("1egpVrye17ArhjYgohbes8QILpaaOCjkd")},
+	"chemflummi-bentley-continental-gt3-5c1944ce":                 {"Bentley Continental GT3", drive("1yCLkPY3Jc3pbsyJUWz8SfF5ZHOKvVQg5")},
+	"chemflummi-bmw-z4-gt3-6026eb8d":                              {"BMW Z4 GT3", drive("1yYW3tKRoncGdnJPT4qz_AUzn_n3QURNL")},
+	"chemflummi-corvette-c7-gt3-r-43b55d6f":                       {"Corvette C7 GT3-R", drive("1Sf9mWjNtzvcS3ZhGqgVYPZOhM_dly_GC")},
+	"chemflummi-dodge-viper-gt3-r-cd14217e":                       {"Dodge Viper GT3-R", drive("1BqITLLESu6vwYV_azMcmX9I2b5qzFAbM")},
+	"chemflummi-koenigsegg-ccx":                                   {"Koenigsegg CCX", drive("1d_BbKKDjTQt-enn33I4jtKFs2CwWHfXR")},
+	"chemflummi-lamborghini-gallardo-r-ex-gt3-f41777fa":           {"Lamborghini Gallardo R-EX", drive("1BGbthHrWEodiTmI-q1N1O9XQ7QGdgia-")},
+	"chemflummi-nissan-gt-r-lm-nismo-1b32a68b":                    {"Nissan GT-R LM Nismo", drive("1X3ELygJ7SEmx-LiVkWlf0Cg-VYwrAZUc")},
 }
 
 // Das Schaufenster der Startseite: handverlesene Autos mit Bild, auch wenn
@@ -53,6 +54,7 @@ var schaufenster = []struct{ id, name, von, werte, hinweis, bild, seite string }
 	{id: "opperslang-bmw-m3-e36-slang-spec-fcfed0ce", name: "BMW M3 E36 Slang Spec", von: "Opperslang", werte: "321 350 1460 250 5,5", bild: "55fc8a126de3fffbfae4dbd03a902056ffa3c1e741e8e3551ff70e233ffcc7bf.webp", seite: "https://opperslang.gumroad.com/l/m3e36"},
 	{id: "gmp-bmw-m5-e60-affinity-dc03c483", name: "BMW M5 E60 Pack", von: "GMP", werte: "507 520 1830 250 4,7", hinweis: "Werte vom Serien-M5, das Pack hat mehrere Fassungen.", bild: "1e785fbd636e2fc416802f6c479606b4c615b227005f88e762edd4e8874d227a.webp", seite: "https://remcojza80.gumroad.com/l/GMP-E60PACK"},
 
+	{id: "bz-simworks-2017-dodge-viper-gtc-tuned-m-g-refresh-7e6c1288", von: "BZ Simworks", werte: "923 1060 1395 360 3,2", bild: "7689b946f16f69e08a4a5415f36106ebdca438c93bc5671772a592bcf54032ff.webp"},
 	{id: "adriaan-porsche-carrera-gt-m-g-refresh-e1b10225", von: "Adriaan", werte: "612 602 1350 330 3,9", bild: "b332bbef79b104fcb4467ed00b871863fab9129d8b89fb738a4d006d68000d14.webp"},
 	{id: "chemflummi-audi-r10-tdi", von: "ChemFlummi", werte: "650 1177 925 - -", bild: cf("audi-r10")},
 	{id: "yuki-s-porsche-911-991-gt3-rs-1a6e6a3e", name: "Porsche 911 (991) GT3 RS", von: "Yuki", werte: "500 460 1420 310 3,3", bild: "f2a3152e765218b9197c40ff9c551eebb9d11f48f6e625328c5bf2af6d6097ea.webp", seite: "https://yukigmail4.gumroad.com/l/qwzrvb"},

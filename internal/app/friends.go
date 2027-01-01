@@ -83,6 +83,12 @@ type info struct {
 	Strict   bool              `json:"strict"`
 	Rules    []string          `json:"rules"`
 	Names    map[string]string `json:"names"`
+	Cars     []struct {        // Werte der Autos, ab 2.12
+		ID    string `json:"id"`
+		Power string `json:"power"`
+		NM    int    `json:"nm"`
+		KG    int    `json:"kg"`
+	} `json:"cars"`
 }
 
 var remote = &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{Proxy: nil, MaxIdleConnsPerHost: 1},
@@ -173,6 +179,13 @@ func (a *App) check(ctx context.Context, f Friend) FriendState {
 		s.Rules = append(s.Rules, clip(r))
 	}
 	s.Seats = seats(d, lib, names)
+	for i := range s.Seats { // wer das Auto nicht hat, sieht die Werte vom Server
+		for _, c := range in.Cars {
+			if c.ID == s.Seats[i].ID && s.Seats[i].Werte == "" {
+				s.Seats[i].Werte = werte(clip(c.Power), c.NM, c.KG)
+			}
+		}
+	}
 	s.Needs = needs(in, s.Track, s.Layout, lib, root)
 	for i, n := range s.Needs {
 		if s.Needs[i].Name = names[n.ID]; s.Needs[i].Name == "" {

@@ -122,6 +122,7 @@ type Settings struct {
 	Welcome     string `json:"welcome"`
 	ShareMods   bool   `json:"shareMods"`
 	OverPits    bool   `json:"overPits"`
+	OwnOnly     bool   `json:"ownOnly"` // das eigene Auto nehmen Freunde nicht
 
 	// Launcher
 	Detail     string `json:"detail"`     // Texturen beim Installieren: full | mid | low
@@ -368,6 +369,7 @@ type Plan struct {
 	Fetch    bool     `json:"fetch"`    // die Traffic-Linie wird beim Start geladen
 	NoLine   bool     `json:"noLine"`   // es gibt keine, also keine Bots
 	Both     bool     `json:"both"`     // die Linie führt in beide Richtungen
+	OwnOnly  bool     `json:"ownOnly"`  // dein Auto hat nur deinen Platz
 	Errors   []string `json:"errors"`
 	Hints    []string `json:"hints"`
 }
@@ -426,11 +428,22 @@ func MakePlan(s Settings, lib *game.Library) Plan {
 		if s.Light { // auch leere Startplätze lädt das Spiel mit
 			p.PerCar = min(p.PerCar, (s.People+cars-1)/cars+1)
 		}
-		p.Players = min(cars*p.PerCar, limit)
+		// Wäre das eigene Auto das einzige, könnte kein Freund mitfahren.
+		p.OwnOnly = s.OwnOnly && cars > 1 && lib.Car(s.Car) != nil
+		plaetze := func(jeAuto int) int {
+			if p.OwnOnly {
+				return min(1+(cars-1)*jeAuto, limit)
+			}
+			return min(cars*jeAuto, limit)
+		}
+		p.Players = plaetze(p.PerCar)
 		p.Traffic = max(0, min(want, limit-p.Players))
 		if p.Players < s.People {
 			p.PerCar = (s.People + cars - 1) / cars
-			p.Players = min(cars*p.PerCar, limit)
+			if p.OwnOnly {
+				p.PerCar = (s.People - 1 + cars - 2) / (cars - 1)
+			}
+			p.Players = plaetze(p.PerCar)
 			p.Traffic = max(0, min(want, limit-p.Players))
 		}
 		if p.Traffic < want && p.Pits > 0 && !s.OverPits {
@@ -512,6 +525,9 @@ func entries(s Settings, p Plan, lib *game.Library) []entry {
 	// Startpunkt) alle Autos anbieten.
 	for n := 0; n < p.PerCar; n++ {
 		for _, id := range s.Garage() {
+			if p.OwnOnly && n > 0 && id == s.Car {
+				continue
+			}
 			if c := lib.Car(id); c != nil && len(out) < p.Players {
 				e := entry{Model: id, Skin: skin(c, n), Tune: s.Tune[id]}
 				if id == s.Car && slices.Contains(c.Skins, s.Skin) { // dein Platz: der erste mit deinem Auto

@@ -24,7 +24,7 @@ const DENS = ['', 'Leer', 'Normal', 'Dicht', 'Feierabend']
 
 let S = null, LIB = { cars: [], tracks: [] }, libN = -1, SITES = [], cfg = null, dirty = 0
 let page = 'start', part = 'live', logN = 0, logLines = [], inviteAt = 0
-const ui = { trackQ: '', trackF: 'all', carQ: '', carF: 'all', trafQ: '', setQ: '', shop: 'store', shopQ: '', shopF: 'Alle', car: '', garQ: '', big: null, step: 'car', tab: {}, more: {}, fcar: 'Alle', ftrack: 'Alle', qcar: '', qtrack: '', allCars: false, drv: -1, offers: [], ticks: {},
+const ui = { slot: null, slotQ: '', slotPS: 'all', fps: 'all', trackQ: '', trackF: 'all', carQ: '', carF: 'all', trafQ: '', setQ: '', shop: 'store', shopQ: '', shopF: 'Alle', car: '', garQ: '', big: null, step: 'car', tab: {}, more: {}, fcar: 'Alle', ftrack: 'Alle', qcar: '', qtrack: '', allCars: false, drv: -1, offers: [], ticks: {},
   ride: '', rideAt: 0, want: '', go: '', gone: '', again: null, last: {}, deaf: 0, tafF: null, tafM: '', tafA: '', tafW: '' } // ride, want und go: was danach von selbst weitergeht
 const car = id => LIB.cars.find(c => c.id === id), track = id => LIB.tracks.find(t => t.id === id)
 // Zwei Bereiche: „Fahren“ zum Mitspielen, „Hosten“ für den eigenen Server. Dazu Mods und Einstellungen.
@@ -32,6 +32,10 @@ const AREA = { start: 'start', home: 'drive', join: 'drive', board: 'drive', hos
 const layout = (t, l) => track(t)?.layouts.find(x => x.id === l)
 const bots = l => !!l && (l.spline || !!l.offer?.line && !l.offer.skip) // notfalls lädt „Fahren“ die Traffic-Linie selbst
 const garage = s => [...new Set([s.car, ...s.cars].filter(Boolean))] // dein Auto zuerst
+const psZahl = t => +String(t || '').replace(/\D/g, '') || 0
+const PS_STUFEN = [['all', 'Alle PS'], ['low', 'unter 250 PS'], ['mid', '250 bis 600 PS'], ['high', 'über 600 PS']]
+const psVon = w => psZahl((w.specs || []).find(v => / PS$/.test(v))) // PS eines Mods im Katalog
+const inStufe = (n, s) => s === 'all' || !!n && (s === 'low' ? n < 250 : s === 'high' ? n > 600 : n >= 250 && n <= 600)
 const live = () => S && S.status === 'running'
 const busy = () => S && ['preparing', 'starting', 'stopping'].includes(S.status)
 
@@ -119,7 +123,7 @@ function render() {
   badge('#nav-check', checks().filter(c => c.state === 'bad').length, 'fehlt')
   offers(); nav(area); lane(); fresh(); steps()
   ;({ start: welcome, home, host, join, board, mods, grafik, set: setup, check })[page]()
-  bar(); note(); big(); news()
+  bar(); note(); big(); slotBox(); optikBox(); news()
 }
 function nav(area) { // links stehen immer nur die Punkte des Bereichs, in dem man ist
   const on = { drive: page, host: part, mods: ui.shop, set: page }[area], open = S.mods.jobs.filter(j => j.state === 'choose').length
@@ -244,6 +248,45 @@ function big() { // alles über ein Auto oder eine Map, installiert oder im Kata
   if (!d.open) d.showModal()
 }
 
+// ---------- Stellplätze: ein Auto für einen Platz auf dem Server aussuchen ----------
+const setGarage = ids => change({ car: ids[0] || '', cars: ids.slice(1), ...ids[0] !== cfg.car && { skin: '' } })
+function optikBox() { // vor dem Fahren: Grafik anders als beim Gastgeber, oder das Bild würde weiß
+  const d = $('#optik'), q = ui.optik
+  if (!q) { if (d.open) d.close(); return }
+  const andere = q.anders?.length
+  paint(d, q, () => `<div class="optik"><h2>${andere ? 'Beim Gastgeber sieht es anders aus' : 'So würde dein Bild weiß'}</h2>
+    ${q.weiss ? `<p class="warn">${esc(q.weiss)}</p>` : ''}
+    ${andere ? `<table><tr><td></td><th>Gastgeber</th><th>Du</th></tr>${q.anders.map(x => `<tr><th>${esc(x.was)}</th><td>${esc(x.host)}</td><td>${esc(x.ich)}</td></tr>`).join('')}</table>
+    <p class="soft">Himmel, Filter und Look hat jeder PC für sich. Ihr könnt auch verschieden fahren. Uhrzeit und Wetter kommen vom Server und sind bei allen gleich.</p>` : ''}
+    ${q.fehlt?.length ? `<p class="soft">Dir fehlt: ${esc(q.fehlt.join(', '))}. Übernommen wird der Rest.</p>` : ''}
+    <div class="chips">${andere ? `<button class="btn hot" data-optik="host">Wie beim Gastgeber</button><button class="btn" data-optik="eigen">${q.weiss ? 'Meine behalten und reparieren' : 'Meine behalten'}</button>` : '<button class="btn hot" data-optik="eigen">Reparieren und fahren</button><button class="btn" data-optik="so">Trotzdem so</button>'}<button class="btn ghost" data-optik="">Abbrechen</button></div></div>`)
+  if (!d.open) d.showModal()
+}
+function slotBox() {
+  const d = $('#slot'), o = ui.slot
+  if (!o || page !== 'host') { ui.slot = null; if (d.open) d.close(); return }
+  const ids = garage(cfg), i = o.i === 'new' ? ids.length : o.i
+  paint(d, ['slot', o.i === 'new'], () => `<div class="pick"><header><h2></h2><button class="btn icon ghost" data-act="slotclose" aria-label="Schließen">${icon('x')}</button></header>
+    <div class="tools">${find('slotQ', 'Auto suchen', 'long')}<div id="slotps"></div></div><ol class="slots choose" id="slotlist"></ol>${o.i === 'new' ? '<button class="btn hot wide" data-act="slotclose">Fertig</button>' : ''}</div>`)
+  $('h2', d).textContent = `Platz ${i + 1}: ${i < ids.length ? 'anderes Auto' : 'Auto dazu'}`
+  paint('#slotps', ui.slotPS, () => chips('slotPS', PS_STUFEN, ui.slotPS))
+  const list = LIB.cars.filter(c => !c.traffic && inStufe(psZahl(c.power), ui.slotPS) && hit(ui.slotQ, c.name, c.brand, c.id, c.class))
+  paint('#slotlist', [libN, ui.slotQ, ui.slotPS, ids, i], () => list.map(c => {
+    const at = ids.indexOf(c.id)
+    return `<li><button data-choose="${esc(c.id)}" ${at >= 0 && at !== i ? 'disabled' : ''} ${at === i ? 'aria-current="true"' : ''}><span class="pic">${icon('car')}${c.pic ? `<img loading="lazy" decoding="async" alt="" src="${myPic(c.id, 360)}">` : ''}</span><span class="what"><b>${esc(c.name)}</b><small>${esc(specs(c))}</small></span><span class="where">${at >= 0 ? 'Platz ' + (at + 1) : ''}</span></button></li>`
+  }).join('') || `<li class="soft">Nichts gefunden.</li>`)
+  if (!d.open) d.showModal()
+}
+function putSlot(id) {
+  const o = ui.slot, ids = garage(cfg)
+  if (!o || !car(id)) return
+  const i = o.i === 'new' ? ids.length : o.i
+  if (ids.includes(id) && ids[i] !== id) return
+  ids[i] = id
+  if (o.i !== 'new') ui.slot = null
+  setGarage(ids)
+}
+
 // ---------- Mods ----------
 const RES = { new: 'installiert', replaced: 'ersetzt, alte Version gesichert', added: 'ergänzt', exists: 'hast du schon', incomplete: 'gehört zu einem Mod, den du nicht hast', unassigned: 'wartet auf eine Map' }
 const KIND = { car: 'Auto', track: 'Map', spline: 'Traffic-Linie', config: 'Lichter und Effekte', grafik: 'Grafik', patch: 'Shaders Patch' }
@@ -261,17 +304,19 @@ const FILTER = { // Name, Liste bei Arcmite, Suchmuster für die übrigen Mods
   tracks: [['Alle'], ['1 Klick'], ['Autobahn', 'autobahn', /highway|autobahn|motorway|freeway/i], ['Freeroam', 'freeroam'], ['Touge', 'touge', /touge|akina|haruna|irohazaka|usui|happogahara/i], ['Rundkurs'], ['Von A nach B'], ['Bergstrecke'], ['Drift'], ['Stadt'], ['Vollgas'], ['Rallye']],
   cars: [['Alle'], ['1 Klick'], ['Hypercars', 'hypercars', /koenigsegg|bugatti|pagani|laferrari|enzo|mclaren|diablo/i], ...['BMW', 'Audi', 'Porsche', 'Mercedes', 'Ferrari', 'Pagani', 'Lamborghini', 'McLaren', 'Nissan', 'Toyota', 'Honda', 'Mazda', 'Ford', 'Volkswagen'].map(n => [n, n.toLowerCase(), new RegExp(n === 'Porsche' ? 'porsche|996' : n, 'i')])]
 }
+const mehrAutos = () => `<div class="site"><b>Noch viel mehr Autos: VOSAN</b><p class="soft">Dort nach Leistung filtern und „Direct Download“ klicken, installiert wird von selbst.</p><div class="chips"><button class="btn small" data-open="vosan" data-kind="cars">VOSAN öffnen</button></div></div>`
 function goods() { // die gerade gefilterten Mods aus beiden Quellen, null solange geladen wird
-  const [name, arc, re] = FILTER[ui.shop].find(f => f[0] === ui.shopF) || ['Alle'], keys = [ui.shop, ...arc ? ['arc-' + arc] : []]
+  const [name, arc, re] = FILTER[ui.shop].find(f => f[0] === ui.shopF) || ['Alle'], cars = ui.shop === 'cars', keys = [ui.shop, ...arc ? ['arc-' + arc] : cars ? ['arc-free'] : []] // ohne Marke: alle freien Autos
   const own = ui.shop === 'cars' ? (shopList('geil'), SHOP.geil) : [] // das Schaufenster zählt bei den Autos mit
   keys.forEach(shopList)
   const got = keys.map(k => SHOP[k])
   if (got.includes(null) || !own) return null
   if (got.every(v => typeof v === 'string')) return got[0]
   const fits = w => name === 'Alle' || (name === '1 Klick' ? w.direct : re?.test(w.name) || w.tags.includes(name))
-  const base = [own, got[0]].filter(Array.isArray).flat().filter(fits), more = Array.isArray(got[1]) ? got[1] : []
+  const stark = w => !cars || inStufe(psVon(w), ui.fps), mitte = w => +inStufe(psVon(w), 'mid')
+  const base = [own, got[0]].filter(Array.isArray).flat().filter(fits), more = (Array.isArray(got[1]) ? got[1] : []).filter(arc ? () => true : fits)
   const seen = new Set(), rank = w => w.direct ? 0 : w.price ? 3 : w.kind === 'geil' || w.kind.startsWith('arc-') ? 1 : 2
-  const out = [...base, ...more].filter(w => !seen.has(bare(w.name)) && seen.add(bare(w.name)) && hit(ui.shopQ, w.name, w.country, w.by, w.year, ...w.tags)).sort((a, b) => owned(a) - owned(b) || rank(a) - rank(b))
+  const out = [...base, ...more].filter(w => !seen.has(bare(w.name)) && seen.add(bare(w.name)) && hit(ui.shopQ, w.name, w.country, w.by, w.year, ...w.tags)).filter(stark).sort((a, b) => owned(a) - owned(b) || rank(a) - rank(b) || mitte(b) - mitte(a)) // 250 bis 600 PS zuerst
   return name === 'Hypercars' ? out.sort((a, b) => (posh(a) + 99) % 99 - (posh(b) + 99) % 99 || rank(a) - rank(b)) : out
 }
 const words = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean), bare = t => words(t).join('')
@@ -331,12 +376,12 @@ function mods() {
   $('#shopq').hidden = web || shelf
   const list = web ? [] : shelf ? aisles() : goods(), ok = shelf ? !!list?.rows : Array.isArray(list)
   const key = !ok ? list : shelf ? [list.top, ...list.rows.flatMap(r => r[2])].map(w => w?.id) : list.length
-  if (paint('#shop', [k, web && SITES.length, key, ui.shopF, ui.shopQ], () => {
+  if (paint('#shop', [k, web && SITES.length, key, ui.shopF, ui.shopQ, ui.fps], () => {
     if (web) return k === 'import' ? importer() : sites()
     if (shelf) return ok ? storePage(list) : storeWait(list)
-    const f = ui.shopF, top = `<div class="chips" style="margin-bottom:12px">${FILTER[k].map(([v]) => `<button class="chip" data-chip="shopF" data-v="${v}" aria-pressed="${v === f}">${v}</button>`).join('')}</div>`
+    const f = ui.shopF, top = `<div class="chips" style="margin-bottom:12px">${FILTER[k].map(([v]) => `<button class="chip" data-chip="shopF" data-v="${v}" aria-pressed="${v === f}">${v}</button>`).join('')}</div>` + (k === 'cars' ? `<div style="margin-bottom:12px">${chips('fps', PS_STUFEN, ui.fps)}</div>` : '')
     if (!ok) return top + `<div class="empty"><p>${list ? esc(list) : 'Katalog wird geladen …'}</p>${list ? '<div class="chips"><button class="btn" data-act="again">Noch einmal versuchen</button><button class="btn hot" data-shop="sites">Zu den anderen Seiten</button></div>' : ''}</div>`
-    return top + `
+    return top + `${k === 'cars' ? mehrAutos() : ''}
       ${k === 'tracks' && ['Alle', 'Autobahn'].includes(f) && hit(ui.shopQ, 'deutsche german autobahn deutschland a81 a3 a5 a61 a6') ? `<div class="site srp"><b>Deutsche Autobahn</b><div class="chips"><button class="btn hot" data-open="bahn30">30 km holen</button><button class="btn" data-open="bahn320">320 km holen</button></div><p>Gratis beim Ersteller, OverTake-Konto nötig. Dort auf Download klicken, installiert wird von selbst.</p></div>` : ''}
       ${k === 'tracks' && ['Alle', 'Autobahn', 'Freeroam'].includes(f) && hit(ui.shopQ, 'shutoko revival project srp japan tokio autobahn') ? `<div class="site srp"><b>Shutoko Revival Project</b><div class="chips"><button class="btn hot" data-open="srp" data-kind="tracks">Map holen</button></div><p>Die Stadtautobahn von Tokio, auf der auch No Hesi fährt. Auf der Seite Download klicken und den Bedingungen zustimmen, installiert wird von selbst.</p></div>` : ''}
       <div class="grid maps" id="wares">${list.map(ware).join('')}</div>${list.length ? `<p class="soft" style="padding:18px 0 4px">„1 Klick“ lädt und installiert sofort. „Zur Seite“ zeigt die Seite des Erstellers im Launcher, dort einmal auf Download klicken, installiert wird von selbst. Bilder und Angaben: assettocorsa.club, Arcmite Collective und ChemFlummi. Nicht dabei, was du suchst? <button class="link" data-shop="sites">Andere Seiten</button></p>` : `<div class="empty"><p>Das gibt es im Katalog nicht.</p><button class="btn hot" data-shop="sites">Auf den anderen Seiten suchen</button></div>`}`
@@ -414,7 +459,7 @@ const acts = {
   async himmel() { const v = await run('/api/grafik/himmel', {}, 'Neuer Versuch beim nächsten Start des Spiels'); if (v) { gfxN++; B = v; render() } },
   async cspback(b) { if (sure('csp', 'Der Patch wird getauscht. Dafür noch einmal klicken.')) { b.disabled = true; if (await run('/api/csp/zurueck', {}, 'Die vorige Fassung ist wieder drin') !== undefined) gfxKey = ''; render() } },
   async gfxundo() { const v = await run('/api/grafik', { stufe: '', look: '', staerke: 80, fsr: -1, fps: -1 }, 'Alles wieder wie vorher'); if (v) { gfxN++; B = v; render() } },
-  close() { ui.big = null; big() }, full() { const w = $('#show .sheet').dataset; ui.big = { src: 'lib', kind: w.kind, id: w.id, layout: w.layout, skin: ui.skin || '', n: 1 }; render() },
+  close() { ui.big = null; big() }, slotclose() { ui.slot = null; render() }, full() { const w = $('#show .sheet').dataset; ui.big = { src: 'lib', kind: w.kind, id: w.id, layout: w.layout, skin: ui.skin || '', n: 1 }; render() },
   fahr(b) { ui.big = null; fahr(b.dataset.id) },
   async order(b) { const w = shopList(b.dataset.kind)?.find(w => w.id === b.dataset.id); if (w?.direct && stepNow()) ui.want = w.name; const v = await run(`/api/katalog/${b.dataset.kind}/${encodeURIComponent(b.dataset.id)}`, {}); if (v?.opened) toast(`Liegt bei ${v.opened}. Dort auf Download klicken, den Rest macht der Launcher.`); else if (v) toast('Wird geladen und danach installiert.') },
   replace: b => run('/api/mods/replace', { id: +b.dataset.id }), dismiss: b => run('/api/mods/dismiss', { id: +b.dataset.id })
@@ -447,6 +492,10 @@ document.addEventListener('click', ev => {
   else if (d.wiz) wiz(d.wiz)
   else if (d.tab) { const [kind, v] = d.tab.split(':'); ui.tab[kind] = v; render() }
   else if (d.more) { ui.more[d.more] = (ui.more[d.more] || 1) + 1; render() }
+  else if (d.slot !== undefined) { ui.slot = { i: d.slot === 'new' ? 'new' : +d.slot }; ui.slotQ = ''; render() }
+  else if (d.optik !== undefined) { const q = ui.optik; ui.optik = null; render(); if (q && d.optik) enter(q.id, q.carId, { ...q.more, optik: d.optik }) }
+  else if (d.slotdrop !== undefined) { const ids = garage(cfg); ids.splice(+d.slotdrop, 1); setGarage(ids) }
+  else if (d.choose !== undefined) putSlot(d.choose)
   else if (d.own) { pickCar(d.own); $('.home').scrollTo({ top: 0, behavior: cfg.light ? 'auto' : 'smooth' }) }
   else if (d.big) { const [src, kind, ...id] = d.big.split(':'); ui.big = { src, kind, id: id.join(':'), skin: '', n: 1 }; render() }
   else if (d.skin !== undefined) {
@@ -512,6 +561,9 @@ document.addEventListener('change', ev => {
 })
 document.addEventListener('toggle', ev => { if (ev.target.id === 'traf') { ui.trafOpen = ev.target.open; render() } if (ev.target.id === 'l-det' && ev.target.open) tick() }, true)
 $('#big').addEventListener('close', () => { ui.big = null })
+$('#slot').addEventListener('close', () => { ui.slot = null })
+$('#optik').addEventListener('close', () => { ui.optik = null })
+$('#slot').addEventListener('click', ev => { if (ev.target.id === 'slot') acts.slotclose() })
 $('#big').addEventListener('click', ev => { if (ev.target.id === 'big') acts.close() })
 document.addEventListener('submit', async ev => {
   ev.preventDefault(); const f = ev.target, v = new FormData(f), k = f.dataset.form

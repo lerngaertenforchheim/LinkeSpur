@@ -32,7 +32,7 @@ var Sites = []Site{
 		Maps: "https://shutokorevivalproject.com/"},
 	{ID: "vosan", Name: "VOSAN", Kind: "both", Host: "vosan.co", Note: "Autos, Maps und Autopacks",
 		Text: "Drift- und Straßenautos, Tougen und Driftstrecken.",
-		Cars: "https://vosan.co/explore", Maps: "https://vosan.co/explore"},
+		Cars: "https://vosan.co/explore?type=cars", Maps: "https://vosan.co/explore"},
 	{ID: "arcmite", Name: "Arcmite Collective", Kind: "both", Host: "arcmitecollective.com", Note: "Führt zum Ersteller",
 		Text: "Von Hand ausgesuchte Mods mit Link zum jeweiligen Ersteller.",
 		Cars: "https://arcmitecollective.com/", Maps: "https://arcmitecollective.com/"},

@@ -39,7 +39,7 @@ function tabs(kind) {
 
 // Alle Listen aus dem Katalog, die großen Sammellisten zuletzt.
 const LISTS = {
-  car: ['cars', 'geil', ...'bmw audi porsche mercedes volkswagen ferrari lamborghini mclaren pagani nissan toyota honda mazda ford hypercars european jdm american classic race'.split(' ').map(n => 'arc-' + n)],
+  car: ['cars', 'geil', ...'bmw audi porsche mercedes volkswagen ferrari lamborghini mclaren pagani nissan toyota honda mazda ford hypercars european jdm american classic race free'.split(' ').map(n => 'arc-' + n)],
   track: ['tracks', ...'autobahn freeroam touge best drift laser'.split(' ').map(n => 'arc-' + n)]
 }
 const POOL = {}
@@ -68,11 +68,11 @@ const SORTEN = {
 const PAGE = 48
 function found(kind) { // was gerade passt: Neues zuerst, davon zuerst, was mit einem Klick geht
   const p = pool(kind), f = ui['f' + kind], q = ui['q' + kind], fit = SORTEN[kind].find(x => x[0] === f)?.[1]
-  const key = [p.sig, f, q, libN].join('|')
+  const stufe = kind === 'car' ? ui.fps : 'all', key = [p.sig, f, q, libN, stufe].join('|'), mitte = w => +inStufe(psVon(w), 'mid')
   if (p.key === key) return p.out
   p.key = key
-  return p.out = p.list.filter(e => (!fit || fit(e)) && hit(q, e.w.name, e.w.country, e.w.by, e.w.year, ...e.tags)).map(e => e.w)
-    .sort((a, b) => owned(a) - owned(b) || b.direct - a.direct || (b.likes || 0) - (a.likes || 0) || a.name.localeCompare(b.name))
+  return p.out = p.list.filter(e => (!fit || fit(e)) && inStufe(psVon(e.w), stufe) && hit(q, e.w.name, e.w.country, e.w.by, e.w.year, ...e.tags)).map(e => e.w)
+    .sort((a, b) => owned(a) - owned(b) || b.direct - a.direct || mitte(b) - mitte(a) || (b.likes || 0) - (a.likes || 0) || a.name.localeCompare(b.name))
 }
 function regale(kind) { // Vorschläge, solange nichts gesucht wird
   const shelf = (title, text, items) => items.length ? `<section class="shelf"><header><h2>${title}</h2><p>${text}</p></header><div class="rail">${items.join('')}</div></section>` : ''
@@ -91,9 +91,10 @@ function regale(kind) { // Vorschläge, solange nichts gesucht wird
 }
 function alle(el, kind) { // der ganze Katalog mit Suche, Sorten und allen Treffern
   const f = ui['f' + kind], q = ui['q' + kind]
-  paint(el, ['alle', kind, f], () => `<div class="alle"><div class="tools">${find('q' + kind, kind === 'car' ? 'In allen Autos suchen' : 'In allen Maps suchen', 'long')}${chips('f' + kind, SORTEN[kind].map(x => [x[0], x[0]]), f)}</div>
-    <div class="tips"></div><p class="soft count" aria-live="polite"></p><div class="grid${kind === 'track' ? ' maps' : ''} wares"></div><button class="btn wide mehr" data-more="${kind}"></button></div>`)
-  const p = pool(kind), list = found(kind), n = PAGE * (ui.more[kind] || 1), shown = list.slice(0, n), tips = f === 'Alle' && !q
+  const stufe = kind === 'car' ? ui.fps : 'all'
+  paint(el, ['alle', kind, f, stufe], () => `<div class="alle"><div class="tools">${find('q' + kind, kind === 'car' ? 'In allen Autos suchen' : 'In allen Maps suchen', 'long')}${chips('f' + kind, SORTEN[kind].map(x => [x[0], x[0]]), f)}${kind === 'car' ? chips('fps', PS_STUFEN, ui.fps) : ''}</div>
+    <div class="tips"></div><p class="soft count" aria-live="polite"></p><div class="grid${kind === 'track' ? ' maps' : ''} wares"></div><button class="btn wide mehr" data-more="${kind}"></button>${kind === 'car' ? mehrAutos() : ''}</div>`)
+  const p = pool(kind), list = found(kind), n = PAGE * (ui.more[kind] || 1), shown = list.slice(0, n), tips = f === 'Alle' && !q && stufe === 'all'
   paint($('.tips', el), ['tips', kind, tips && p.sig, libN], () => tips ? regale(kind) : '')
   const count = $('.count', el)
   count.textContent = [p.list.length ? many(list.length, 'Treffer', 'Treffer') : '', p.wait ? 'der Katalog lädt noch' : '', p.bad ? 'ein Teil ist gerade nicht erreichbar' : ''].filter(Boolean).join(', ')

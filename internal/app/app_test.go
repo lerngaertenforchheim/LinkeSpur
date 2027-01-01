@@ -109,7 +109,7 @@ func TestJoinGoesStraightIntoTheGame(t *testing.T) {
 	if !f.Online || guid != "76561198000000001" || len(f.Needs) != 0 || f.Minutes != 16*60 || len(f.Rules) != 1 || f.TrackName != "Meine Map" || strings.Join(f.Drivers, " ") != "Ada Bo" {
 		t.Fatalf("%+v", f)
 	}
-	if len(f.Seats) != 3 || f.Seats[0] != (Seat{"auto", "AUTO", 2, 1, true}) || f.Seats[2] != (Seat{"fehlt", "Fehlt Mir", 1, 1, false}) {
+	if len(f.Seats) != 3 || f.Seats[0] != (Seat{ID: "auto", Name: "AUTO", Total: 2, Free: 1, Have: true}) || f.Seats[2] != (Seat{ID: "fehlt", Name: "Fehlt Mir", Total: 1, Free: 1}) {
 		t.Fatalf("%+v", f.Seats)
 	}
 	if err := a.Join(Ziel{ID: "f1", Car: "zweites"}); err == nil || !strings.Contains(err.Error(), "vergeben") {
@@ -372,5 +372,14 @@ func TestBoardsPerRunAndWeek(t *testing.T) {
 	a.DropBoard("meine-map", "")
 	if b := a.State(true).Boards; len(b) != 0 {
 		t.Errorf("%+v", b)
+	}
+}
+
+func TestWerte(t *testing.T) {
+	if w := werte("420 PS", 430, 1560); w != "420 PS · 430 Nm · 1560 kg" {
+		t.Fatal(w)
+	}
+	if w := werte("", 0, 900); w != "900 kg" {
+		t.Fatal(w)
 	}
 }

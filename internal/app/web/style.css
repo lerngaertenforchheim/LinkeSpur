@@ -262,8 +262,40 @@ input[type=range].day::-webkit-slider-thumb{margin-top:-6px}
 .seats .pic svg.i{width:34px;height:34px}
 .seats b{font-size:15px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seats small{font-size:14px;color:var(--soft)}
+.seats em{font-style:normal;font-size:12px;line-height:1.3;color:var(--soft)}
 .seats button:hover:not(:disabled) .pic{box-shadow:0 0 0 2px #fff}
 .seats button[aria-pressed=true] .pic{box-shadow:0 0 0 3px var(--hot)}
+/* Stellplätze: eine Liste, jede Zeile ein Platz */
+.slots{list-style:none;margin:0 0 10px;padding:0;display:grid}
+.slots li{display:grid;grid-template-columns:30px 92px minmax(0,1fr) auto auto 34px;align-items:center;gap:14px;padding:7px 0;border-top:1px solid var(--line)}
+.slots li:first-child{border-top:0;padding-top:0}
+.slots .n{font:700 24px/1 var(--head);color:var(--soft);text-align:center}
+.slots .pic{display:grid;place-items:center;width:92px;aspect-ratio:16/9;background:var(--p2);overflow:hidden}
+.slots .pic img{grid-area:1/1;width:100%;height:100%;object-fit:cover}
+.slots .pic svg.i{grid-area:1/1;width:26px;height:26px}
+.slots .what b{display:block;font-weight:600;font-size:16px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slots .what small{display:block;font-size:14px;color:var(--soft)}
+.slots .where{font-size:14px;color:var(--soft);white-space:nowrap}
+#slot{border:0;padding:0;background:var(--p1);color:inherit;width:min(720px,94vw);height:min(760px,90vh)}
+#slot[open]{display:grid}
+#slot::backdrop{background:#08090ad9}
+#optik{border:0;padding:0;background:var(--p1);color:inherit;width:min(620px,94vw);max-height:90vh}
+#optik::backdrop{background:#08090ad9}
+.slotmore{align-items:center;margin-top:10px}
+.optik{display:flex;flex-direction:column;gap:14px;padding:22px 24px}
+.optik h2{margin:0}
+.optik p{margin:0}
+.optik .warn{color:var(--red);font-weight:600}
+.optik table{border-collapse:collapse;width:100%}
+.optik th,.optik td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #ffffff14;vertical-align:top}
+.pick{display:flex;flex-direction:column;gap:12px;padding:20px 22px;min-height:0}
+.pick header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pick .tools{display:flex;flex-direction:column;gap:10px}
+.pick .slots{flex:1;min-height:0;overflow-y:auto;margin:0;align-content:start;scrollbar-width:thin;scrollbar-color:#454647 transparent}
+.pick .slots li,.pick .slots li:first-child{display:block;padding:0}
+.pick .slots li.soft{padding:12px 0}
+.pick .slots button{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:7px 8px}
+.pick .slots button:hover:not(:disabled),.pick .slots button[aria-current]{background:var(--p3)}
 .drv{display:grid;gap:10px;padding:2px 0 14px}
 .drv>div:not(.chips){display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center}
 .drv small{color:var(--soft);font-size:14px}

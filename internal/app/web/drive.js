@@ -144,11 +144,12 @@ function follow() { // nach „Fahren“ und „Laden und reinfahren“ von selb
 async function enter(id, carId, more) { // auf einen Server, eigener = leere Nummer
   ui.last = { id, car: carId }
   const v = await run('/api/join', { id, car: carId, ...more })
+  if (v?.frage) { ui.optik = { id, carId, more, ...v.frage }; render(); return }
   if (v) toast(v.coming ? 'Assetto Corsa wird gestartet' : 'Der Content Manager zeigt gleich den Server. Dort trittst du bei.')
   return v
 }
 // Autos eines Servers mit freien Plätzen, zum Aussuchen
-const seatRow = (list, on, id) => list.length ? `<div class="seats">${list.map(c => `<button data-seat="${esc(id)}" data-v="${esc(c.id)}" aria-pressed="${c.id === on}" ${c.have && c.free ? '' : 'disabled'} title="${esc(c.name)}"><span class="pic">${icon('car')}${c.have ? `<img loading="lazy" decoding="async" alt="" src="${id ? libPic('car', c.id, '', '', 360) : myPic(c.id, 360)}">` : ''}</span><b>${esc(c.name)}</b><small>${!c.have ? 'Fehlt dir' : c.free ? c.free + ' frei' : 'Alle vergeben'}</small></button>`).join('')}</div>` : ''
+const seatRow = (list, on, id) => list.length ? `<div class="seats">${list.map(c => `<button data-seat="${esc(id)}" data-v="${esc(c.id)}" aria-pressed="${c.id === on}" ${c.have && c.free ? '' : 'disabled'} title="${esc(c.name)}"><span class="pic">${icon('car')}${c.have ? `<img loading="lazy" decoding="async" alt="" src="${id ? libPic('car', c.id, '', '', 360) : myPic(c.id, 360)}">` : ''}</span><b>${esc(c.name)}</b>${c.werte ? `<em>${esc(c.werte)}</em>` : ''}<small>${!c.have ? 'Fehlt dir' : c.free ? c.free + ' frei' : 'Alle vergeben'}</small></button>`).join('')}</div>` : ''
 const seatOf = f => { const ok = c => c.have && c.free > 0; return (f.seats.find(c => c.id === f.car && ok(c)) || f.seats.find(ok))?.id || '' }
 
 

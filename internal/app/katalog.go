@@ -110,7 +110,8 @@ func (k *katalog) List(ctx context.Context, kind string) ([]Ware, error) {
 	}
 	if key, ok := strings.CutPrefix(kind, "arc-"); ok {
 		if page := arcPages[key]; page != "" {
-			return k.cached(ctx, kind, arcmite+page, func(p string) []Ware { return parseArc(p, key) })
+			list, err := k.cached(ctx, kind, arcmite+page, func(p string) []Ware { return parseArc(p, key) })
+			return mitWerten(list), err
 		}
 	} else if kind == "cars" || kind == "tracks" {
 		return k.cached(ctx, kind, shop+"mods/"+folder(kind), func(p string) []Ware { return parseShop(p, kind) })

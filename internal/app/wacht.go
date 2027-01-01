@@ -133,6 +133,7 @@ func (a *App) once(s *session) error {
 		return fault{server.Unklar, "Der Serverordner lässt sich nicht beschreiben: " + err.Error()}
 	}
 	a.writeBoard(s.settings.Track, s.settings.Layout)
+	a.zeigeOptik()
 	if s.ctx.Err() != nil {
 		return s.ctx.Err()
 	}
