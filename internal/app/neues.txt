@@ -1,6 +1,3 @@
-Neuer Ablauf: erst Fahren oder Hosten, dann Auto, Map und Wetter. Das Wetter stellst du jetzt auch ein, wenn du selbst fährst.
-„Installiert“ und „Alle“ sind getrennt: über 300 Autos und über 300 Maps zum Aussuchen.
-Das Auto ist ganz zu sehen, die Balken stehen klein daneben.
-Im Spiel: kleine Karte der Straße voraus und wie eng die nächste Kurve ist.
-Wer am Berg unter die Map rutscht, wird jetzt früher zurückgeholt.
-Große Maps: Mit Grafikstufe oder Look gehen Weitsicht, Bäume und Schatten beim Fahren etwas zurück.
+Die Kurvenanzeige zoomt: Weit weg siehst du den Weg bis zur Kurve, kurz davor die Kurve groß.
+Der Abbiegepfeil wird größer, je näher die Kurve kommt.
+Beim Durchfahren bleibt eine Haarnadel auch eine Haarnadel.

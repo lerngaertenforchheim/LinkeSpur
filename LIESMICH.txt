@@ -1,4 +1,4 @@
-LINKE SPUR 2.9
+LINKE SPUR 2.10
 Eigener Assetto-Corsa-Server mit Bots oder nur mit Freunden, per Klick.
 
 Am Anfang wählst du "Fahren" (du als Fahrer) oder "Hosten" (dein Server). Oben
@@ -68,8 +68,8 @@ Alles steckt im Spiel im Menü "Linke Spur": Chat öffnen, Glühbirne anklicken.
 - Radar: Kommt jemand dicht neben dich oder schnell von hinten, siehst du es
   unten rechts. Abschalten im Chat unter der Glühbirne.
 - Kurven: Eine kleine Karte zeigt die Straße voraus und wie eng die nächste
-  Kurve ist. Braucht eine Map mit Fahrlinie. Abschalten im Menü "Linke Spur",
-  für alle unter "Hosten", "Regeln".
+  Kurve ist. Sie zoomt heran, je näher die Kurve kommt. Braucht eine Map mit
+  Fahrlinie. Abschalten im Menü "Linke Spur", für alle unter "Hosten", "Regeln".
 - Punkte gibt es auch fürs Driften.
 - Strg + Umschalt + S speichert die letzten 30 Sekunden als Wiederholung.
 

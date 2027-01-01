@@ -36,7 +36,7 @@ Autobahn, Passstraße, Bergrennen, Drift, Rennstrecke. Im Launcher stehen über 
 
 Bots fahren mit, wechseln die Spur und machen bei Lichthupe Platz. Dafür braucht die Strecke eine Verkehrslinie. Für 29 bekannte Strecken holt sie der Launcher unter „Fahren“ von selbst.
 
-Beim Fahren zeigt eine kleine Karte die Straße voraus und wie eng die nächste Kurve ist.
+Beim Fahren zeigt eine kleine Karte die Straße voraus und wie eng die nächste Kurve ist. Je näher sie kommt, desto näher zoomt die Karte heran.
 
 ![Dein Server, deine Regeln](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/server.jpg)
 
