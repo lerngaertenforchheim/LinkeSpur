@@ -32,12 +32,12 @@ var (
 type kuppelStufe struct {
 	groesse, schritte, licht int
 	dauer                    float64 // Sekunden je Himmelsbild
-	fein, schatten           bool
+	fein                     bool
 }
 
 func (k kuppelStufe) lua(kamera kameraStufe) string {
-	return fmt.Sprintf("-- Schreibt der Launcher je nach Grafikstufe\nreturn {groesse = %d, schritte = %d, licht = %d, dauer = %g, fein = %t, schatten = %t,\n  kamera = %s}\n",
-		k.groesse, k.schritte, k.licht, k.dauer, k.fein, k.schatten, kamera.lua())
+	return fmt.Sprintf("-- Schreibt der Launcher je nach Grafikstufe\nreturn {groesse = %d, schritte = %d, licht = %d, dauer = %g, fein = %t,\n  kamera = %s}\n",
+		k.groesse, k.schritte, k.licht, k.dauer, k.fein, kamera.lua())
 }
 
 // kuppel nennt die Stufe, nach der sich die Wolken richten. Wer seine eigenen
@@ -47,13 +47,13 @@ func (c Wahl) kuppel() string { return cmp.Or(c.Stufe, Rechner().Passt()) }
 func kuppelFuer(stufe string) kuppelStufe {
 	switch stufe {
 	case "sparsam":
-		return kuppelStufe{640, 80, 4, 4, false, false}
+		return kuppelStufe{640, 80, 4, 4, false}
 	case "schoen":
-		return kuppelStufe{1408, 120, 6, 2.6, true, true}
+		return kuppelStufe{1408, 120, 6, 2.6, true}
 	case "foto":
-		return kuppelStufe{2048, 144, 6, 2.6, true, true}
+		return kuppelStufe{2048, 144, 6, 2.6, true}
 	}
-	return kuppelStufe{960, 104, 5, 3, true, false}
+	return kuppelStufe{960, 104, 5, 3, true}
 }
 
 // Hinter der letzten dieser Zeilen kennt das Standardwetter alle Teile, die der

@@ -3,8 +3,8 @@
 // Der ganze Himmel wird in Streifen in ein quadratisches Bild gerechnet, die
 // Kuppel (KUPPEL). Das dauert ein paar Sekunden und kostet je Frame fast
 // nichts. Jeder Frame legt dann nur noch das fertige Bild über den Himmel
-// (AUFTRAG), auch in Spiegeln und Reflexionen. SCHATTEN wirft Schatten auf die
-// Landschaft, SONDE misst, ob gerade eine Wolke vor der Sonne steht.
+// (AUFTRAG), auch in Spiegeln und Reflexionen. SONDE misst, ob gerade eine
+// Wolke vor der Sonne steht.
 //
 // Längen in Metern. Helligkeiten wie im Wetterskript vor der Belichtung.
 
@@ -39,7 +39,7 @@ float hoeheNach(float t, float dy) {
   return t * dy + t * t * (1 - dy * dy) * (0.5 / ERDE);
 }
 
-#if defined(KUPPEL) || defined(SCHATTEN)
+#ifdef KUPPEL
 
 // Ob das Rauschen sich in der Höhe wiederholt, hängt vom Sampler ab. Gefaltet
 // passt es immer.
@@ -261,27 +261,6 @@ float4 main(PS_IN pin) {
   float nah = saturate(dot(dir, gBlitzOrt) * 0.5 + 0.5);
   w.rgb = (w.rgb + gBlitz * (w.a * pow(nah, 7))) * gMainBrightnessMult;
   return w;
-}
-
-#endif
-
-#ifdef SCHATTEN
-
-// Zu jedem Punkt der Schattenkarte gehört eine Linie Richtung Sonne. Wo sie
-// durch die Wolken geht, ist Schatten.
-float main(PS_IN pin) {
-  float4 a = mul(float4(pin.Tex, 0, 1), gTexToCamera), b = mul(float4(pin.Tex, 1, 1), gTexToCamera);
-  float3 p = a.xyz / a.w, r = b.xyz / b.w - p;
-  if (abs(r.y) < 1e-4) return gUmkehr;
-  float dicke = gHoehen.y - gHoehen.x, tau = 0;
-  for (int i = 0; i < 6; ++i) {
-    float h = (i + 0.5) / 6;
-    float2 q = p.xz + r.xz * ((gHoehen.x - gHoehen.z + h * dicke - p.y) / r.y) + gVersatz.xy;
-    float2 k = karte(q);
-    if (k.x > 0) tau += dichte(float3(q.x, h * dicke, q.y), h, k, 1);
-  }
-  tau *= dicke / 6 * gDichte * 0.35 / max(abs(normalize(r).y), 0.2);
-  return abs(gUmkehr - (1 - exp(-tau)) * gStaerke);
 }
 
 #endif

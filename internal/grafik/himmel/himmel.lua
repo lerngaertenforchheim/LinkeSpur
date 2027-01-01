@@ -13,7 +13,7 @@ if not (ScriptSettings and RenderSkySubscribe and UpdateClouds and UpdateCloudLa
 end
 
 -- Was der Launcher je nach Stufe einstellt
-local W = {groesse = 1024, schritte = 112, licht = 5, dauer = 2.6, fein = true, schatten = false}
+local W = {groesse = 1024, schritte = 112, licht = 5, dauer = 2.6, fein = true}
 do
   local ok, w = pcall(require, 'linkespur/werte')
   if ok and type(w) == 'table' then for k, v in pairs(w) do W[k] = v end end
@@ -231,54 +231,16 @@ function UpdateCloudLayers(dt)
   CurrentConditions.clouds = c
 end
 
----------------------------------------------------------------- Schatten und Licht
-
--- Schatten auf der Landschaft. Ob CSP 1 oder 0 für Schatten nimmt, zeigt der
--- Vergleich mit der eigenen Messung. Passt beides nicht, wird nur das
--- Sonnenlicht gedimmt, wenn eine Wolke davor steht.
-local schatten = W.schatten and 'probe' or 'aus'
-local schattenBild = {
-  blendMode = render.BlendMode.Opaque, depthMode = render.DepthMode.Off, async = true, shader = FX,
-  defines = {SCHATTEN = 1}, textures = {txRauschen = RAUSCHEN},
-  values = {gHoehen = vec4(), gVersatz = vec4(), gUmkehr = 0, gStaerke = 0.94},
-}
-for _, n in ipairs({'gSchwelle', 'gFlanke', 'gFlach', 'gZahn', 'gKorn', 'gFuell', 'gKante', 'gDichte', 'gZeit', 'gRand', 'gBauch'}) do schattenBild.values[n] = 0 end
-local dafuer, dagegen, gedreht = 0, 0, false
-
-local function schattenPruefen()
-  if schatten ~= 'probe' or not an or deckung < 1 or SunDir.y < 0.1 or CurrentConditions.clear < 0.5 then return end
-  local soll = 1 - gemessen
-  if soll > 0.2 and soll < 0.8 then return end
-  local ist = ac.getCloudsShadow()
-  if math.abs(ist - soll) < 0.35 then dafuer = dafuer + 1 elseif math.abs(ist - soll) > 0.65 then dagegen = dagegen + 1 end
-  if dagegen >= 8 and dagegen > dafuer * 2 then
-    if gedreht then
-      schatten = 'aus'
-    else
-      gedreht, dafuer, dagegen = true, 0, 0
-      schattenBild.values.gUmkehr = 1
-    end
-  elseif dafuer >= 40 and dafuer > dagegen * 4 then
-    schatten = 'ja'
-  end
-end
-
-if schatten ~= 'aus' then
-  local alt = ac.enableRenderCallback
-  ac.enableRenderCallback = function(himmel, wolken, strecke, _, ...)
-    return alt(himmel, wolken, strecke, schatten ~= 'aus' and render.PassID.Main or 0, ...)
-  end
-  script.renderCloudShadows = sicher(function()
-    if not an or schatten == 'aus' then return end
-    render.fullscreenPass(schattenBild)
-  end)
-end
+---------------------------------------------------------------- Licht
 
 local lichtJetzt = rgb()
 function ApplyLight()
   altLicht()
-  if ende or not an or bedeckt < 0.004 or schatten == 'ja' or SpaceLook > 0 then return end
-  local s = 1 - bedeckt * 0.92
+  if ende or not an or SpaceLook > 0 then return end
+  -- Eine Wolke vor der Sonne dimmt nur sanft. Bei tiefer Sonne und beim Mond gar
+  -- nicht: dort steht fast immer etwas davor, und die ganze Welt würde finster.
+  local s = 1 - bedeckt * 0.45 * sat((SunDir.y - 0.05) / 0.2)
+  if s > 0.996 then return end
   lichtJetzt:set(CloudsLightColor):scale(s)
   ac.setLightColor(lichtJetzt)
   ac.setSpecularColor(lichtJetzt)
@@ -384,7 +346,6 @@ local function sondieren(dt)
     if f.g > 0.02 and not geladen then geladen, zeile = true, -1 end
     gemessen = fertig > 0 and sat(f.r) or 0
     daten:dispose()
-    schattenPruefen()
   end)
 end
 
@@ -465,11 +426,6 @@ local function takt(dt)
   deckung = an and math.min(1, deckung + dt / 0.7) or 0
   v.gDeckung = deckung * (1 - SpaceLook)
   nachthimmel()
-
-  local w = schattenBild.values
-  for n in pairs(w) do if k[n] and type(w[n]) == 'number' then w[n] = k[n] end end
-  w.gHoehen:set(k.gHoehen)
-  w.gVersatz:set(v.gVersatz)
 
   if an then
     lauf = lauf + 1

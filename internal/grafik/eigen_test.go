@@ -71,7 +71,7 @@ func TestOwnSkyIsBuiltFromTheInstalledOne(t *testing.T) {
 	if s := w.stil("linkespur/" + rauschDatei); len(s) != 128+rauschSeite*rauschSeite*rauschSeite*4 || s[:4] != "DDS " {
 		t.Errorf("Rauschen: %d Bytes", len(s))
 	}
-	if s := w.stil("linkespur/werte.lua"); !strings.Contains(s, "groesse = 2048") || !strings.Contains(s, "schatten = true") {
+	if s := w.stil("linkespur/werte.lua"); !strings.Contains(s, "groesse = 2048") || !strings.Contains(s, "fein = true") {
 		t.Errorf("Werte: %s", s)
 	}
 	settings := w.read(stilOrdner + HimmelID + stilEnde)
