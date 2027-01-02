@@ -428,6 +428,8 @@ func TestRadarScript(t *testing.T) { lua(t, "testdata/radar_test.lua", "radar.lu
 
 func TestCurveScript(t *testing.T) { lua(t, "testdata/kurven_test.lua", "kurven.lua") }
 
+func TestRainScript(t *testing.T) { lua(t, "testdata/regen_test.lua", "regen.lua") }
+
 func TestRaceScript(t *testing.T) {
 	lua(t, "testdata/rennen_test.lua", "rennen.lua")
 	s := Defaults()
@@ -452,6 +454,17 @@ func TestCurveDisplayIsASwitch(t *testing.T) {
 		s.Kurven = on
 		if got := strings.Contains(cspExtra(s, nil, nil), "kurven.lua"); got != on {
 			t.Fatal(on, got)
+		}
+	}
+}
+
+// Den Regen-Überzug bekommt jeder Server: das Wetter lässt sich live ändern.
+func TestRainScriptComesAlong(t *testing.T) {
+	for _, mode := range []string{"traffic", "race"} {
+		s := Defaults()
+		s.Mode = mode
+		if !strings.Contains(cspExtra(s, nil, nil), "regen.lua") {
+			t.Fatal(mode)
 		}
 	}
 }
@@ -496,5 +509,70 @@ func TestBotsDoNotSink(t *testing.T) {
 	c = strings.ReplaceAll(extraCfg(s, p, extra{rides: map[string]float64{"laster": 1.1}}), "\r\n", "\n")
 	if !strings.Contains(c, "  SplineHeightOffsetMeters: 0.100\n") || !strings.Contains(c, "    SplineHeightOffsetMeters: 0.700") {
 		t.Fatal(c)
+	}
+}
+
+// Beim Freund: Nach „Server stoppen“ liefert der Launcher weiter. Dasselbe Paket
+// wird fortgesetzt, ein neu gepacktes von vorn geholt, ein anderes abgelehnt.
+func TestDownloadFromFriend(t *testing.T) {
+	pause, patience = time.Millisecond, 100*time.Millisecond
+	defer func() { pause, patience = time.Second, 3*time.Minute }()
+	body := []byte(strings.Repeat("0123456789", 50000))
+	n, name, data := 0, "car-m3-aaaa.zip", body
+	var ranged []bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n++
+		ranged = append(ranged, r.Header.Get("Range") != "")
+		w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
+		if n == 1 { // der Spielserver kennt keine Fortsetzung und wird mittendrin gestoppt
+			w.Header().Set("Content-Length", fmt.Sprint(len(body)))
+			w.Write(body[:200000])
+			return
+		}
+		http.ServeContent(w, r, "x", time.Time{}, bytes.NewReader(data))
+	}))
+	defer srv.Close()
+	get := func() ([]byte, error) {
+		n, ranged = 0, nil
+		to := filepath.Join(t.TempDir(), "x")
+		err := DownloadDirect(context.Background(), srv.URL, to, nil)
+		got, _ := os.ReadFile(to)
+		return got, err
+	}
+
+	if got, err := get(); err != nil || !bytes.Equal(got, body) || n != 2 || !ranged[1] {
+		t.Fatal("nicht fortgesetzt", len(got), n, err)
+	}
+
+	// Inzwischen neu gepackt: gleiche Sache, anderer Inhalt
+	was := srv.Config.Handler
+	change := func(to string, content []byte) {
+		srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if n == 1 {
+				name, data = to, content
+			}
+			was.ServeHTTP(w, r)
+		})
+		name, data = "car-m3-aaaa.zip", body
+	}
+	other := []byte(strings.Repeat("abcdefghij", 60000))
+	change("car-m3-bbbb.zip", other)
+	if got, err := get(); err != nil || !bytes.Equal(got, other) || n != 3 {
+		t.Fatal("altes und neues gemischt", len(got), n, err)
+	}
+
+	change("track-eifel-cccc.zip", other)
+	if _, err := get(); err == nil || !strings.Contains(err.Error(), "etwas anderes") {
+		t.Fatal("andere Datei angenommen", err)
+	}
+
+	// Kommt gar nichts mehr, ist irgendwann Schluss
+	srv.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n++
+		http.Error(w, "weg", http.StatusServiceUnavailable)
+	})
+	began := time.Now()
+	if _, err := get(); err == nil || n < 3 || time.Since(began) > 10*time.Second {
+		t.Fatal("gibt nie auf", n, err)
 	}
 }

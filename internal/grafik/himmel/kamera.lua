@@ -548,6 +548,7 @@ local function zeichne(p, g)
   bilder = bilder + 1
   kontrolle(s, f)
   ac.store('linkespur.kamera', bilder)
+  if tropft then ac.store('linkespur.regen', Sim.frame) end -- dann lässt der Regen vom Server die Finger davon
   if bilder == 60 then merke('ok') end
   return true
 end

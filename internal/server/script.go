@@ -20,6 +20,9 @@ var kurven []byte
 //go:embed rennen.lua
 var rennen []byte
 
+//go:embed regen.lua
+var regen []byte
+
 // Zusatz für den Server, Quelltext daneben in Verkehr.cs.
 //
 //go:embed verkehr/LinkeSpurVerkehr.dll

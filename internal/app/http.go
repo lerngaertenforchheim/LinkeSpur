@@ -479,11 +479,9 @@ func (a *App) image(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, file)
 		return
 	}
-	look := plain
-	if r.PathValue("kind") == "car" {
-		look = studio
-	}
-	a.thumb(w, r, fileKey(file), look, func(context.Context) ([]byte, error) { return os.ReadFile(file) })
+	// Autos bleiben wie im Spiel, auf Schwarz. Das künstliche Studio (studio.go)
+	// lief bei dunklem Lack ins Auto, das sah halb geladen aus.
+	a.thumb(w, r, fileKey(file), plain, func(context.Context) ([]byte, error) { return os.ReadFile(file) })
 }
 
 // State beschreibt alles, was die Oberfläche zeigt. watched ist falsch, wenn
@@ -512,7 +510,7 @@ func (a *App) State(watched bool) State {
 		Friends: a.friendList(c), Mods: view, Auto: c.AutoInstall, Folder: mods.DownloadsDir(),
 		Server: server.Installed(filepath.Join(a.data, "server")), Version: Version,
 		Lobby: []Mensch{}, Open: c.Lobby, Discord: c.Discord != "", Bereit: a.bereit, Neu: a.neu,
-		Game: a.game, Blocked: append([]Port{}, a.blocked...), Driver: c.Driver, Profiles: []string{}, Ask: c.Ask, Fetch: a.fetch,
+		Sharing: a.rest != nil && a.rest.busy(), Game: a.game, Blocked: append([]Port{}, a.blocked...), Driver: c.Driver, Profiles: []string{}, Ask: c.Ask, Fetch: a.fetch,
 	}
 	s.Neu.An = c.Updates
 	for _, p := range c.Profiles {

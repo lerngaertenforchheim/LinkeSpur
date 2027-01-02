@@ -130,9 +130,11 @@ func (a *App) Start() error {
 		err := a.launch(s)
 		stopped := s.ctx.Err() != nil
 		s.cancel()
-		a.proc.Stop() // wartet, bis das Programm wirklich weg ist
-		a.fwd.Close()
-		a.shutDoor()
+		a.proc.Stop()      // wartet, bis das Programm wirklich weg ist
+		if !a.serveOn(s) { // sonst laden Freunde noch zu Ende
+			a.fwd.Close()
+			a.shutDoor()
+		}
 		a.announceDown(s)
 		if stopped {
 			a.proc.Set(server.Stopped, "")

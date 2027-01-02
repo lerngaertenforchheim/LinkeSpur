@@ -377,6 +377,7 @@ func cspExtra(s Settings, ext map[string]int, orte []game.Ort) string {
 	if race {
 		script("LINKESPUR_RENNEN", "rennen.lua", raceScript(s))
 	}
+	script("LINKESPUR_REGEN", "regen.lua", regen)                        // Regen sehen auch die ohne Kaufpatch
 	script("LINKESPUR_HELFER", "helfer.lua", helperScript(s, ext, orte)) // immer, sonst kommt ohne Launcher niemand auf die nächste Map mit
 	return b.String()
 }
@@ -627,6 +628,7 @@ func Write(a Lauf) error {
 	files["wwwroot/linkespur/spiele.lua"] = string(gamesScript(s))
 	files["wwwroot/linkespur/radar.lua"] = string(radar)
 	files["wwwroot/linkespur/kurven.lua"] = string(kurven)
+	files["wwwroot/linkespur/regen.lua"] = string(regen)
 	files["wwwroot/linkespur/rennen.lua"] = string(raceScript(s))
 	if s.Welcome != "" {
 		files["cfg/welcome.txt"] = s.Welcome

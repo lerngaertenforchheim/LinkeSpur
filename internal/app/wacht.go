@@ -112,6 +112,7 @@ func (a *App) once(s *session) error {
 	a.mu.Unlock()
 	a.setStep(map[bool]string{true: "Server startet", false: "Server startet neu"}[s.run == ""])
 	a.freeLinks()
+	a.endRest(nil) // der Port wird gebraucht
 	if err := a.clearPorts(dir, s); err != nil {
 		return err
 	}

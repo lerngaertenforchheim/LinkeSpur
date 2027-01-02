@@ -379,9 +379,10 @@ func (a *App) Load(id string) error {
 			h := sha1.Sum([]byte("tanidolizedhoatzin" + s.Password))
 			u += "?password=" + hex.EncodeToString(h[:])
 		}
-		title := need.ID
+		title, code := need.ID, s.Code
 		a.mods.AddFetch(title, map[string]bool{need.Kind + ":" + strings.ToLower(need.ID): true}, need.Why == "other",
 			func(ctx context.Context, to string, p func(done, total int64)) error {
+				defer a.hold(code)()
 				return server.DownloadDirect(ctx, u, to, p)
 			})
 	}

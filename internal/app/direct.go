@@ -27,10 +27,11 @@ type link struct { // Gast, eine Verbindung je Code
 	fails int
 	next  time.Time
 
-	draht        // zum Launcher des Hosts
-	room   *Raum // was er zuletzt gesagt hat
-	old    bool  // sein Launcher kennt noch keine Lobby
-	called time.Time
+	draht         // zum Launcher des Hosts
+	room    *Raum // was er zuletzt gesagt hat
+	old     bool  // sein Launcher kennt noch keine Lobby
+	called  time.Time
+	loading int // so viele Downloads laufen gerade über diese Verbindung
 }
 
 // Direct sagt der Oberfläche, wie es um die direkte Verbindung steht.
@@ -135,7 +136,9 @@ func (a *App) reach(f Friend) (out Friend, note string) {
 				if l.room.Server == "startet" {
 					return f, "Der Server startet gerade."
 				}
-				l.c.Shut()
+				if l.loading == 0 { // beim Laden liefert sein Launcher noch weiter
+					l.c.Shut()
+				}
 				return f, "Der Server ist aus."
 			}
 			host, port, err := l.c.Open(a.sess != nil)
@@ -224,6 +227,26 @@ func (a *App) listen() {
 			go a.dial(code, l)
 		}
 	})
+}
+
+// hold hält die Ports zu einem Host offen, solange von dort geladen wird. Auch
+// wenn sein Server gerade aus ist, liefert sein Launcher die Mods noch zu Ende.
+func (a *App) hold(code string) (release func()) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	l := a.links[code]
+	if l == nil {
+		return func() {}
+	}
+	l.loading++
+	if l.c != nil {
+		l.c.Open(a.sess != nil)
+	}
+	return func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		l.loading--
+	}
 }
 
 // freeLinks gibt vor dem Start des eigenen Servers die Ports frei, auf denen

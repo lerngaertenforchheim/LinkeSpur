@@ -28,7 +28,9 @@ type Job struct {
 	Count    int     `json:"count"` // so viele sind es
 	Speed    int64   `json:"speed"` // Bytes pro Sekunde
 	Left     int64   `json:"left"`  // Sekunden
+	Stall    bool    `json:"stall"` // gerade kommt nichts, es wird weiter versucht
 	began    time.Time
+	moved    time.Time // zuletzt kam etwas an
 	file     string
 	ext      string // Dateiendung, falls sie nicht im Titel steht
 	delete   bool   // Datei gehört dem Launcher und kann danach weg
@@ -76,8 +78,11 @@ func (m *Manager) View() View {
 	defer m.mu.Unlock()
 	v := View{Jobs: []Job{}}
 	for i := len(m.jobs) - 1; i >= 0; i-- {
-		if m.jobs[i].State != "ignored" {
-			v.Jobs = append(v.Jobs, *m.jobs[i])
+		if x := *m.jobs[i]; x.State != "ignored" {
+			if x.State == "loading" && time.Since(x.moved) > 8*time.Second {
+				x.Stall, x.Speed, x.Left = true, 0, 0
+			}
+			v.Jobs = append(v.Jobs, x)
 		}
 	}
 	for _, n := range m.partial {
@@ -231,6 +236,9 @@ func (m *Manager) work(j *Job) {
 	}()
 	progress := func(done, total int64) {
 		m.set(j, func() {
+			if done != j.Done {
+				j.moved = time.Now()
+			}
 			j.Done, j.Total = done, total
 			if s := time.Since(j.began).Seconds(); j.State == "loading" && s > 1 {
 				j.Speed = int64(float64(done) / s)
@@ -254,7 +262,7 @@ func (m *Manager) work(j *Job) {
 		return
 	}
 	if j.fetch != nil {
-		m.set(j, func() { j.State, j.Text, j.began = "loading", "", time.Now() })
+		m.set(j, func() { j.State, j.Text, j.began, j.moved = "loading", "", time.Now(), time.Now() })
 		ext := strings.ToLower(j.ext)
 		if !IsArchive("x" + ext) {
 			ext = ".zip"

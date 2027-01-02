@@ -34,7 +34,7 @@ function driveBar() { // zurück, Bots, weiter oder los
     if (G.coming) return work('Assetto Corsa startet', 0, 0, 'Dauert je nach Map eine Minute', '<button class="btn small" data-act="window">Startet nicht?</button>')
     if (S.status === 'stopping') return work('Server wird beendet', 0, 0, '', '')
     if (busy()) return work(st.text || 'Server startet', st.done, st.total, st.total > 0 ? `${size(st.done)} von ${size(st.total)}` : ui.ride ? 'Danach geht es direkt rein' : 'Einen Moment noch', '<button class="btn small" data-act="stop">Abbrechen</button>')
-    if (job) return work(job.state === 'working' ? job.text || 'Wird installiert' : job.state === 'queued' ? 'Ist gleich dran' : 'Wird geladen', job.done, job.total, pace(job), `<button class="btn small" data-act="dismiss" data-id="${job.id}">Abbrechen</button>`)
+    if (job) return work(job.state === 'working' ? job.text || 'Wird installiert' : job.state === 'queued' ? 'Ist gleich dran' : job.stall ? 'Wartet auf die Gegenseite' : 'Wird geladen', job.done, job.total, pace(job), `<button class="btn small" data-act="dismiss" data-id="${job.id}">Abbrechen</button>`)
     if (step === 'car') return play('next', 'Weiter', 'zur Map', c ? '' : 'disabled')
     if (step === 'map') return play('next', 'Weiter', 'zum Wetter', t ? '' : 'disabled')
     if (live()) return !garage(S.active).includes(id) ? play('fahr', 'Umsteigen', 'Dein Server startet dafür neu', `data-id="${esc(id)}"`)
@@ -179,7 +179,7 @@ function server(f, jobs) {
     if (cannot.length || dlc.length) lines.push('Fehlt eins der Autos, kann das Spiel beim Laden abstürzen.')
   }
   const done = mine.reduce((a, j) => a + j.done, 0), all = mine.reduce((a, j) => a + j.total, 0)
-  const act = mine.length ? `<b>Mods werden geladen</b><div class="bar ${all ? '' : 'idle'}"><i style="width:${all ? done / all * 100 + '%' : ''}"></i></div><small class="soft">Noch ${mine.length}</small>`
+  const act = mine.length ? `<b>${mine.some(j => j.stall) ? 'Wartet auf den Host' : 'Mods werden geladen'}</b><div class="bar ${all ? '' : 'idle'}"><i style="width:${all ? done / all * 100 + '%' : ''}"></i></div><small class="soft">Noch ${mine.length}</small>`
     : !f.online ? (S.bereit === f.id ? '<button class="btn" data-act="bereit" data-id="">Doch nicht</button><small class="soft">Fährt los, sobald der Server läuft</small>' : `<button class="btn hot" data-act="bereit" data-id="${f.id}">Bereit</button><small class="soft">Fährt dann von allein los</small>`) + (f.code && !f.raum ? `<button class="btn small ghost" data-act="retry" data-id="${f.id}">Nochmal versuchen</button>` : '')
       : f.locked && !f.password ? `<form data-form="pw" data-id="${f.id}" style="display:grid;gap:8px"><input type="text" name="pw" placeholder="Passwort" aria-label="Passwort"><button class="btn hot">Merken</button></form>`
         : off ? `<button class="btn hot" data-open="srp" data-kind="tracks">Map holen</button><button class="btn small ghost" data-act="joinf" data-id="${f.id}" data-force="1">Trotzdem reinfahren</button>`

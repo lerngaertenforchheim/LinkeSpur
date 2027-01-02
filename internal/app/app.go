@@ -33,6 +33,8 @@ type App struct {
 	scanAgain bool
 	proc      *server.Proc
 	sess      *session
+	rest      *nachlauf  // liefert nach dem Stoppen noch Mods an Freunde
+	restMu    sync.Mutex // nur einer baut ihn ab
 	step      step
 	live      Live
 	notice    string
@@ -284,6 +286,7 @@ func (a *App) Shutdown() {
 		}
 	}
 	a.flushDiscord(3 * time.Second) // „Server ist aus“ soll noch ankommen
+	a.endRest(nil)
 	a.fwd.Close()
 	os.RemoveAll(filepath.Join(a.data, "downloads"))
 }
@@ -301,6 +304,7 @@ type State struct {
 	LibN     int                 `json:"libN"`
 	Scanning bool                `json:"scanning"`
 	Status   server.Status       `json:"status"`
+	Sharing  bool                `json:"sharing"` // Server aus, Freunde laden noch
 	Error    string              `json:"error"`
 	Since    int64               `json:"since"`
 	Step     step                `json:"step"`

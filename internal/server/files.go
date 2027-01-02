@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime"
 	"net/http"
 	neturl "net/url"
 	"os"
@@ -197,83 +198,135 @@ func Install(ctx context.Context, dir string, progress func(done, total int64)) 
 
 // Download lädt eine Datei und meldet den Fortschritt.
 func Download(ctx context.Context, url, to string, progress func(done, total int64)) error {
-	return download(ctx, url, to, http.ProxyFromEnvironment, progress)
+	return download(ctx, url, to, http.ProxyFromEnvironment, false, progress)
 }
 
-// DownloadDirect lädt ohne Proxy, also direkt vom Rechner eines Freundes.
+// DownloadDirect lädt ohne Proxy, also direkt vom Rechner eines Freundes. Der
+// darf dabei seinen Server stoppen oder neu starten: Es wird weiter versucht,
+// bis drei Minuten lang nichts mehr kommt.
 func DownloadDirect(ctx context.Context, url, to string, progress func(done, total int64)) error {
-	return download(ctx, url, to, nil, progress)
+	return download(ctx, url, to, nil, true, progress)
 }
 
 // final ist eine Absage, bei der ein zweiter Versuch nichts bringt.
 type final struct{ error }
 
-// download versucht es bei Abbrüchen bis zu fünfmal und macht dort weiter, wo
-// es stehen geblieben ist, wenn die Gegenseite das kann.
-func download(ctx context.Context, url, to string, proxy func(*http.Request) (*neturl.URL, error), progress func(done, total int64)) error {
+// stand merkt sich, was von der Datei bekannt ist, damit nie zwei verschiedene
+// Dateien zusammengesetzt werden.
+type stand struct {
+	friend bool
+	tag    string // ETag oder Änderungsdatum
+	name   string // bei Freunden der Dateiname, in ihm steckt eine Prüfsumme
+	total  int64
+	mod    string // Name ohne Prüfsumme, etwa „car-bmw_m3“
+}
+
+// download versucht es bei Abbrüchen mehrmals und macht dort weiter, wo es
+// stehen geblieben ist, wenn die Gegenseite das kann.
+func download(ctx context.Context, url, to string, proxy func(*http.Request) (*neturl.URL, error), friend bool, progress func(done, total int64)) error {
 	client := &http.Client{Transport: &http.Transport{
 		Proxy: proxy, ResponseHeaderTimeout: 30 * time.Second, TLSHandshakeTimeout: 15 * time.Second, DisableKeepAlives: true,
 	}}
-	var tag string // damit nie zwei verschiedene Dateien zusammengesetzt werden
+	st := stand{friend: friend}
 	os.Remove(to)
+	wait, alive := pause, time.Now()
 	for try := 1; ; try++ {
-		err := fetch(ctx, client, url, to, &tag, progress)
+		got, err := fetch(ctx, client, url, to, &st, progress)
 		var f final
-		if err == nil || ctx.Err() != nil || errors.As(err, &f) || try == 5 {
+		if err == nil || ctx.Err() != nil || errors.As(err, &f) {
+			return err
+		}
+		if friend && got > 0 {
+			wait, alive = pause, time.Now()
+		}
+		if friend && time.Since(alive) > patience || !friend && try == 5 {
 			return err
 		}
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-time.After(pause << (try - 1)):
+		case <-time.After(wait):
 		}
+		wait = min(2*wait, 8*pause)
 	}
 }
 
 // pause ist die Wartezeit nach dem ersten Abbruch, danach jedes Mal das Doppelte.
-var pause = time.Second
+// patience ist, wie lange bei einem Freund gar nichts kommen darf.
+var (
+	pause    = time.Second
+	patience = 3 * time.Minute
+)
 
-func fetch(ctx context.Context, client *http.Client, url, to string, tag *string, progress func(done, total int64)) error {
+// mod ist der Dateiname ohne die Prüfsumme am Ende.
+func mod(name string) string {
+	if i := strings.LastIndexByte(name, '-'); i > 0 {
+		return name[:i]
+	}
+	return name
+}
+
+// fetch ist ein Versuch. got sagt, wie viel dabei angekommen ist.
+func fetch(ctx context.Context, client *http.Client, url, to string, s *stand, progress func(done, total int64)) (got int64, err error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return final{err}
+		return 0, final{err}
 	}
 	req.Header.Set("User-Agent", "LinkeSpur")
 	var have int64
-	if st, err := os.Stat(to); err == nil && *tag != "" {
+	if st, err := os.Stat(to); err == nil && (s.tag != "" || s.name != "") {
 		have = st.Size()
 	}
 	if have > 0 {
 		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", have))
-		req.Header.Set("If-Range", *tag)
+		if s.tag != "" {
+			req.Header.Set("If-Range", s.tag)
+		}
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer resp.Body.Close()
+	var name string
+	if _, p, err := mime.ParseMediaType(resp.Header.Get("Content-Disposition")); err == nil && s.friend {
+		name = p["filename"]
+	}
 	mode := os.O_CREATE | os.O_WRONLY | os.O_TRUNC
 	switch {
 	case resp.StatusCode == http.StatusUnauthorized:
-		return final{errors.New("das Passwort stimmt nicht")}
+		return 0, final{errors.New("das Passwort stimmt nicht")}
 	case resp.StatusCode == http.StatusPartialContent && have > 0 && strings.HasPrefix(resp.Header.Get("Content-Range"), fmt.Sprintf("bytes %d-", have)):
+		if s.name != "" && (name != s.name || !strings.HasSuffix(resp.Header.Get("Content-Range"), fmt.Sprintf("/%d", s.total))) {
+			s.tag, s.name = "", "" // von vorn
+			return 0, errors.New("beim Host liegt eine andere Datei")
+		}
 		mode = os.O_WRONLY | os.O_APPEND
 	case resp.StatusCode == http.StatusOK:
 		have = 0
-		if *tag = resp.Header.Get("ETag"); *tag == "" || strings.HasPrefix(*tag, "W/") {
-			*tag = resp.Header.Get("Last-Modified")
+		if name != "" {
+			if s.mod != "" && s.mod != mod(name) { // etwa nach einem Map-Wechsel
+				return 0, final{errors.New("der Host hat inzwischen etwas anderes ausgewählt")}
+			}
+			s.mod = mod(name)
+		}
+		if s.name, s.total = name, resp.ContentLength; s.total <= 0 {
+			s.name = ""
+		}
+		if s.tag = resp.Header.Get("ETag"); s.tag == "" || strings.HasPrefix(s.tag, "W/") {
+			s.tag = resp.Header.Get("Last-Modified")
 		}
 	case resp.StatusCode/100 == 4 && resp.StatusCode != http.StatusTooManyRequests && resp.StatusCode != http.StatusRequestTimeout && have == 0:
-		return final{fmt.Errorf("Antwort %s", resp.Status)}
+		return 0, final{fmt.Errorf("Antwort %s", resp.Status)}
 	default:
-		*tag = "" // von vorn
-		return fmt.Errorf("Antwort %s", resp.Status)
+		s.tag, s.name = "", "" // von vorn
+		return 0, fmt.Errorf("Antwort %s", resp.Status)
 	}
 	out, err := os.OpenFile(to, mode, 0o644)
 	if err != nil {
-		return final{err}
+		return 0, final{err}
 	}
 	total := resp.ContentLength
 	if total >= 0 {
@@ -287,16 +340,17 @@ func fetch(ctx context.Context, client *http.Client, url, to string, tag *string
 		}
 	}, alive: func() { idle.Reset(time.Minute) }}
 	_, err = io.Copy(pw, resp.Body)
+	got = pw.done - have
 	if cerr := out.Close(); err == nil && cerr != nil {
-		return final{cerr}
+		return got, final{cerr}
 	}
 	if pw.failed != nil { // Platte voll oder Datei gesperrt
-		return final{pw.failed}
+		return got, final{pw.failed}
 	}
 	if err == nil && total > 0 && pw.done != total {
 		err = io.ErrUnexpectedEOF
 	}
-	return err
+	return got, err
 }
 
 type progressWriter struct {

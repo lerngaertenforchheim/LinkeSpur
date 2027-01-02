@@ -147,6 +147,7 @@ func (a *App) Suchen() error {
 // belegt sagt, warum der Launcher gerade nicht neu starten darf.
 func (a *App) belegt() string {
 	running, _, guest := a.Busy()
+	sharing := a.Sharing()
 	busy := false
 	for _, j := range a.mods.View().Jobs {
 		busy = busy || j.State == "queued" || j.State == "loading" || j.State == "working"
@@ -160,6 +161,8 @@ func (a *App) belegt() string {
 		return "Assetto Corsa läuft noch. Mach es erst zu, dann geht das Update."
 	case a.bereit != "":
 		return "Du stehst gerade auf „Bereit“. Nimm das erst zurück, dann geht das Update."
+	case sharing:
+		return "Freunde laden gerade noch Mods von dir. Danach geht das Update."
 	case busy || a.fetch != nil:
 		return "Es lädt gerade noch etwas. Danach geht das Update."
 	}

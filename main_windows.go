@@ -93,12 +93,17 @@ func window(url, dir string, a *app.App) {
 			return
 		}
 		running, n, guest := a.Busy()
-		if !running && !guest || time.Since(start) < time.Second {
+		sharing := a.Sharing() // Server aus, aber Freunde laden noch
+		if !running && !guest && !sharing || time.Since(start) < time.Second {
 			return
 		}
 		const yes = 6
 		if !running {
-			if box("Du fährst gerade über eine direkte Verbindung bei jemandem mit. Ohne den Launcher fliegst du dort raus.\n\nTrotzdem beenden?", windows.MB_YESNO|windows.MB_ICONWARNING|windows.MB_DEFBUTTON2) == yes {
+			text := "Du fährst gerade über eine direkte Verbindung bei jemandem mit. Ohne den Launcher fliegst du dort raus."
+			if !guest {
+				text = "Freunde laden gerade noch Mods von dir. Beendest du jetzt, bricht das ab."
+			}
+			if box(text+"\n\nTrotzdem beenden?", windows.MB_YESNO|windows.MB_ICONWARNING|windows.MB_DEFBUTTON2) == yes {
 				return
 			}
 			continue
