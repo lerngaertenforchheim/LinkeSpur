@@ -1,5 +1,4 @@
-Mehr BMW, Mercedes und Audi: 18 neue deutsche Autos, beim Ersteller gratis.
-In allen Autolisten stehen die schärfsten deutschen vorn, lahme Kisten ganz hinten.
-Rennen: Oben im Bild stehen Platz, Abstände und Rundenzeiten von allen.
-Vor dem Fahren fragt der Launcher, wenn Himmel oder Filter anders sind als beim Gastgeber.
-Server: Autos als Liste mit Plätzen, auch mehr als fünf, dazu „Mein Auto nur für mich“.
+Mods laden gleichzeitig: bis zu drei Maps, Autos oder Patches auf einmal, eingebaut wird nebenbei.
+„Server stoppen“ bricht bei Freunden nichts mehr ab: Was sie gerade laden, kommt noch an.
+Regen sieht jetzt jeder auf deinem Server, auch ohne den Kaufpatch.
+Autobilder unter „Installiert“ sind nicht mehr verblasst.

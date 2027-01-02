@@ -5,11 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/url"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -54,18 +56,26 @@ type Manager struct {
 	mu       sync.Mutex
 	jobs     []*Job
 	next     int
-	queue    chan *Job
+	queue    chan *Job        // wartet aufs Einbauen
+	loads    chan *Job        // wartet aufs Laden
 	partial  map[string]int64 // laufende Browser-Downloads
 	watching bool
 }
 
 func NewManager(root func() string, dir, splines string, changed func()) *Manager {
-	m := &Manager{Root: root, Dir: dir, Splines: splines, Changed: changed, queue: make(chan *Job, 256), partial: map[string]int64{}}
+	m := &Manager{Root: root, Dir: dir, Splines: splines, Changed: changed, queue: make(chan *Job, 256), loads: make(chan *Job, 256), partial: map[string]int64{}}
 	os.RemoveAll(dir)
 	os.MkdirAll(dir, 0o755)
 	go m.run()
+	for range atOnce {
+		go m.load()
+	}
 	return m
 }
+
+// atOnce ist, wie viel gleichzeitig geladen wird. Eingebaut wird einzeln: zwei
+// Installationen in denselben Spielordner kämen sich in die Quere.
+const atOnce = 3
 
 type View struct {
 	Jobs    []Job `json:"jobs"`
@@ -104,8 +114,18 @@ func (m *Manager) Busy() bool {
 	return false
 }
 
+func (j *Job) active() bool {
+	return j.State == "loading" || j.State == "queued" || j.State == "working"
+}
+
 func (m *Manager) add(j *Job) *Job {
 	m.mu.Lock()
+	if j.fetch != nil && j.only != nil { // zweimal geklickt: derselbe Mod läuft schon
+		if i := slices.IndexFunc(m.jobs, func(x *Job) bool { return x.Title == j.Title && maps.Equal(x.only, j.only) && x.active() }); i >= 0 {
+			defer m.mu.Unlock()
+			return m.jobs[i]
+		}
+	}
 	m.next++
 	j.ID = m.next
 	j.State = "queued"
@@ -114,9 +134,13 @@ func (m *Manager) add(j *Job) *Job {
 	if len(m.jobs) > 200 {
 		m.jobs = m.jobs[len(m.jobs)-200:]
 	}
+	to := m.queue
+	if j.fetch != nil {
+		to = m.loads
+	}
 	m.mu.Unlock()
 	select {
-	case m.queue <- j:
+	case to <- j:
 	default:
 		m.set(j, func() { j.State, j.Text = "error", "Zu viele Downloads auf einmal." })
 	}
@@ -227,14 +251,9 @@ func (m *Manager) run() {
 	}
 }
 
-func (m *Manager) work(j *Job) {
-	ctx, cancel := context.WithCancel(context.Background())
-	m.set(j, func() { j.cancel = cancel })
-	defer func() {
-		cancel()
-		m.set(j, func() { j.cancel = nil })
-	}()
-	progress := func(done, total int64) {
+// progress schreibt mit, wie weit ein Job ist.
+func (m *Manager) progress(j *Job) func(done, total int64) {
+	return func(done, total int64) {
 		m.set(j, func() {
 			if done != j.Done {
 				j.moved = time.Now()
@@ -249,36 +268,88 @@ func (m *Manager) work(j *Job) {
 			}
 		})
 	}
-	fail := func(err error) {
-		m.set(j, func() {
-			if j.State != "ignored" {
-				j.State, j.Text = "error", sentence(err)
-			}
-		})
+}
+
+func (m *Manager) fail(j *Job, err error) {
+	m.set(j, func() {
+		if j.State != "ignored" {
+			j.State, j.Text = "error", sentence(err)
+		}
+	})
+}
+
+var errNoGame = errors.New("Assetto Corsa wurde noch nicht gefunden")
+
+func (m *Manager) load() {
+	for j := range m.loads {
+		if m.download(j) {
+			m.queue <- j
+		}
 	}
+}
+
+// download holt die Datei eines Jobs. true heißt: Sie liegt da und will
+// eingebaut werden.
+func (m *Manager) download(j *Job) bool {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	m.mu.Lock()
+	if j.State == "ignored" { // abgebrochen, bevor er dran war
+		m.mu.Unlock()
+		return false
+	}
+	fetch := j.fetch
+	j.cancel, j.State, j.Text, j.began, j.moved = cancel, "loading", "", time.Now(), time.Now()
+	m.mu.Unlock()
+	defer m.set(j, func() { j.cancel = nil })
+	if m.Root() == "" {
+		m.fail(j, errNoGame)
+		return false
+	}
+	ext := strings.ToLower(j.ext)
+	if !IsArchive("x" + ext) {
+		ext = ".zip"
+	}
+	to := filepath.Join(m.Dir, fmt.Sprintf("%d-%d%s", time.Now().UnixNano(), j.ID, ext))
+	if err := fetch(ctx, to, m.progress(j)); err != nil {
+		os.Remove(to)
+		m.fail(j, fmt.Errorf("Download abgebrochen: %w", err))
+		return false
+	}
+	m.mu.Lock()
+	gone := j.State == "ignored"
+	if !gone {
+		j.file, j.fetch, j.cancel = to, nil, nil
+		j.State, j.Text, j.Speed, j.Left = "queued", "Wird gleich eingebaut", 0, 0
+	}
+	m.mu.Unlock()
+	if gone {
+		os.Remove(to)
+	}
+	return !gone
+}
+
+func (m *Manager) work(j *Job) {
+	ctx, cancel := context.WithCancel(context.Background())
+	m.set(j, func() { j.cancel = cancel })
+	defer func() {
+		cancel()
+		m.set(j, func() { j.cancel = nil })
+	}()
+	progress := m.progress(j)
 	root := m.Root()
 	if root == "" {
-		fail(errors.New("Assetto Corsa wurde noch nicht gefunden"))
+		m.fail(j, errNoGame)
 		return
-	}
-	if j.fetch != nil {
-		m.set(j, func() { j.State, j.Text, j.began, j.moved = "loading", "", time.Now(), time.Now() })
-		ext := strings.ToLower(j.ext)
-		if !IsArchive("x" + ext) {
-			ext = ".zip"
-		}
-		to := filepath.Join(m.Dir, fmt.Sprintf("%d-%d%s", time.Now().UnixNano(), j.ID, ext))
-		if err := j.fetch(ctx, to, progress); err != nil {
-			os.Remove(to)
-			fail(fmt.Errorf("Download abgebrochen: %w", err))
-			return
-		}
-		m.set(j, func() { j.file, j.fetch = to, nil })
 	}
 	if m.askFirst(ctx, j, root) {
 		return
 	}
-	m.set(j, func() { j.State, j.Text, j.Done, j.Total = "working", "", 0, 0 })
+	m.set(j, func() {
+		if j.State != "ignored" { // gerade abgebrochen: bleibt abgebrochen
+			j.State, j.Text, j.Done, j.Total = "working", "", 0, 0
+		}
+	})
 	var level *Level
 	if m.Level != nil {
 		level = m.Level()

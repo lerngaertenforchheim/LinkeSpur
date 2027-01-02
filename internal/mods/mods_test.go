@@ -337,3 +337,113 @@ func TestWatcher(t *testing.T) {
 		t.Fatal("Download des Nutzers gelöscht")
 	}
 }
+
+// Mehrere Mods laden gleichzeitig, eingebaut wird einer nach dem anderen.
+func TestLoadsInParallel(t *testing.T) {
+	root := gameDir(t)
+	dir := filepath.Join(t.TempDir(), "d")
+	m := NewManager(func() string { return root }, dir, t.TempDir(), nil)
+	started, release := make(chan string, 8), make(chan struct{})
+	fetch := func(name string) func(context.Context, string, func(done, total int64)) error {
+		data, _ := os.ReadFile(zipOf(t, name+".zip", prefixed("content/cars/"+name+"/", car)))
+		return func(ctx context.Context, to string, p func(done, total int64)) error {
+			started <- name
+			p(1, int64(len(data)))
+			select {
+			case <-release:
+			case <-ctx.Done():
+				os.WriteFile(to, data[:10], 0o644)
+				return ctx.Err()
+			}
+			return os.WriteFile(to, data, 0o644)
+		}
+	}
+	add := func(name string) *Job {
+		return m.AddFetch(name, map[string]bool{"car:" + name: true}, false, fetch(name))
+	}
+	a, b, c, d, e := add("a"), add("b"), add("c"), add("d"), add("e")
+	if add("a") != a || add("d") != d {
+		t.Fatal("derselbe Mod doppelt in der Liste")
+	}
+	got := map[string]bool{}
+	for range atOnce {
+		select {
+		case n := <-started:
+			got[n] = true
+		case <-time.After(5 * time.Second):
+			t.Fatal("lädt nicht gleichzeitig", got)
+		}
+	}
+	state := func(j *Job) string { m.mu.Lock(); defer m.mu.Unlock(); return j.State }
+	if !got["a"] || !got["b"] || !got["c"] || state(a) != "loading" || state(d) != "queued" {
+		t.Fatal("der Reihe nach, drei auf einmal", got, state(d))
+	}
+	m.Dismiss(d.ID) // wartet noch
+	m.Dismiss(b.ID) // lädt gerade
+	select {
+	case n := <-started: // der Platz von b wird frei
+		if n != "e" {
+			t.Fatal("abgebrochener Mod lädt doch:", n)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("nach dem Abbrechen geht es nicht weiter")
+	}
+	close(release)
+	end := time.Now().Add(10 * time.Second)
+	for m.Busy() && time.Now().Before(end) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	for j, want := range map[*Job]string{a: "done", b: "ignored", c: "done", d: "ignored", e: "done"} {
+		if state(j) != want {
+			t.Error(j.Title, state(j), j.Text)
+		}
+	}
+	for name, want := range map[string]bool{"a": true, "b": false, "c": true, "d": false, "e": true} {
+		if has(root, "content/cars/"+name+"/data.acd") != want {
+			t.Error("eingebaut:", name, !want)
+		}
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 0 {
+		t.Error("Reste im Downloadordner:", left)
+	}
+}
+
+// Schon geladen, aber noch nicht eingebaut: Abbrechen räumt die Datei weg.
+func TestDismissBeforeInstall(t *testing.T) {
+	root, dir := gameDir(t), filepath.Join(t.TempDir(), "d")
+	hold := make(chan struct{})
+	m := NewManager(func() string { return root }, dir, t.TempDir(), func() { <-hold }) // der Einbauer bleibt nach dem ersten stehen
+	add := func(name string) *Job {
+		data, _ := os.ReadFile(zipOf(t, name+".zip", prefixed("content/cars/"+name+"/", car)))
+		return m.AddFetch(name, map[string]bool{"car:" + name: true}, false, func(_ context.Context, to string, _ func(done, total int64)) error {
+			return os.WriteFile(to, data, 0o644)
+		})
+	}
+	wait := func(j *Job, state string) {
+		end := time.Now().Add(5 * time.Second)
+		for {
+			m.mu.Lock()
+			s, ready := j.State, j.file != ""
+			m.mu.Unlock()
+			if s == state && ready {
+				return
+			}
+			if time.Now().After(end) {
+				t.Fatal(j.Title, s)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+	wait(add("a"), "done")
+	b := add("b")
+	wait(b, "queued")
+	m.Dismiss(b.ID)
+	close(hold)
+	wait(add("c"), "done")
+	if has(root, "content/cars/b") {
+		t.Error("abgebrochener Mod eingebaut")
+	}
+	if left, _ := os.ReadDir(dir); len(left) != 0 {
+		t.Error("Reste im Downloadordner:", left)
+	}
+}
