@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	mrand "math/rand/v2"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -16,6 +17,34 @@ import (
 	"testing"
 	"time"
 )
+
+// freePort sucht einen Port, der für TCP und UDP frei ist. Unterhalb der
+// Kurzzeit-Ports: Windows sperrt darin ganze Blöcke für UDP.
+func freePort(t *testing.T) int {
+	t.Helper()
+	for range 200 {
+		port, free := 20000+mrand.IntN(20000), true
+		for _, ip := range []net.IP{net.IPv4(127, 0, 0, 1), net.IPv4(127, 0, 0, 2), net.IPv4(127, 0, 0, 3)} {
+			l, err := net.ListenTCP("tcp", &net.TCPAddr{IP: ip, Port: port})
+			if err != nil {
+				free = false
+				break
+			}
+			l.Close()
+			u, err := net.ListenUDP("udp", &net.UDPAddr{IP: ip, Port: port})
+			if err != nil {
+				free = false
+				break
+			}
+			u.Close()
+		}
+		if free {
+			return port
+		}
+	}
+	t.Fatal("kein Port frei")
+	return 0
+}
 
 // box spielt den Nachrichtendienst nach.
 func box() *httptest.Server {
@@ -73,17 +102,14 @@ func TestThrough(t *testing.T) {
 		w.Write(big)
 	}))
 	defer web.Close()
-	var tcp net.Listener
-	var udp *net.UDPConn
-	port := 0
-	for i := 0; udp == nil; i++ { // ein Port, der für beides frei ist
-		tcp, _ = net.Listen("tcp", "127.0.0.1:0")
-		port = tcp.Addr().(*net.TCPAddr).Port
-		if udp, _ = net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port}); udp == nil {
-			if tcp.Close(); i > 50 {
-				t.Fatal("kein Port frei")
-			}
-		}
+	port := freePort(t)
+	tcp, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	udp, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: port})
+	if err != nil {
+		t.Fatal(err)
 	}
 	go func() {
 		for {
@@ -250,7 +276,10 @@ func TestLobbyWithoutServer(t *testing.T) {
 	woke := make(chan string, 9)
 	Wake(ctx, []string{NewCode(), code}, func(c string) { woke <- c })
 	time.Sleep(200 * time.Millisecond)
-	spare, _ := net.Listen("tcp", "127.0.0.1:0")
+	spare, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", freePort(t))) // der Client braucht ihn auch für UDP
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer spare.Close()
 	h := Serve(ctx, code, spare.Addr().(*net.TCPAddr).Port, port, func(ch Kanal) {
 		p := make([]byte, 100)
