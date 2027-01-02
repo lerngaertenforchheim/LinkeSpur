@@ -68,11 +68,12 @@ const SORTEN = {
 const PAGE = 48
 function found(kind) { // was gerade passt: Neues zuerst, davon zuerst, was mit einem Klick geht
   const p = pool(kind), f = ui['f' + kind], q = ui['q' + kind], fit = SORTEN[kind].find(x => x[0] === f)?.[1]
-  const stufe = kind === 'car' ? ui.fps : 'all', key = [p.sig, f, q, libN, stufe].join('|'), mitte = w => +inStufe(psVon(w), 'mid')
+  const stufe = kind === 'car' ? ui.fps : 'all', key = [p.sig, f, q, libN, stufe].join('|'), vorn = kind === 'car' ? (a, b) => reiheWare(a) - reiheWare(b) : () => 0
   if (p.key === key) return p.out
   p.key = key
-  return p.out = p.list.filter(e => (!fit || fit(e)) && inStufe(psVon(e.w), stufe) && hit(q, e.w.name, e.w.country, e.w.by, e.w.year, ...e.tags)).map(e => e.w)
-    .sort((a, b) => owned(a) - owned(b) || b.direct - a.direct || mitte(b) - mitte(a) || (b.likes || 0) - (a.likes || 0) || a.name.localeCompare(b.name))
+  const out = p.list.filter(e => (!fit || fit(e)) && inStufe(psVon(e.w), stufe) && hit(q, e.w.name, e.w.country, e.w.by, e.w.year, ...e.tags)).map(e => e.w)
+    .sort((a, b) => owned(a) - owned(b) || vorn(a, b) || b.direct - a.direct || (b.likes || 0) - (a.likes || 0) || a.name.localeCompare(b.name))
+  return p.out = kind === 'car' ? bunt(out) : out
 }
 function regale(kind) { // Vorschläge, solange nichts gesucht wird
   const shelf = (title, text, items) => items.length ? `<section class="shelf"><header><h2>${title}</h2><p>${text}</p></header><div class="rail">${items.join('')}</div></section>` : ''
@@ -83,10 +84,13 @@ function regale(kind) { // Vorschläge, solange nichts gesucht wird
     return shelf('Deutsche Autobahn', 'Seite geht auf, dort Download klicken, fertig. Gratis-Konto bei OverTake nötig.', bahn.map(b => card('open', b.id, b.pic, '', b.name, b.sub)))
       + shelf('Straßen mit einem Klick', 'Lädt und installiert sich von selbst.', roads.map(ware))
   }
-  const all = fresh(pool(kind).list.map(e => e.w)), de = all.filter(w => DEUTSCH.test(w.name)).sort((a, b) => b.direct - a.direct || (b.likes || 0) - (a.likes || 0))
-  const fast = best(all.filter(w => w.direct && !DEUTSCH.test(w.name) && SUPER.test(w.name)), 14)
-  return shelf('BMW', '„1 Klick“ lädt von selbst. Sonst geht die Seite des Erstellers auf.', de.filter(w => /^bmw/i.test(w.name)).slice(0, 14).map(ware))
-    + shelf('Deutsche Autos', 'Mercedes, Porsche, Audi und VW', de.filter(w => !/^bmw/i.test(w.name)).slice(0, 14).map(ware))
+  const all = fresh(pool(kind).list.map(e => e.w)).sort((a, b) => reiheWare(a) - reiheWare(b) || b.direct - a.direct)
+  const beste = re => einmal(all.filter(w => re.test(w.name) && reiheWare(w) < 4e7)).slice(0, 14).map(ware) // ohne Lahmes
+  const fast = best(all.filter(w => w.direct && !DE_KERN.test(w.name) && SUPER.test(w.name)), 14)
+  return shelf('BMW', 'Die schärfsten zuerst. „1 Klick“ lädt von selbst, sonst geht die Seite des Erstellers auf.', beste(/\bbmw\b/i))
+    + shelf('Mercedes-AMG', 'AMG und Brabus', beste(/mercedes|\bamg\b|brabus/i))
+    + shelf('Audi', 'RS, R8 und Rennwagen', beste(/\baudi\b/i))
+    + shelf('Porsche und VW', '911, GT und Golf', beste(/porsche|volkswagen|\bvw\b/i))
     + shelf('Supersportwagen', 'Ein Klick, und sie gehören dir.', fast.map(ware))
 }
 function alle(el, kind) { // der ganze Katalog mit Suche, Sorten und allen Treffern
@@ -131,8 +135,8 @@ function road() { // die gewählte Map
 }
 
 // ---------- Was schon installiert ist ----------
-function rack() { // alle eigenen Autos, nach Marken
-  const all = LIB.cars.filter(c => !c.traffic), list = all.filter(c => hit(ui.garQ, c.name, c.brand, c.id, c.class)).sort((a, b) => make(a).localeCompare(make(b)) || a.name.localeCompare(b.name))
+function rack() { // alle eigenen Autos, die schärfsten deutschen zuerst
+  const all = LIB.cars.filter(c => !c.traffic), list = all.filter(c => hit(ui.garQ, c.name, c.brand, c.id, c.class)).sort((a, b) => reiheCar(a) - reiheCar(b) || a.name.localeCompare(b.name))
   const shown = !ui.allCars && !ui.garQ ? list.slice(0, 24) : list
   $('#garage-n').textContent = all.length ? num(all.length) : ''
   const more = $('#allcars'); more.hidden = !!ui.garQ || list.length <= 24; more.textContent = ui.allCars ? 'Weniger zeigen' : `Alle ${num(list.length)} zeigen`

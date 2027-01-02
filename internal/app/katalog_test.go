@@ -56,7 +56,8 @@ func TestSchaufenster(t *testing.T) {
 		if w.Direct != (v.Host == "drive.google.com") || v.Direct != w.Direct || !strings.HasPrefix(v.link, "https://") {
 			t.Error(w.Name, v.Host, v.link)
 		}
-		if !coverRe.MatchString(w.Cover) && !(strings.HasPrefix(w.Cover, "https://chemflummi.com/") && strings.HasSuffix(w.Cover, "-800.webp")) {
+		if !coverRe.MatchString(w.Cover) && !(strings.HasPrefix(w.Cover, "https://chemflummi.com/") && strings.HasSuffix(w.Cover, "-800.webp")) &&
+			!strings.HasPrefix(w.Cover, "https://public-files.gumroad.com/") {
 			t.Error(w.Name, "Bild", w.Cover)
 		}
 	}

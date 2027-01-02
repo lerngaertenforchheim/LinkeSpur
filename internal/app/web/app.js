@@ -32,10 +32,28 @@ const AREA = { start: 'start', home: 'drive', join: 'drive', board: 'drive', hos
 const layout = (t, l) => track(t)?.layouts.find(x => x.id === l)
 const bots = l => !!l && (l.spline || !!l.offer?.line && !l.offer.skip) // notfalls lädt „Fahren“ die Traffic-Linie selbst
 const garage = s => [...new Set([s.car, ...s.cars].filter(Boolean))] // dein Auto zuerst
-const psZahl = t => +String(t || '').replace(/\D/g, '') || 0
+const psZahl = t => +(String(t || '').replace(/(\d)\.(?=\d{3})/g, '$1').match(/\d+/)?.[0] || 0) // „800–1100 PS“ zählt als 800
 const PS_STUFEN = [['all', 'Alle PS'], ['low', 'unter 250 PS'], ['mid', '250 bis 600 PS'], ['high', 'über 600 PS']]
 const psVon = w => psZahl((w.specs || []).find(v => / PS$/.test(v))) // PS eines Mods im Katalog
 const inStufe = (n, s) => s === 'all' || !!n && (s === 'low' ? n < 250 : s === 'high' ? n > 600 : n >= 250 && n <= 600)
+// Die Reihenfolge in allen Autolisten: deutsche zuerst, davon die schärfsten. Kleiner steht weiter vorn.
+// Lahmes (unter 200 PS, ohne großen Namen unter 250) kommt ganz ans Ende.
+const DE_KERN = /\b(bmw|mercedes|amg|brabus|audi|porsche|alpina)\b/i, DE_AUCH = /\b(volkswagen|vw|opel)\b/i, TRAUM = /pagani|koenigsegg|bugatti|ferrari|lamborghini|mclaren/i
+const SCHARF = /\b(m[1-8](\d\di)?|1 ?m|amg|brabus|rs( ?[2-7])?|stage ?\d|s[3-8]|r8|sls|slr|turbo|carrera gt|911|918|959|csl|gts|gti|golf r|black series|x[3-6] ?m|evo(lution)?)\b/i
+const RENNAUTO = /\b(gt[234e](?! ?rs\b)r?|lmp\d?|lms|dtm|cup|formula|fw\d+|fx\/?\d+|f1|tcr|wrc|silhouette|racing|safety car|vln|stw|btcc)\b/i
+function reihe(name, brand, ps) {
+  const n = `${brand || ''} ${name}`, scharf = SCHARF.test(name)
+  const land = DE_KERN.test(n) ? 0 : DE_AUCH.test(n) ? 1 : TRAUM.test(n) ? 2 : 3
+  const art = RENNAUTO.test(name) ? 1 : scharf || land === 2 ? 0 : 2
+  return (ps && ps < (scharf ? 200 : 250) ? 4e7 : 0) + land * 1e7 + art * 2e6 - Math.min(ps, 999999)
+}
+const reiheCar = c => reihe(c.name, c.brand, psZahl(c.power)), reiheWare = w => reihe(w.name, '', psVon(w))
+const modell = n => ((n.match(/\b(m\d{3}[id]?|m[1-8]|c ?63|e ?63|rs ?\d|r8|911|190e|500e|a45|x[3-6] ?m|golf)\b/i)?.[0] || n) + (n.match(/\b([efg]\d\d|w\d{3})\b/i)?.[0] || '')).toLowerCase().replace(/ /g, '')
+function einmal(list) { // in den Vorschlägen erst jedes Modell einmal, dann die weiteren Fassungen
+  const n = {}
+  return list.map(w => { const k = modell(w.name); return [n[k] = (n[k] || 0) + 1, w] }).sort((a, b) => a[0] - b[0]).map(x => x[1])
+}
+const bunt = list => [...einmal(list.filter(w => !owned(w))), ...list.filter(owned)] // Eigenes bleibt hinten
 const live = () => S && S.status === 'running'
 const busy = () => S && ['preparing', 'starting', 'stopping'].includes(S.status)
 
@@ -270,7 +288,7 @@ function slotBox() {
     <div class="tools">${find('slotQ', 'Auto suchen', 'long')}<div id="slotps"></div></div><ol class="slots choose" id="slotlist"></ol>${o.i === 'new' ? '<button class="btn hot wide" data-act="slotclose">Fertig</button>' : ''}</div>`)
   $('h2', d).textContent = `Platz ${i + 1}: ${i < ids.length ? 'anderes Auto' : 'Auto dazu'}`
   paint('#slotps', ui.slotPS, () => chips('slotPS', PS_STUFEN, ui.slotPS))
-  const list = LIB.cars.filter(c => !c.traffic && inStufe(psZahl(c.power), ui.slotPS) && hit(ui.slotQ, c.name, c.brand, c.id, c.class))
+  const list = LIB.cars.filter(c => !c.traffic && inStufe(psZahl(c.power), ui.slotPS) && hit(ui.slotQ, c.name, c.brand, c.id, c.class)).sort((a, b) => reiheCar(a) - reiheCar(b) || a.name.localeCompare(b.name))
   paint('#slotlist', [libN, ui.slotQ, ui.slotPS, ids, i], () => list.map(c => {
     const at = ids.indexOf(c.id)
     return `<li><button data-choose="${esc(c.id)}" ${at >= 0 && at !== i ? 'disabled' : ''} ${at === i ? 'aria-current="true"' : ''}><span class="pic">${icon('car')}${c.pic ? `<img loading="lazy" decoding="async" alt="" src="${myPic(c.id, 360)}">` : ''}</span><span class="what"><b>${esc(c.name)}</b><small>${esc(specs(c))}</small></span><span class="where">${at >= 0 ? 'Platz ' + (at + 1) : ''}</span></button></li>`
@@ -313,11 +331,11 @@ function goods() { // die gerade gefilterten Mods aus beiden Quellen, null solan
   if (got.includes(null) || !own) return null
   if (got.every(v => typeof v === 'string')) return got[0]
   const fits = w => name === 'Alle' || (name === '1 Klick' ? w.direct : re?.test(w.name) || w.tags.includes(name))
-  const stark = w => !cars || inStufe(psVon(w), ui.fps), mitte = w => +inStufe(psVon(w), 'mid')
+  const stark = w => !cars || inStufe(psVon(w), ui.fps), vorn = (a, b) => cars ? reiheWare(a) - reiheWare(b) : 0
   const base = [own, got[0]].filter(Array.isArray).flat().filter(fits), more = (Array.isArray(got[1]) ? got[1] : []).filter(arc ? () => true : fits)
   const seen = new Set(), rank = w => w.direct ? 0 : w.price ? 3 : w.kind === 'geil' || w.kind.startsWith('arc-') ? 1 : 2
-  const out = [...base, ...more].filter(w => !seen.has(bare(w.name)) && seen.add(bare(w.name)) && hit(ui.shopQ, w.name, w.country, w.by, w.year, ...w.tags)).filter(stark).sort((a, b) => owned(a) - owned(b) || rank(a) - rank(b) || mitte(b) - mitte(a)) // 250 bis 600 PS zuerst
-  return name === 'Hypercars' ? out.sort((a, b) => (posh(a) + 99) % 99 - (posh(b) + 99) % 99 || rank(a) - rank(b)) : out
+  const out = [...base, ...more].filter(w => !seen.has(bare(w.name)) && seen.add(bare(w.name)) && hit(ui.shopQ, w.name, w.country, w.by, w.year, ...w.tags)).filter(stark).sort((a, b) => owned(a) - owned(b) || vorn(a, b) || rank(a) - rank(b))
+  return name === 'Hypercars' ? out.sort((a, b) => (posh(a) + 99) % 99 - (posh(b) + 99) % 99 || rank(a) - rank(b)) : cars ? bunt(out) : out
 }
 const words = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean), bare = t => words(t).join('')
 let own = [-1, [], new Map()]

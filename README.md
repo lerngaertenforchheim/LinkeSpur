@@ -24,7 +24,7 @@ Autobahn, Passstraße, Bergrennen, Drift, Rennstrecke. Im Launcher stehen über 
 
 ![Dein Auto: Koenigsegg One:1, BMW M5 E34, Charger 1969, Lancer Evo VIII, Audi RS2, Civic EG](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/autos.jpg)
 
-Über 300 Autos im Katalog, rund 40 mit einem Klick, dazu jedes Auto aus deinem Spiel. Den Rest lädst du beim Ersteller, manches kostet Geld. „Installiert“ zeigt, was du hast, „Alle“ den ganzen Katalog.
+Über 350 Autos im Katalog, rund 40 mit einem Klick, dazu jedes Auto aus deinem Spiel. Vorn stehen die schärfsten deutschen. Den Rest lädst du beim Ersteller, manches kostet Geld. „Installiert“ zeigt, was du hast, „Alle“ den ganzen Katalog.
 
 ![Mods mit einem Klick](https://raw.githubusercontent.com/lerngaertenforchheim/LinkeSpur/51e2d95624cd18453db7a36c076e85244dafb57d/bilder/mods.jpg)
 

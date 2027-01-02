@@ -168,6 +168,7 @@ function pick() {
     const all = garage(s), main = car(ui.car) || car(all[0]); showcase('car', main?.id, '', () => main ? main.id === s.car ? '<span class="soft">Dein Auto, immer dabei</span>' : `<button class="btn small" data-pick="${esc(main.id)}">${all.includes(main.id) ? 'Vom Server nehmen' : 'Auf den Server stellen'}</button>` : '')
     const race = c => /race|gt3|gt2|gte|gt4|dtm|formula|f1|lmp|drift/i.test(c.class + ' ' + c.id)
     const list = LIB.cars.filter(c => (!ui.brand || make(c) === ui.brand) && (ui.carF === 'picked' ? all.includes(c.id) : !c.traffic || ui.carQ) && (ui.carF === 'street' ? !race(c) : ui.carF === 'race' ? race(c) : ui.carF === 'own' ? !c.kunos : true) && hit(ui.carQ, c.name, c.brand, c.id, c.class))
+      .sort((a, b) => reiheCar(a) - reiheCar(b) || a.name.localeCompare(b.name))
     paint('#cars', [libN, ui.carF, ui.carQ, ui.brand, cfg.light, ui.carF === 'picked' && all], () => list.map(carCard).join('') || (ui.carF === 'picked' ? '<div class="empty" style="grid-column:1/-1"><p>Noch kein Auto ausgewählt.</p></div>' : nothing(LIB.cars.length, 'Auto')))
     press('#cars .card', b => all.includes(b.dataset.car))
   } else if (part === 'save') profiles(R)

@@ -26,7 +26,7 @@ function aisles() { // die Regale; null solange geladen wird, ein Text wenn es n
   let free = [...geil(), ...both.flat()].filter(w => w.direct && (jobs.has(w.name) || !owned(w))).sort((a, b) => ((b.kind === 'geil') - (a.kind === 'geil')) || (b.likes || 0) - (a.likes || 0))
   const mine = garage(cfg).map(car).filter(Boolean).map(c => words(c.brand || '')).filter(b => b.length)
   const take = (kind, fits, n) => {
-    const got = free.filter(w => art(w) === kind && fits(w, mine)).slice(0, n)
+    const got = free.filter(w => art(w) === kind && fits(w, mine)).sort((a, b) => kind === 'cars' ? reiheWare(a) - reiheWare(b) : 0).slice(0, n)
     free = free.filter(w => !got.includes(w))
     return got
   }
